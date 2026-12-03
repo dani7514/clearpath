@@ -41,6 +41,12 @@ def get_extractor() -> InvoiceExtractor:
 ExtractorDep = Annotated[InvoiceExtractor, Depends(get_extractor)]
 
 
+def _api_message(error: anthropic.APIStatusError) -> str:
+    body = error.body if isinstance(error.body, dict) else {}
+    detail = body.get("error", {}) if isinstance(body.get("error"), dict) else {}
+    return str(detail.get("message") or error.message)
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
@@ -178,6 +184,9 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             raise HTTPException(429, "The AI service is busy. Try again in a minute.") from error
         except anthropic.AuthenticationError as error:
             raise HTTPException(503, "The Anthropic API key is invalid.") from error
+        except anthropic.BadRequestError as error:
+            # e.g. "Your credit balance is too low..." — show the API's own explanation.
+            raise HTTPException(502, f"The AI service rejected the request: {_api_message(error)}") from error
         except (anthropic.APIStatusError, anthropic.APIConnectionError) as error:
             raise HTTPException(502, "The AI service could not be reached. Try again.") from error
 

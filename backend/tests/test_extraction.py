@@ -149,6 +149,24 @@ def test_extract_endpoint_reports_extraction_errors(client):
     assert response.json()["detail"] == "Unreadable"
 
 
+def test_extract_endpoint_shows_api_rejection_reason(client):
+    import anthropic
+    import httpx
+
+    request = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+    message = "Your credit balance is too low to access the Anthropic API."
+    error = anthropic.BadRequestError(
+        message,
+        response=httpx.Response(400, request=request),
+        body={"type": "error", "error": {"type": "invalid_request_error", "message": message}},
+    )
+    client.app.dependency_overrides[get_extractor] = lambda: StubExtractor(error=error)
+    shipment_id, document_id = upload_invoice(client)
+    response = client.post(f"/shipments/{shipment_id}/documents/{document_id}/extract")
+    assert response.status_code == 502
+    assert "credit balance is too low" in response.json()["detail"]
+
+
 def test_extract_endpoint_without_api_key(client, monkeypatch):
     from clearpath.config import Settings, get_settings
 
