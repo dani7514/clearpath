@@ -1,0 +1,169 @@
+"""Duty calculator tests. Expected amounts are worked out by hand from docs/tax-formula.md."""
+
+from decimal import Decimal as D
+
+import pytest
+
+from clearpath.duty import EstimateError, EstimateItem, Rates, allocate, estimate, line_taxes
+
+LIPSTICK = Rates(duty=35, excise=100, vat=15, surtax=10, withholding=3)
+PHONE = Rates(duty=15, excise=0, vat=15, surtax=0, withholding=3)
+TARIFF = {"33041000": LIPSTICK, "85171390": PHONE}
+
+
+def amounts(taxes):
+    return {t.code: t.amount for t in taxes}
+
+
+def test_line_with_excise_and_surtax():
+    # CIF 1,000: duty 350; excise (1,350) x 100% = 1,350; VAT (2,700) x 15% = 405;
+    # surtax (3,105) x 10% = 310.50; withholding 30; no levy because surtax applies.
+    assert amounts(line_taxes(D("1000"), LIPSTICK)) == {
+        "duty": D("350.00"), "excise": D("1350.00"), "vat": D("405.00"),
+        "surtax": D("310.50"), "withholding": D("30.00"),
+    }
+
+
+def test_line_without_surtax_pays_social_welfare_levy():
+    # CIF 1,000: duty 150; excise 0; VAT (1,150) x 15% = 172.50; surtax 0; withholding 30; levy 30.
+    taxes = line_taxes(D("1000"), PHONE)
+    assert amounts(taxes) == {
+        "duty": D("150.00"), "excise": D("0.00"), "vat": D("172.50"),
+        "surtax": D("0.00"), "withholding": D("30.00"), "social_welfare_levy": D("30.00"),
+    }
+    vat = next(t for t in taxes if t.code == "vat")
+    assert vat.base == D("1150.00") and vat.formula == "CIF + duty + excise"
+
+
+def test_taxes_round_half_up_to_the_cent():
+    # CIF 0.10: duty 0.10 x 15% = 0.015, rounded half up to 0.02
+    taxes = amounts(line_taxes(D("0.10"), PHONE))
+    assert taxes["duty"] == D("0.02")
+
+
+def test_allocate_shares_add_up_exactly():
+    assert allocate(D("10"), [D("100"), D("200")]) == [D("3.33"), D("6.67")]
+    shares = allocate(D("100"), [D("1")] * 3)
+    assert shares == [D("33.33"), D("33.33"), D("33.34")] and sum(shares) == D("100")
+    assert allocate(D("0"), [D("5")]) == [D("0")]
+
+
+def test_full_estimate_converts_allocates_and_totals():
+    items = [
+        EstimateItem(description="Lipstick", hs_code="3304.10.00", value=D("10")),
+        EstimateItem(description="Smartphone", hs_code="85171390", value=D("20")),
+    ]
+    result = estimate(items, TARIFF.get, "usd", D("100"), freight=D("3"), incoterm="CFR")
+
+    # Freight 3 shared 1 : 2; CIF 11 and 22 USD -> 1,100 and 2,200 birr.
+    lipstick, phone = result.lines
+    assert (lipstick.freight_share, phone.freight_share) == (D("1.00"), D("2.00"))
+    assert (lipstick.cif_etb, phone.cif_etb) == (D("1100.00"), D("2200.00"))
+    assert lipstick.hs_code == "33041000"
+
+    # Lipstick: 385 + 1,485 + 445.50 + 341.55 = 2,657.05 final; withholding 33.
+    assert lipstick.final_taxes == D("2657.05") and lipstick.withholding == D("33.00")
+    # Phone: 330 + 0 + 379.50 + 0 + levy 66 = 775.50 final; withholding 66.
+    assert phone.final_taxes == D("775.50") and phone.withholding == D("66.00")
+
+    assert result.cif_foreign == D("33") and result.cif_etb == D("3300.00")
+    assert result.final_taxes == D("3432.55")
+    assert result.withholding == D("99.00")
+    assert result.total_payable == D("3531.55")
+    totals = {t.code: t.amount for t in result.totals}
+    assert totals["duty"] == D("715.00") and totals["social_welfare_levy"] == D("66.00")
+    assert result.currency == "USD"
+    assert any("insurance" in w for w in result.warnings)
+
+
+@pytest.mark.parametrize(
+    "incoterm, freight, insurance, expected",
+    [
+        ("CIF", 0, 0, []),
+        ("FOB", 0, 0, ["freight", "insurance"]),
+        ("FOB", 5, 1, []),
+        ("CFR", 5, 0, ["insurance"]),
+        ("EXW", 5, 1, ["port of export"]),
+        ("DDP", 0, 0, ["inside Ethiopia"]),
+        (None, 0, 0, ["No Incoterm"]),
+    ],
+)
+def test_incoterm_warnings(incoterm, freight, insurance, expected):
+    items = [EstimateItem(description="Phone", hs_code="85171390", value=D("100"))]
+    result = estimate(items, TARIFF.get, "USD", D("1"), freight=D(freight), insurance=D(insurance), incoterm=incoterm)
+    assert len(result.warnings) == len(expected)
+    for warning, word in zip(result.warnings, expected):
+        assert word in warning
+
+
+def test_unknown_code_is_rejected():
+    items = [EstimateItem(description="Thing", hs_code="99999999", value=D("1"))]
+    with pytest.raises(EstimateError, match="line 1: 99999999"):
+        estimate(items, TARIFF.get, "USD", D("1"))
+
+
+def test_no_items_or_bad_rate_rejected():
+    with pytest.raises(EstimateError):
+        estimate([], TARIFF.get, "USD", D("1"))
+    items = [EstimateItem(description="Phone", hs_code="85171390", value=D("1"))]
+    with pytest.raises(EstimateError):
+        estimate(items, TARIFF.get, "USD", D("0"))
+
+
+# --- API --------------------------------------------------------------------
+# Fixture exchange rate: 1 USD = 163.07 birr.
+
+
+def test_estimate_endpoint(client):
+    response = client.post(
+        "/estimate",
+        json={"currency": "USD", "incoterm": "CIF", "items": [{"description": "Phone", "hs_code": "85171390", "value": "100"}]},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    # CIF 16,307: duty 2,446.05; VAT (18,753.05) x 15% = 2,812.96 (2,812.9575 rounded); levy 489.21; WHT 489.21
+    assert D(body["cif_etb"]) == D("16307.00")
+    assert D(body["final_taxes"]) == D("2446.05") + D("2812.96") + D("489.21")
+    assert D(body["withholding"]) == D("489.21")
+    assert body["rate_date"] == "2026-12-03"
+
+
+def test_estimate_endpoint_errors(client):
+    item = {"description": "Phone", "hs_code": "85171390", "value": "1"}
+    assert client.post("/estimate", json={"currency": "XYZ", "items": [item]}).status_code == 422
+    bad = {**item, "hs_code": "12345678"}
+    response = client.post("/estimate", json={"currency": "USD", "items": [bad]})
+    assert response.status_code == 422 and "12345678" in response.json()["detail"]
+
+
+def test_estimate_in_birr_needs_no_exchange_rate(client):
+    response = client.post(
+        "/estimate", json={"currency": "ETB", "items": [{"description": "Phone", "hs_code": "85171390", "value": "1000"}]}
+    )
+    assert D(response.json()["final_taxes"]) == D("150") + D("172.50") + D("30")
+
+
+def test_estimate_document_uses_classifications_and_overrides(client, knowledge_for_api):
+    from clearpath.main import get_classifier, get_extractor
+    from tests.test_classification import StubClassifier
+    from tests.test_extraction import StubExtractor, upload_invoice
+
+    client.app.dependency_overrides[get_extractor] = lambda: StubExtractor()
+    client.app.dependency_overrides[get_classifier] = lambda: StubClassifier(knowledge_for_api, fail_on="Phone case")
+    shipment_id, document_id = upload_invoice(client)
+    base = f"/shipments/{shipment_id}/documents/{document_id}"
+    client.post(f"{base}/extract")
+    client.post(f"{base}/classify")
+
+    # Line 2 (phone case) failed to classify: the estimate says what is missing.
+    missing = client.post(f"{base}/estimate")
+    assert missing.status_code == 422 and "line 2 (HS code)" in missing.json()["detail"]
+
+    # The user supplies the missing code (lipstick rates, just for the test) and freight.
+    response = client.post(f"{base}/estimate", json={"hs_codes": {"1": "33041000"}, "freight": "21"})
+    assert response.status_code == 200
+    body = response.json()
+    assert [line["hs_code"] for line in body["lines"]] == ["85171390", "33041000"]
+    # Values 1,500 and 600 USD; freight 21 shared 15 : 6.
+    assert [D(line["freight_share"]) for line in body["lines"]] == [D("15.00"), D("6.00")]
+    assert D(body["cif_foreign"]) == D("2121")

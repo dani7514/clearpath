@@ -1,9 +1,11 @@
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from clearpath.classification import ClassificationResult
+from clearpath.duty import EstimateItem
 from clearpath.extraction import InvoiceExtraction
 
 DocumentKind = Literal["invoice", "packing_list", "bill_of_lading", "other"]
@@ -75,3 +77,20 @@ class LineClassificationOut(BaseModel):
     item_index: int
     result: ClassificationResult | None = None
     error: str | None = None
+
+
+class EstimateRequest(BaseModel):
+    currency: str = Field(min_length=3, max_length=3)
+    items: list[EstimateItem]
+    incoterm: str | None = None
+    freight: Decimal = Field(default=Decimal(0), ge=0)
+    insurance: Decimal = Field(default=Decimal(0), ge=0)
+
+
+class DocumentEstimateRequest(BaseModel):
+    """Values to use instead of what was extracted or classified (all optional)."""
+
+    freight: Decimal | None = Field(default=None, ge=0)
+    insurance: Decimal | None = Field(default=None, ge=0)
+    incoterm: str | None = None
+    hs_codes: dict[int, str] = Field(default_factory=dict, description="Line index -> HS code")

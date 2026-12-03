@@ -54,3 +54,10 @@ def client(session_factory, tmp_path, monkeypatch):
     with TestClient(app) as test_client:
         yield test_client
     get_settings.cache_clear()
+
+
+@pytest.fixture(scope="session")
+def knowledge_for_api():
+    from clearpath.knowledge import TariffKnowledge
+
+    return TariffKnowledge(FIXTURES)

@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from decimal import Decimal
 from pathlib import Path
 from typing import Annotated
 
@@ -18,6 +19,7 @@ from clearpath.classification import (
 )
 from clearpath.config import get_settings
 from clearpath.db import get_session, init_db
+from clearpath.duty import Estimate, EstimateError, EstimateItem, Rates, estimate
 from clearpath.extraction import (
     ClaudeInvoiceExtractor,
     ExtractionError,
@@ -37,6 +39,8 @@ from clearpath.models import (
 )
 from clearpath.schemas import (
     ClassifyRequest,
+    DocumentEstimateRequest,
+    EstimateRequest,
     LineClassificationOut,
     DocumentKind,
     DocumentOut,
@@ -315,6 +319,96 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             LineClassificationOut(item_index=row.item_index, result=ClassificationResult.model_validate(row.data))
             for row in rows
         ]
+
+    # --- Duty and tax estimate -------------------------------------------
+
+    def _rates_lookup(session: Session):
+        def rates_for(hs_code: str) -> Rates | None:
+            line = session.get(TariffLine, hs_code)
+            if line is None:
+                return None
+            return Rates(
+                duty=line.duty_rate, excise=line.excise_rate, vat=line.vat_rate,
+                surtax=line.surtax_rate, withholding=line.withholding_rate,
+            )
+
+        return rates_for
+
+    def _exchange_rate(session: Session, currency: str) -> tuple[Decimal, str | None]:
+        currency = currency.upper()
+        if currency == "ETB":
+            return Decimal(1), None
+        row = session.scalars(
+            select(ExchangeRate)
+            .where(ExchangeRate.currency == currency, ExchangeRate.rate_date <= date.today())
+            .order_by(ExchangeRate.rate_date.desc())
+            .limit(1)
+        ).first()
+        if row is None:
+            raise HTTPException(422, f"No customs exchange rate for {currency}")
+        rate = Decimal(str(row.rate_etb)) / Decimal(str(row.per_units or 1))
+        return rate, row.rate_date.isoformat()
+
+    def _estimate(session: Session, currency: str, items: list[EstimateItem], **kwargs) -> Estimate:
+        rate, rate_date = _exchange_rate(session, currency)
+        try:
+            return estimate(items, _rates_lookup(session), currency, rate, rate_date=rate_date, **kwargs)
+        except EstimateError as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.post("/estimate", response_model=Estimate)
+    def estimate_items(body: EstimateRequest, session: SessionDep):
+        """Estimate duties and taxes for items whose HS codes and values are known."""
+        return _estimate(
+            session, body.currency, body.items,
+            freight=body.freight, insurance=body.insurance, incoterm=body.incoterm,
+        )
+
+    @app.post("/shipments/{shipment_id}/documents/{document_id}/estimate", response_model=Estimate)
+    def estimate_document(
+        shipment_id: str, document_id: str, session: SessionDep, body: DocumentEstimateRequest | None = None
+    ):
+        """Estimate duties and taxes from the document's extraction and HS classifications.
+
+        `hs_codes`, `freight`, `insurance` and `incoterm` in the body replace the stored values.
+        """
+        body = body or DocumentEstimateRequest()
+        document = _get_document(session, shipment_id, document_id)
+        extraction = session.get(Extraction, document.id)
+        if extraction is None:
+            raise HTTPException(409, "Extract the document's line items first")
+        data = InvoiceExtraction.model_validate(extraction.data)
+        if not data.currency:
+            raise HTTPException(422, "The invoice currency is unknown")
+        classified = {
+            row.item_index: row.hs_code
+            for row in session.scalars(
+                select(LineClassification).where(LineClassification.document_id == document.id)
+            )
+        }
+
+        items, missing = [], []
+        for index, item in enumerate(data.line_items):
+            hs_code = body.hs_codes.get(index) or classified.get(index)
+            value = item.total_price
+            if value is None and item.quantity is not None and item.unit_price is not None:
+                value = item.quantity * item.unit_price
+            if not hs_code or value is None:
+                missing.append(f"line {index + 1} ({'HS code' if not hs_code else 'value'})")
+                continue
+            items.append(EstimateItem(description=item.description, hs_code=hs_code, value=Decimal(str(value))))
+        if missing:
+            raise HTTPException(422, "Missing for the estimate: " + ", ".join(missing))
+
+        def decimal_or_zero(value) -> Decimal:
+            return Decimal(str(value)) if value is not None else Decimal(0)
+
+        return _estimate(
+            session, data.currency, items,
+            freight=body.freight if body.freight is not None else decimal_or_zero(data.freight_cost),
+            insurance=body.insurance if body.insurance is not None else decimal_or_zero(data.insurance_cost),
+            incoterm=body.incoterm or data.incoterm,
+        )
 
     return app
 

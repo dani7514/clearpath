@@ -26,6 +26,10 @@ Researched on 2026-12-03. Each rule shows its source and how confident we are.
 
 **Total payable** = `D + E + V + S + W + L`
 
+Implemented in `backend/clearpath/duty.py` with exact decimal arithmetic, tested against hand-worked
+examples in `backend/tests/test_duty.py`. Freight and insurance are shared between lines in proportion
+to their value, and each tax is rounded to the cent (half up) per line.
+
 Withholding is a prepayment of income tax: it can be credited against the importer's income tax, so the
 report should show it separately from the final taxes.
 
