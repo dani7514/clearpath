@@ -7,7 +7,7 @@ AI customs and import assistant for Ethiopia. Upload a commercial invoice and ge
 3. An estimate of duty and taxes (customs duty, excise, VAT, surtax, withholding), with every step shown
 4. A checklist of required documents and permits
 
-> Status: **Phase 0: reference data.** The official tariff and exchange rates are collected; the agent is not built yet.
+> Status: **Phase 0 done: reference data and tax formula.** See [docs/tax-formula.md](docs/tax-formula.md). Next: Phase 1 skeleton.
 
 ## Reference data
 
@@ -45,7 +45,7 @@ pytest
 
 | Phase | Scope |
 |---|---|
-| 0 | Reference data: tariff, HS tree, exchange rates, official tax formula |
+| 0 ✅ | Reference data: tariff, HS tree, exchange rates, official tax formula |
 | 1 | Skeleton: FastAPI, Next.js, PostgreSQL + pgvector, file upload |
 | 2 | Invoice extraction |
 | 3 | HS classification agent |
