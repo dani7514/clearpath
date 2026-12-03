@@ -194,8 +194,18 @@ def test_gemini_extractor_maps_client_errors(tmp_path, code, expected_status):
     error = genai_errors.ClientError(code, {"error": {"code": code, "message": "boom", "status": "X"}})
     client, _ = gemini_client(error=error)
     with pytest.raises(ProviderError) as raised:
-        GeminiInvoiceExtractor(client).extract(pdf, "application/pdf")
+        GeminiInvoiceExtractor(client, sleep=lambda _: None).extract(pdf, "application/pdf")
     assert raised.value.status_code == expected_status
+
+
+def test_gemini_extractor_moves_on_when_a_model_is_rate_limited(tmp_path):
+    pdf = tmp_path / "invoice.pdf"
+    pdf.write_bytes(b"%PDF")
+    limited = genai_errors.ClientError(429, {"error": {"code": 429, "message": "quota", "status": "RESOURCE_EXHAUSTED"}})
+    models = PerModelGemini({"main": limited}, sample_extraction().model_dump_json())
+    extractor = GeminiInvoiceExtractor(SimpleNamespace(models=models), model="main", fallback_models=("lite",))
+    extractor.extract(pdf, "application/pdf")
+    assert extractor.served_by == "lite"
 
 
 # --- API ------------------------------------------------------------------
@@ -340,8 +350,8 @@ def test_gemini_extractor_reports_when_all_models_are_overloaded(tmp_path):
         extractor.extract(pdf, "application/pdf")
     assert raised.value.status_code == 503
     assert "overloaded" in raised.value.message
-    assert waits == [4.0, 12.0]  # waited between rounds
-    assert models.tried == ["main", "lite"] * 3
+    assert waits == [5.0, 20.0, 40.0]  # waited between rounds
+    assert models.tried == ["main", "lite"] * 4
 
 
 def test_gemini_extractor_retries_after_waiting(tmp_path):

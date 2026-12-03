@@ -155,7 +155,9 @@ export default function UploadForm() {
                 {extractError[doc.id] && (
                   <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-red-700">{extractError[doc.id]}</p>
                 )}
-                {extractions[doc.id] && <ExtractionView data={extractions[doc.id]} />}
+                {extractions[doc.id] && (
+                  <ExtractionView data={extractions[doc.id]} shipmentId={shipment.id} documentId={doc.id} />
+                )}
               </li>
             ))}
           </ul>

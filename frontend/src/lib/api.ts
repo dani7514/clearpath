@@ -106,3 +106,30 @@ export interface Extraction {
 export function extractDocument(shipmentId: string, documentId: string): Promise<Extraction> {
   return request(`/shipments/${shipmentId}/documents/${documentId}/extract`, { method: "POST" });
 }
+
+export interface Classification {
+  description: string;
+  hs_code: string;
+  tariff_description: string;
+  confidence: "high" | "medium" | "low";
+  reasoning: string;
+  alternatives: { hs_code: string; reason_rejected: string }[];
+  questions: string[];
+  duty_rate: number;
+  excise_rate: number;
+  vat_rate: number;
+  surtax_rate: number;
+  withholding_rate: number;
+  model: string;
+  steps: { tool: string; input: Record<string, unknown> }[];
+}
+
+export interface LineClassification {
+  item_index: number;
+  result: Classification | null;
+  error: string | null;
+}
+
+export function classifyDocument(shipmentId: string, documentId: string): Promise<LineClassification[]> {
+  return request(`/shipments/${shipmentId}/documents/${documentId}/classify`, { method: "POST" });
+}

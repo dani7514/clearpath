@@ -7,7 +7,18 @@ AI customs and import assistant for Ethiopia. Upload a commercial invoice and ge
 3. An estimate of duty and taxes (customs duty, excise, VAT, surtax, withholding), with every step shown
 4. A checklist of required documents and permits
 
-> Status: **Phase 2: invoice extraction is built.** Upload an invoice and Claude reads its line items; totals are checked in code. Next: Phase 3, the HS classification agent. Tax rules: [docs/tax-formula.md](docs/tax-formula.md).
+> Status: **Phase 3: HS classification is built.** Upload an invoice, extract its line items, then get a suggested 8-digit tariff code for each one, with the reasoning, rates and open questions. Next: Phase 4, the duty and tax calculator. Tax rules: [docs/tax-formula.md](docs/tax-formula.md).
+
+## How classification works
+
+The classification agent (`backend/clearpath/classification.py`) works like a customs officer:
+
+1. It searches the tariff with formal tariff wording (`search_tariff`).
+2. It reads the section and chapter legal notes (`get_chapter`).
+3. It opens candidate headings (`get_heading`). Each one shows the Tariff Book's subheading text together with the current official 8-digit lines and their rates.
+4. It submits a code, a confidence level, its reasoning with the rules (GRI) it applied, alternatives it rejected, and questions whose answers could change the code.
+
+Code, not the model, checks that the submitted code exists in the current tariff and attaches the official rates. An invalid code goes back to the agent to fix. On the three sample invoices, all 10 items got the expected code. The results are suggestions: a licensed customs agent must confirm them.
 
 ## Reference data
 
@@ -34,7 +45,7 @@ Known quirk in the source data: one code is 7 digits (`7139090`, probably `07139
 
 ## Running it
 
-Requires Docker. For extraction, copy `backend/.env.example` to `backend/.env` and set `ANTHROPIC_API_KEY`.
+Requires Docker. For extraction and classification, copy `backend/.env.example` to `backend/.env` and set `ANTHROPIC_API_KEY`.
 For free testing, set `EXTRACTION_PROVIDER=gemini` and `GEMINI_API_KEY` instead (Google's free tier, so use it only with the fictional samples).
 
 ```bash
@@ -61,8 +72,11 @@ npm run dev                                                     # http://localho
 | `POST /shipments` | Start a shipment |
 | `POST /shipments/{id}/documents` | Upload an invoice or other document (PDF, JPEG, PNG, WebP; max 15 MB) |
 | `GET /shipments/{id}` | Shipment with its documents |
-| `POST /shipments/{id}/documents/{doc}/extract` | Read the document with Claude and store its line items |
+| `POST /shipments/{id}/documents/{doc}/extract` | Read the document with the AI model and store its line items |
 | `GET /shipments/{id}/documents/{doc}/extraction` | The stored extraction |
+| `POST /shipments/{id}/documents/{doc}/classify` | Suggest an HS code for every extracted line item |
+| `GET /shipments/{id}/documents/{doc}/classifications` | The stored classifications |
+| `POST /classify` | Suggest an HS code for one product description |
 
 Fictional sample invoices for trying it out are in `data/samples/` (regenerate with `python scripts/make_sample_invoices.py`).
 
@@ -85,7 +99,7 @@ pytest
 | 0 ✅ | Reference data: tariff, HS tree, exchange rates, official tax formula |
 | 1 ✅ | Skeleton: FastAPI, Next.js, PostgreSQL + pgvector, file upload |
 | 2 ✅ | Invoice extraction |
-| 3 | HS classification agent |
+| 3 ✅ | HS classification agent |
 | 4 | Duty and tax calculator (deterministic, fully tested) |
 | 5 | Document and permit checklist |
 | 6 | Review UI and PDF report |

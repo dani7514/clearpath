@@ -189,21 +189,24 @@ def gemini_generate(
     models: tuple[str, ...],
     contents: list,
     config: genai_types.GenerateContentConfig,
-    retry_waits: tuple[float, ...] = (4.0, 12.0),
+    retry_waits: tuple[float, ...] = (5.0, 20.0, 40.0),
     sleep: Callable[[float], None] = time.sleep,
 ):
-    """Call Gemini, trying each model in turn when overloaded (HTTP 503).
+    """Call Gemini, trying each model in turn when it is overloaded (503) or rate-limited (429).
 
-    If every model is overloaded, wait and try them all again (`retry_waits` seconds between rounds).
+    The free tier limits requests per minute and its main models are often overloaded, so if every
+    model is unavailable, wait and try them all again (`retry_waits` seconds between rounds).
     Returns (response, model that answered).
     """
+    rate_limited = False
     for attempt in range(len(retry_waits) + 1):
         for model in models:
             try:
                 return client.models.generate_content(model=model, contents=contents, config=config), model
             except genai_errors.ClientError as error:
                 if error.code == 429:
-                    raise ProviderError(429, "The Gemini free-tier limit was reached. Try again later.") from error
+                    rate_limited = True
+                    continue
                 if error.code in (401, 403):
                     raise ProviderError(503, "The Gemini API key is invalid or not allowed to use this model.") from error
                 raise ProviderError(502, f"The AI service rejected the request: {error.message}") from error
@@ -214,8 +217,9 @@ def gemini_generate(
                 raise ProviderError(502, "The AI service could not be reached. Try again.") from error
         if attempt < len(retry_waits):
             sleep(retry_waits[attempt])
+    if rate_limited:
+        raise ProviderError(429, "The Gemini free-tier limit was reached. Try again later.")
     raise ProviderError(503, "All Gemini models are overloaded right now. Try again in a few minutes.")
-
 
 class GeminiInvoiceExtractor:
     """Google Gemini. Its free tier may use prompts to improve Google's products: sample documents only.
