@@ -10,16 +10,34 @@ from google import genai
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from clearpath.classification import (
+    ClassificationError,
+    ClassificationResult,
+    ClaudeClassifier,
+    GeminiClassifier,
+)
 from clearpath.config import get_settings
 from clearpath.db import get_session, init_db
 from clearpath.extraction import (
     ClaudeInvoiceExtractor,
     ExtractionError,
     GeminiInvoiceExtractor,
+    InvoiceExtraction,
     ProviderError,
 )
-from clearpath.models import Document, ExchangeRate, Extraction, HsHeading, Shipment, TariffLine
+from clearpath.knowledge import get_knowledge
+from clearpath.models import (
+    Document,
+    ExchangeRate,
+    Extraction,
+    HsHeading,
+    LineClassification,
+    Shipment,
+    TariffLine,
+)
 from clearpath.schemas import (
+    ClassifyRequest,
+    LineClassificationOut,
     DocumentKind,
     DocumentOut,
     ExchangeRateOut,
@@ -51,6 +69,25 @@ def get_extractor() -> ClaudeInvoiceExtractor | GeminiInvoiceExtractor:
 
 
 ExtractorDep = Annotated[ClaudeInvoiceExtractor | GeminiInvoiceExtractor, Depends(get_extractor)]
+
+
+def get_classifier() -> ClaudeClassifier | GeminiClassifier:
+    settings = get_settings()
+    knowledge = get_knowledge()
+    if settings.extraction_provider == "gemini":
+        if settings.gemini_api_key is None:
+            raise HTTPException(503, "Classification is not configured: set GEMINI_API_KEY in backend/.env")
+        client = genai.Client(api_key=settings.gemini_api_key.get_secret_value())
+        return GeminiClassifier(
+            client, knowledge, settings.gemini_model, fallback_models=tuple(settings.gemini_fallback_models)
+        )
+    if settings.anthropic_api_key is None:
+        raise HTTPException(503, "Classification is not configured: set ANTHROPIC_API_KEY in backend/.env")
+    client = anthropic.Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
+    return ClaudeClassifier(client, knowledge, model=settings.extraction_model, effort=settings.extraction_effort)
+
+
+ClassifierDep = Annotated[ClaudeClassifier | GeminiClassifier, Depends(get_classifier)]
 
 
 @asynccontextmanager
@@ -205,6 +242,79 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         if extraction is None:
             raise HTTPException(404, "This document has not been extracted yet")
         return extraction
+
+    # --- HS classification ------------------------------------------------
+
+    @app.post("/classify", response_model=ClassificationResult)
+    def classify_description(body: ClassifyRequest, classifier: ClassifierDep):
+        """Classify one product description (no shipment needed)."""
+        if not body.description.strip():
+            raise HTTPException(400, "Describe the product")
+        try:
+            return classifier.classify(body.description, body.context)
+        except ClassificationError as error:
+            raise HTTPException(422, str(error)) from error
+        except ProviderError as error:
+            raise HTTPException(error.status_code, error.message) from error
+
+    @app.post(
+        "/shipments/{shipment_id}/documents/{document_id}/classify", response_model=list[LineClassificationOut]
+    )
+    def classify_document(shipment_id: str, document_id: str, session: SessionDep, classifier: ClassifierDep):
+        """Classify every extracted line item of the document (replaces earlier classifications)."""
+        document = _get_document(session, shipment_id, document_id)
+        extraction = session.get(Extraction, document.id)
+        if extraction is None:
+            raise HTTPException(409, "Extract the document's line items first")
+        data = InvoiceExtraction.model_validate(extraction.data)
+        shared = {"country_of_origin": data.country_of_origin, "incoterm": data.incoterm}
+
+        outputs: list[LineClassificationOut] = []
+        for index, item in enumerate(data.line_items):
+            context = {
+                **shared,
+                "country_of_origin": item.country_of_origin or data.country_of_origin,
+                "quantity": f"{item.quantity:g} {item.unit or ''}".strip() if item.quantity is not None else None,
+                "unit_price": f"{item.unit_price:g} {data.currency or ''}".strip() if item.unit_price is not None else None,
+                "hs_code_printed_on_invoice": item.hs_code_on_document,
+            }
+            try:
+                result = classifier.classify(item.description, context)
+            except ClassificationError as error:
+                outputs.append(LineClassificationOut(item_index=index, error=str(error)))
+                continue
+            except ProviderError as error:
+                if not outputs or all(o.error for o in outputs):
+                    raise HTTPException(error.status_code, error.message) from error
+                outputs.append(LineClassificationOut(item_index=index, error=error.message))
+                continue
+            row = session.get(LineClassification, (document.id, index)) or LineClassification(
+                document_id=document.id, item_index=index
+            )
+            row.hs_code = result.hs_code
+            row.model = result.model
+            row.data = result.model_dump(mode="json")
+            row.created_at = datetime.now(timezone.utc)
+            session.add(row)
+            session.commit()
+            outputs.append(LineClassificationOut(item_index=index, result=result))
+        return outputs
+
+    @app.get(
+        "/shipments/{shipment_id}/documents/{document_id}/classifications",
+        response_model=list[LineClassificationOut],
+    )
+    def get_classifications(shipment_id: str, document_id: str, session: SessionDep):
+        document = _get_document(session, shipment_id, document_id)
+        rows = session.scalars(
+            select(LineClassification)
+            .where(LineClassification.document_id == document.id)
+            .order_by(LineClassification.item_index)
+        ).all()
+        return [
+            LineClassificationOut(item_index=row.item_index, result=ClassificationResult.model_validate(row.data))
+            for row in rows
+        ]
 
     return app
 

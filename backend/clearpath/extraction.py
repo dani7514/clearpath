@@ -11,6 +11,8 @@ Providers:
 from __future__ import annotations
 
 import base64
+import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
 
@@ -182,11 +184,44 @@ class ClaudeInvoiceExtractor:
         )
 
 
+def gemini_generate(
+    client: genai.Client,
+    models: tuple[str, ...],
+    contents: list,
+    config: genai_types.GenerateContentConfig,
+    retry_waits: tuple[float, ...] = (4.0, 12.0),
+    sleep: Callable[[float], None] = time.sleep,
+):
+    """Call Gemini, trying each model in turn when overloaded (HTTP 503).
+
+    If every model is overloaded, wait and try them all again (`retry_waits` seconds between rounds).
+    Returns (response, model that answered).
+    """
+    for attempt in range(len(retry_waits) + 1):
+        for model in models:
+            try:
+                return client.models.generate_content(model=model, contents=contents, config=config), model
+            except genai_errors.ClientError as error:
+                if error.code == 429:
+                    raise ProviderError(429, "The Gemini free-tier limit was reached. Try again later.") from error
+                if error.code in (401, 403):
+                    raise ProviderError(503, "The Gemini API key is invalid or not allowed to use this model.") from error
+                raise ProviderError(502, f"The AI service rejected the request: {error.message}") from error
+            except genai_errors.ServerError as error:
+                if error.code != 503:
+                    raise ProviderError(502, "The AI service could not be reached. Try again.") from error
+            except genai_errors.APIError as error:
+                raise ProviderError(502, "The AI service could not be reached. Try again.") from error
+        if attempt < len(retry_waits):
+            sleep(retry_waits[attempt])
+    raise ProviderError(503, "All Gemini models are overloaded right now. Try again in a few minutes.")
+
+
 class GeminiInvoiceExtractor:
     """Google Gemini. Its free tier may use prompts to improve Google's products: sample documents only.
 
-    The free tier's main models are often overloaded (HTTP 503), so on 503 the next model in
-    `fallback_models` is tried. `served_by` records the model that answered.
+    The free tier's main models are often overloaded (HTTP 503): see `gemini_generate`.
+    `served_by` records the model that answered.
     """
 
     def __init__(
@@ -194,11 +229,13 @@ class GeminiInvoiceExtractor:
         client: genai.Client,
         model: str = GEMINI_MODEL,
         fallback_models: tuple[str, ...] = GEMINI_FALLBACK_MODELS,
+        sleep: Callable[[float], None] = time.sleep,
     ):
         self.client = client
         self.model = model
         self.fallback_models = tuple(m for m in fallback_models if m != model)
         self.served_by = model
+        self.sleep = sleep
 
     def extract(self, path: Path, content_type: str) -> InvoiceExtraction:
         if content_type != "application/pdf" and content_type not in SUPPORTED_IMAGE_TYPES:
@@ -210,28 +247,13 @@ class GeminiInvoiceExtractor:
             response_json_schema=InvoiceExtraction.model_json_schema(),
         )
 
-        response = None
-        for model in (self.model, *self.fallback_models):
-            try:
-                response = self.client.models.generate_content(
-                    model=model, contents=[document, "Extract this document."], config=config
-                )
-                self.served_by = model
-                break
-            except genai_errors.ClientError as error:
-                if error.code == 429:
-                    raise ProviderError(429, "The Gemini free-tier limit was reached. Try again later.") from error
-                if error.code in (401, 403):
-                    raise ProviderError(503, "The Gemini API key is invalid or not allowed to use this model.") from error
-                raise ProviderError(502, f"The AI service rejected the request: {error.message}") from error
-            except genai_errors.ServerError as error:
-                if error.code == 503:
-                    continue  # overloaded: try the next model
-                raise ProviderError(502, "The AI service could not be reached. Try again.") from error
-            except genai_errors.APIError as error:
-                raise ProviderError(502, "The AI service could not be reached. Try again.") from error
-        if response is None:
-            raise ProviderError(503, "All Gemini models are overloaded right now. Try again in a few minutes.")
+        response, self.served_by = gemini_generate(
+            self.client,
+            (self.model, *self.fallback_models),
+            [document, "Extract this document."],
+            config,
+            sleep=self.sleep,
+        )
 
         candidate = response.candidates[0] if response.candidates else None
         if candidate is not None and candidate.finish_reason == genai_types.FinishReason.MAX_TOKENS:

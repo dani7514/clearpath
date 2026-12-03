@@ -1,0 +1,13 @@
+{"sections": [
+  {"number": "VI", "title": "PRODUCTS OF THE CHEMICAL OR ALLIED INDUSTRIES", "notes": ""},
+  {"number": "XVI", "title": "MACHINERY AND MECHANICAL APPLIANCES; ELECTRICAL EQUIPMENT", "notes": "Notes.\n1. This Section does not cover ..."}
+ ],
+ "chapters": [
+  {"code": "33", "section": "VI", "title": "Essential oils and resinoids; perfumery, cosmetic or toilet preparations", "notes": "Notes.\n3. Headings 33.03 to 33.07 apply ..."},
+  {"code": "85", "section": "XVI", "title": "Electrical machinery and equipment and parts thereof", "notes": "Notes.\n1. This Chapter does not cover ..."}
+ ],
+ "headings": {
+  "3304": "33.04 Beauty or make-up preparations and preparations for the care of the skin.\n 3304.10 3304.1000 - Lip make-up preparations kg 25%",
+  "8517": "85.17 Telephone sets, including telephones for cellular networks or for other wireless networks.\n 8517.12 -- Telephones for cellular networks or for other wireless networks:"
+ }
+}

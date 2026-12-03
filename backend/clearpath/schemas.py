@@ -3,6 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from clearpath.classification import ClassificationResult
 from clearpath.extraction import InvoiceExtraction
 
 DocumentKind = Literal["invoice", "packing_list", "bill_of_lading", "other"]
@@ -63,3 +64,14 @@ class ExtractionOut(ORMModel):
     model: str
     data: InvoiceExtraction
     created_at: datetime
+
+
+class ClassifyRequest(BaseModel):
+    description: str
+    context: dict[str, str | float | None] | None = None
+
+
+class LineClassificationOut(BaseModel):
+    item_index: int
+    result: ClassificationResult | None = None
+    error: str | None = None

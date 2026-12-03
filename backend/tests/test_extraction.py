@@ -332,11 +332,34 @@ def test_gemini_extractor_reports_when_all_models_are_overloaded(tmp_path):
     pdf = tmp_path / "invoice.pdf"
     pdf.write_bytes(b"%PDF")
     models = PerModelGemini({"main": overloaded(), "lite": overloaded()}, "{}")
-    extractor = GeminiInvoiceExtractor(SimpleNamespace(models=models), model="main", fallback_models=("lite",))
+    waits: list[float] = []
+    extractor = GeminiInvoiceExtractor(
+        SimpleNamespace(models=models), model="main", fallback_models=("lite",), sleep=waits.append
+    )
     with pytest.raises(ProviderError) as raised:
         extractor.extract(pdf, "application/pdf")
     assert raised.value.status_code == 503
     assert "overloaded" in raised.value.message
+    assert waits == [4.0, 12.0]  # waited between rounds
+    assert models.tried == ["main", "lite"] * 3
+
+
+def test_gemini_extractor_retries_after_waiting(tmp_path):
+    pdf = tmp_path / "invoice.pdf"
+    pdf.write_bytes(b"%PDF")
+
+    class RecoversLater(PerModelGemini):
+        def generate_content(self, *, model, **kwargs):
+            if len(self.tried) >= 2:  # both models overloaded in the first round only
+                self.failing = {}
+            return super().generate_content(model=model, **kwargs)
+
+    models = RecoversLater({"main": overloaded(), "lite": overloaded()}, sample_extraction().model_dump_json())
+    extractor = GeminiInvoiceExtractor(
+        SimpleNamespace(models=models), model="main", fallback_models=("lite",), sleep=lambda _: None
+    )
+    assert len(extractor.extract(pdf, "application/pdf").line_items) == 2
+    assert extractor.served_by == "main"
 
 
 def test_gemini_extractor_does_not_fall_back_on_client_errors(tmp_path):

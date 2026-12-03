@@ -85,3 +85,16 @@ class Extraction(Base):
     model: Mapped[str] = mapped_column(String(50))
     data: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class LineClassification(Base):
+    """HS classification of one extracted line item (latest run)."""
+
+    __tablename__ = "line_classifications"
+
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"), primary_key=True)
+    item_index: Mapped[int] = mapped_column(Integer, primary_key=True)
+    hs_code: Mapped[str] = mapped_column(String(10))
+    model: Mapped[str] = mapped_column(String(50))
+    data: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
