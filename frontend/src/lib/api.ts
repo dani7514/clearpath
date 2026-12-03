@@ -133,3 +133,62 @@ export interface LineClassification {
 export function classifyDocument(shipmentId: string, documentId: string): Promise<LineClassification[]> {
   return request(`/shipments/${shipmentId}/documents/${documentId}/classify`, { method: "POST" });
 }
+
+// Money amounts arrive as decimal strings so no precision is lost.
+export interface Tax {
+  code: string;
+  name: string;
+  rate: string;
+  base: string;
+  amount: string;
+  formula: string;
+}
+
+export interface LineEstimate {
+  index: number;
+  description: string;
+  hs_code: string;
+  value: string;
+  freight_share: string;
+  insurance_share: string;
+  cif_foreign: string;
+  cif_etb: string;
+  taxes: Tax[];
+  final_taxes: string;
+  withholding: string;
+  total_payable: string;
+}
+
+export interface Estimate {
+  currency: string;
+  exchange_rate: string;
+  rate_date: string | null;
+  incoterm: string | null;
+  goods_value: string;
+  freight: string;
+  insurance: string;
+  cif_foreign: string;
+  cif_etb: string;
+  lines: LineEstimate[];
+  totals: { code: string; name: string; amount: string }[];
+  final_taxes: string;
+  withholding: string;
+  total_payable: string;
+  warnings: string[];
+  assumptions: string[];
+}
+
+export interface EstimateOptions {
+  freight?: string;
+  insurance?: string;
+  incoterm?: string;
+  hs_codes?: Record<number, string>;
+}
+
+export function estimateDocument(shipmentId: string, documentId: string, options: EstimateOptions): Promise<Estimate> {
+  return request(`/shipments/${shipmentId}/documents/${documentId}/estimate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(options),
+  });
+}

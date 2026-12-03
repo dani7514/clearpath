@@ -7,7 +7,7 @@ AI customs and import assistant for Ethiopia. Upload a commercial invoice and ge
 3. An estimate of duty and taxes (customs duty, excise, VAT, surtax, withholding), with every step shown
 4. A checklist of required documents and permits
 
-> Status: **Phase 3: HS classification is built.** Upload an invoice, extract its line items, then get a suggested 8-digit tariff code for each one, with the reasoning, rates and open questions. Next: Phase 4, the duty and tax calculator. Tax rules: [docs/tax-formula.md](docs/tax-formula.md).
+> Status: **Phase 4: the duty and tax calculator is built.** Upload an invoice, extract its line items, get suggested HS codes, then an estimate of every tax in birr with the calculation shown line by line. Next: Phase 5, the document and permit checklist. Tax rules: [docs/tax-formula.md](docs/tax-formula.md).
 
 ## How classification works
 
@@ -77,6 +77,8 @@ npm run dev                                                     # http://localho
 | `POST /shipments/{id}/documents/{doc}/classify` | Suggest an HS code for every extracted line item |
 | `GET /shipments/{id}/documents/{doc}/classifications` | The stored classifications |
 | `POST /classify` | Suggest an HS code for one product description |
+| `POST /shipments/{id}/documents/{doc}/estimate` | Duties and taxes from the extracted values and HS codes (freight, insurance, Incoterm and codes can be overridden) |
+| `POST /estimate` | Duties and taxes for items with known HS codes and values |
 
 Fictional sample invoices for trying it out are in `data/samples/` (regenerate with `python scripts/make_sample_invoices.py`).
 
@@ -100,7 +102,7 @@ pytest
 | 1 ✅ | Skeleton: FastAPI, Next.js, PostgreSQL + pgvector, file upload |
 | 2 ✅ | Invoice extraction |
 | 3 ✅ | HS classification agent |
-| 4 | Duty and tax calculator (deterministic, fully tested) |
+| 4 ✅ | Duty and tax calculator (deterministic, fully tested) |
 | 5 | Document and permit checklist |
 | 6 | Review UI and PDF report |
 | 7 | Deploy and demo |

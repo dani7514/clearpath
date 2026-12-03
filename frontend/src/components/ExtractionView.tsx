@@ -2,6 +2,8 @@
 
 import { Fragment, useState } from "react";
 
+import EstimateView from "@/components/EstimateView";
+
 import {
   classifyDocument,
   type Classification,
@@ -260,6 +262,9 @@ export default function ExtractionView({
             <li key={index}>⚠ {warning}</li>
           ))}
         </ul>
+      )}
+      {hasClassifications && !classifying && (
+        <EstimateView data={data} shipmentId={shipmentId} documentId={documentId} />
       )}
     </div>
   );
