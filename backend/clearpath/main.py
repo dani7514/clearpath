@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Annotated
 
 import anthropic
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from google import genai
 from sqlalchemy import func, or_, select
@@ -35,9 +35,11 @@ from clearpath.models import (
     Extraction,
     HsHeading,
     LineClassification,
+    LineReview,
     Shipment,
     TariffLine,
 )
+from clearpath.report import LineCode, build_report
 from clearpath.schemas import (
     ChecklistRequest,
     ClassifyRequest,
@@ -45,6 +47,8 @@ from clearpath.schemas import (
     DocumentEstimateRequest,
     EstimateRequest,
     LineClassificationOut,
+    LineReviewIn,
+    LineReviewOut,
     DocumentKind,
     DocumentOut,
     ExchangeRateOut,
@@ -313,15 +317,77 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
     )
     def get_classifications(shipment_id: str, document_id: str, session: SessionDep):
         document = _get_document(session, shipment_id, document_id)
-        rows = session.scalars(
-            select(LineClassification)
-            .where(LineClassification.document_id == document.id)
-            .order_by(LineClassification.item_index)
-        ).all()
+        rows = {
+            row.item_index: row
+            for row in session.scalars(select(LineClassification).where(LineClassification.document_id == document.id))
+        }
+        reviews = _reviews(session, document)
         return [
-            LineClassificationOut(item_index=row.item_index, result=ClassificationResult.model_validate(row.data))
-            for row in rows
+            LineClassificationOut(
+                item_index=index,
+                result=ClassificationResult.model_validate(rows[index].data) if index in rows else None,
+                review=LineReviewOut.model_validate(reviews[index]) if index in reviews else None,
+            )
+            for index in sorted(set(rows) | set(reviews))
         ]
+
+    # --- Review: the user confirms or corrects HS codes ---------------------
+
+    def _reviews(session: Session, document: Document) -> dict[int, LineReview]:
+        return {
+            row.item_index: row
+            for row in session.scalars(select(LineReview).where(LineReview.document_id == document.id))
+        }
+
+    def _effective_codes(session: Session, document: Document) -> dict[int, str]:
+        """HS code per line: the user's reviewed code if any, else the AI suggestion."""
+        codes = {
+            row.item_index: row.hs_code
+            for row in session.scalars(
+                select(LineClassification).where(LineClassification.document_id == document.id)
+            )
+        }
+        codes.update({index: row.hs_code for index, row in _reviews(session, document).items()})
+        return codes
+
+    def _extraction_data(session: Session, document: Document) -> InvoiceExtraction:
+        extraction = session.get(Extraction, document.id)
+        if extraction is None:
+            raise HTTPException(409, "Extract the document's line items first")
+        return InvoiceExtraction.model_validate(extraction.data)
+
+    @app.put(
+        "/shipments/{shipment_id}/documents/{document_id}/lines/{item_index}/hs-code",
+        response_model=LineReviewOut,
+    )
+    def review_hs_code(shipment_id: str, document_id: str, item_index: int, body: LineReviewIn, session: SessionDep):
+        """Confirm or correct a line's HS code. The code must exist in the current tariff."""
+        document = _get_document(session, shipment_id, document_id)
+        data = _extraction_data(session, document)
+        if not 0 <= item_index < len(data.line_items):
+            raise HTTPException(404, "Line item not found")
+        hs_code = "".join(ch for ch in body.hs_code if ch.isdigit())
+        if session.get(TariffLine, hs_code) is None:
+            raise HTTPException(422, f"{body.hs_code} is not a current tariff code")
+        review = session.get(LineReview, (document.id, item_index)) or LineReview(
+            document_id=document.id, item_index=item_index
+        )
+        review.hs_code = hs_code
+        review.note = body.note
+        review.reviewed_at = datetime.now(timezone.utc)
+        session.add(review)
+        session.commit()
+        session.refresh(review)
+        return review
+
+    @app.delete("/shipments/{shipment_id}/documents/{document_id}/lines/{item_index}/hs-code", status_code=204)
+    def clear_hs_code_review(shipment_id: str, document_id: str, item_index: int, session: SessionDep):
+        """Go back to the AI suggestion for this line."""
+        document = _get_document(session, shipment_id, document_id)
+        review = session.get(LineReview, (document.id, item_index))
+        if review is not None:
+            session.delete(review)
+            session.commit()
 
     # --- Duty and tax estimate -------------------------------------------
 
@@ -375,24 +441,18 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
 
         `hs_codes`, `freight`, `insurance` and `incoterm` in the body replace the stored values.
         """
-        body = body or DocumentEstimateRequest()
         document = _get_document(session, shipment_id, document_id)
-        extraction = session.get(Extraction, document.id)
-        if extraction is None:
-            raise HTTPException(409, "Extract the document's line items first")
-        data = InvoiceExtraction.model_validate(extraction.data)
+        return _document_estimate(session, document, body or DocumentEstimateRequest())
+
+    def _document_estimate(session: Session, document: Document, body: DocumentEstimateRequest) -> Estimate:
+        data = _extraction_data(session, document)
         if not data.currency:
             raise HTTPException(422, "The invoice currency is unknown")
-        classified = {
-            row.item_index: row.hs_code
-            for row in session.scalars(
-                select(LineClassification).where(LineClassification.document_id == document.id)
-            )
-        }
+        codes = _effective_codes(session, document)
 
         items, missing = [], []
         for index, item in enumerate(data.line_items):
-            hs_code = body.hs_codes.get(index) or classified.get(index)
+            hs_code = body.hs_codes.get(index) or codes.get(index)
             value = item.total_price
             if value is None and item.quantity is not None and item.unit_price is not None:
                 value = item.quantity * item.unit_price
@@ -426,24 +486,67 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         shipment_id: str, document_id: str, session: SessionDep, body: DocumentChecklistRequest | None = None
     ):
         """Documents and permits for the document's line items, using the suggested HS codes."""
-        body = body or DocumentChecklistRequest()
         document = _get_document(session, shipment_id, document_id)
-        extraction = session.get(Extraction, document.id)
-        if extraction is None:
-            raise HTTPException(409, "Extract the document's line items first")
-        data = InvoiceExtraction.model_validate(extraction.data)
-        classified = {
-            row.item_index: row.hs_code
-            for row in session.scalars(
-                select(LineClassification).where(LineClassification.document_id == document.id)
-            )
-        }
+        return _document_checklist(session, document, body or DocumentChecklistRequest())
+
+    def _document_checklist(session: Session, document: Document, body: DocumentChecklistRequest) -> Checklist:
+        data = _extraction_data(session, document)
+        codes = _effective_codes(session, document)
         lines = [
-            ChecklistLine(index, item.description, body.hs_codes.get(index) or classified.get(index))
+            ChecklistLine(index, item.description, body.hs_codes.get(index) or codes.get(index))
             for index, item in enumerate(data.line_items)
         ]
         origin = body.origin or data.country_of_origin or data.seller.country
         return get_checklist_builder().build(lines, origin=origin, incoterm=body.incoterm or data.incoterm)
+
+    # --- PDF report ----------------------------------------------------------
+
+    @app.post("/shipments/{shipment_id}/documents/{document_id}/report")
+    def document_report(
+        shipment_id: str, document_id: str, session: SessionDep, body: DocumentEstimateRequest | None = None
+    ) -> Response:
+        """PDF report: invoice, HS codes, duty and tax estimate, documents and permits.
+
+        The body takes the same freight, insurance and Incoterm values as the estimate.
+        """
+        body = body or DocumentEstimateRequest()
+        document = _get_document(session, shipment_id, document_id)
+        data = _extraction_data(session, document)
+
+        codes: dict[int, LineCode] = {}
+        for row in session.scalars(select(LineClassification).where(LineClassification.document_id == document.id)):
+            result = ClassificationResult.model_validate(row.data)
+            codes[row.item_index] = LineCode(
+                row.hs_code, f"AI, {result.confidence} confidence", result.tariff_description, tuple(result.questions)
+            )
+        for index, review in _reviews(session, document).items():
+            suggested = codes.get(index)
+            changed = suggested is not None and suggested.hs_code != review.hs_code
+            codes[index] = LineCode(review.hs_code, "reviewed (changed)" if changed else "reviewed")
+
+        estimate_result, estimate_error = None, None
+        try:
+            estimate_result = _document_estimate(session, document, body)
+        except HTTPException as error:
+            estimate_error = str(error.detail)
+        checklist = _document_checklist(session, document, DocumentChecklistRequest(incoterm=body.incoterm))
+
+        pdf = build_report(
+            filename=document.filename,
+            reference=document.shipment.reference if document.shipment else None,
+            data=data,
+            codes=codes,
+            estimate=estimate_result,
+            estimate_error=estimate_error,
+            checklist=checklist,
+            generated_at=datetime.now(timezone.utc),
+        )
+        stem = Path(document.filename).stem or "invoice"
+        return Response(
+            pdf,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="clearpath-{stem}.pdf"'},
+        )
 
     return app
 

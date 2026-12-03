@@ -73,10 +73,25 @@ class ClassifyRequest(BaseModel):
     context: dict[str, str | float | None] | None = None
 
 
+class LineReviewIn(BaseModel):
+    hs_code: str
+    note: str | None = None
+
+
+class LineReviewOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    item_index: int
+    hs_code: str
+    note: str | None = None
+    reviewed_at: datetime
+
+
 class LineClassificationOut(BaseModel):
     item_index: int
     result: ClassificationResult | None = None
     error: str | None = None
+    review: LineReviewOut | None = None
 
 
 class EstimateRequest(BaseModel):
