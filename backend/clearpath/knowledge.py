@@ -152,7 +152,8 @@ class TariffKnowledge:
         scored = []
         for heading, heading_score in self.search_headings(query, limit=12):
             for line in self.lines_by_heading.get(heading, []):
-                own = set(tokenize(line.description))
+                # "not roasted" must not match "roasted"
+                own = set(tokenize(re.sub(r"\bnot\s+\w+", " ", line.description, flags=re.IGNORECASE)))
                 line_score = sum(self._idf.get(term, 1) for term in terms if term in own)
                 scored.append((heading_score + 2 * line_score, line.hs_code))
         scored.sort(key=lambda item: (-item[0], item[1]))
