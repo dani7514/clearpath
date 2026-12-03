@@ -19,6 +19,7 @@ All reference data comes from the public pages of the
 | `data/reference/tariff.json` | 7,667 national tariff lines (8-digit, HS 2022-based), each with duty, excise, VAT, surtax and withholding rates |
 | `data/reference/hs_tree.json` | 98 HS chapters and 1,253 headings with titles |
 | `data/reference/exchange_rates/<date>.json` | Customs exchange rates in birr for that day |
+| `data/reference/tariff_book.json` | Section and chapter legal notes and the full text of 1,222 headings, parsed from the Customs Commission's Tariff Book (English, July 2021, HS 2017-based). Used for notes and descriptions only; codes and rates come from `tariff.json` |
 
 To refresh it:
 
