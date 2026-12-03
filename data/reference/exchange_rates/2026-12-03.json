@@ -1,0 +1,115 @@
+{
+ "source": "Ethiopian Electronic Single Window (https://esw.et/esw-trd/)",
+ "fetched_at": "2026-12-03T13:33:35+00:00",
+ "date": "2026-12-03",
+ "rates": [
+  {
+   "currency": "AED",
+   "name": "Unitd Arab Emirates Dirham",
+   "rate_etb": 44.3981,
+   "per_units": 1.0
+  },
+  {
+   "currency": "AUD",
+   "name": "Australian Dollar",
+   "rate_etb": 108.1317,
+   "per_units": 1.0
+  },
+  {
+   "currency": "CAD",
+   "name": "Canadian Dollar",
+   "rate_etb": 114.4029,
+   "per_units": 1.0
+  },
+  {
+   "currency": "CHF",
+   "name": "Swiss Franc",
+   "rate_etb": 192.0051,
+   "per_units": 1.0
+  },
+  {
+   "currency": "CNY",
+   "name": "China Yuan Renminbi",
+   "rate_etb": 24.4813,
+   "per_units": 1.0
+  },
+  {
+   "currency": "DJF",
+   "name": "Djibouti Franc",
+   "rate_etb": 0.9314,
+   "per_units": 1.0
+  },
+  {
+   "currency": "DKK",
+   "name": "Danish kroner",
+   "rate_etb": 23.7062,
+   "per_units": 1.0
+  },
+  {
+   "currency": "EUR",
+   "name": "Euro (European Union)",
+   "rate_etb": 177.1755,
+   "per_units": 1.0
+  },
+  {
+   "currency": "GBP",
+   "name": "United kingdom Pound",
+   "rate_etb": 212.366,
+   "per_units": 1.0
+  },
+  {
+   "currency": "INR",
+   "name": "Indian rupee",
+   "rate_etb": 1.7536,
+   "per_units": 1.0
+  },
+  {
+   "currency": "JPY",
+   "name": "Japanese Yen",
+   "rate_etb": 1.0103,
+   "per_units": 1.0
+  },
+  {
+   "currency": "KES",
+   "name": "Kenyan Shilling",
+   "rate_etb": 1.2753,
+   "per_units": 1.0
+  },
+  {
+   "currency": "NOK",
+   "name": "Norwegian kroner",
+   "rate_etb": 16.6084,
+   "per_units": 1.0
+  },
+  {
+   "currency": "SAR",
+   "name": "Saudi riyal",
+   "rate_etb": 43.4471,
+   "per_units": 1.0
+  },
+  {
+   "currency": "SEK",
+   "name": "Swidish Kroner",
+   "rate_etb": 15.7929,
+   "per_units": 1.0
+  },
+  {
+   "currency": "USD",
+   "name": "United States Dollar",
+   "rate_etb": 163.07,
+   "per_units": 1.0
+  },
+  {
+   "currency": "XDR",
+   "name": "IMF Special Drawing Rights",
+   "rate_etb": 218.6931,
+   "per_units": 1.0
+  },
+  {
+   "currency": "ZAR",
+   "name": "South African Rand",
+   "rate_etb": 9.3651,
+   "per_units": 1.0
+  }
+ ]
+}

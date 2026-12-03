@@ -1,0 +1,13 @@
+[project]
+name = "clearpath"
+version = "0.1.0"
+description = "AI customs and import assistant for Ethiopia"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
