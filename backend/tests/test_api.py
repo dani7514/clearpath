@@ -68,3 +68,18 @@ def test_upload_to_unknown_shipment(client):
         files={"file": ("invoice.pdf", b"%PDF", "application/pdf")},
     )
     assert response.status_code == 404
+
+
+def test_cors_allows_any_local_dev_port(client):
+    for origin in ("http://localhost:3001", "http://127.0.0.1:3000"):
+        response = client.options(
+            "/tariff/search", headers={"Origin": origin, "Access-Control-Request-Method": "GET"}
+        )
+        assert response.headers.get("access-control-allow-origin") == origin
+
+
+def test_cors_rejects_other_sites(client):
+    response = client.options(
+        "/tariff/search", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"}
+    )
+    assert "access-control-allow-origin" not in response.headers

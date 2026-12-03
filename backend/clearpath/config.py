@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     upload_dir: Path = BACKEND_DIR / "uploads"
     max_upload_mb: int = 15
     cors_origins: list[str] = ["http://localhost:3000"]
+    # Any local port, so the dev server works when Next.js moves to 3001, 3002, ...
+    cors_origin_regex: str | None = r"http://(localhost|127\.0\.0\.1)(:\d+)?"
 
     # "claude" for real documents; "gemini" (free tier) for testing with sample documents only.
     extraction_provider: Literal["claude", "gemini"] = "claude"
