@@ -21,7 +21,8 @@ from google.genai import types as genai_types
 from pydantic import BaseModel, Field, ValidationError
 
 MODEL = "claude-opus-5-5"
-GEMINI_MODEL = "gemini-flash-latest"
+GEMINI_MODEL = "gemini-3.8-flash"
+GEMINI_FALLBACK_MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 SYSTEM_PROMPT = """\
@@ -39,7 +40,8 @@ These descriptions are later used to choose HS codes, so detail matters.
 - Freight and insurance: fill them only when the document states them separately.
 - Weights are in kilograms; convert if the document uses another unit and say so in warnings.
 - Add a warning for anything a customs officer would question: unreadable parts, missing currency \
-or incoterm, totals that look inconsistent, used or refurbished goods, vague descriptions.
+or incoterm, used or refurbished goods, vague descriptions.
+- Do not check arithmetic or compare totals; that is done separately in code.
 """
 
 
@@ -181,36 +183,55 @@ class ClaudeInvoiceExtractor:
 
 
 class GeminiInvoiceExtractor:
-    """Google Gemini. Its free tier may use prompts to improve Google's products: sample documents only."""
+    """Google Gemini. Its free tier may use prompts to improve Google's products: sample documents only.
 
-    def __init__(self, client: genai.Client, model: str = GEMINI_MODEL):
+    The free tier's main models are often overloaded (HTTP 503), so on 503 the next model in
+    `fallback_models` is tried. `served_by` records the model that answered.
+    """
+
+    def __init__(
+        self,
+        client: genai.Client,
+        model: str = GEMINI_MODEL,
+        fallback_models: tuple[str, ...] = GEMINI_FALLBACK_MODELS,
+    ):
         self.client = client
         self.model = model
+        self.fallback_models = tuple(m for m in fallback_models if m != model)
+        self.served_by = model
 
     def extract(self, path: Path, content_type: str) -> InvoiceExtraction:
         if content_type != "application/pdf" and content_type not in SUPPORTED_IMAGE_TYPES:
             raise ExtractionError(f"Unsupported file type: {content_type}")
-        try:
-            response = self.client.models.generate_content(
-                model=self.model,
-                contents=[
-                    genai_types.Part.from_bytes(data=path.read_bytes(), mime_type=content_type),
-                    "Extract this document.",
-                ],
-                config=genai_types.GenerateContentConfig(
-                    system_instruction=SYSTEM_PROMPT,
-                    response_mime_type="application/json",
-                    response_json_schema=InvoiceExtraction.model_json_schema(),
-                ),
-            )
-        except genai_errors.ClientError as error:
-            if error.code == 429:
-                raise ProviderError(429, "The Gemini free-tier limit was reached. Try again later.") from error
-            if error.code in (401, 403):
-                raise ProviderError(503, "The Gemini API key is invalid or not allowed to use this model.") from error
-            raise ProviderError(502, f"The AI service rejected the request: {error.message}") from error
-        except genai_errors.APIError as error:
-            raise ProviderError(502, "The AI service could not be reached. Try again.") from error
+        document = genai_types.Part.from_bytes(data=path.read_bytes(), mime_type=content_type)
+        config = genai_types.GenerateContentConfig(
+            system_instruction=SYSTEM_PROMPT,
+            response_mime_type="application/json",
+            response_json_schema=InvoiceExtraction.model_json_schema(),
+        )
+
+        response = None
+        for model in (self.model, *self.fallback_models):
+            try:
+                response = self.client.models.generate_content(
+                    model=model, contents=[document, "Extract this document."], config=config
+                )
+                self.served_by = model
+                break
+            except genai_errors.ClientError as error:
+                if error.code == 429:
+                    raise ProviderError(429, "The Gemini free-tier limit was reached. Try again later.") from error
+                if error.code in (401, 403):
+                    raise ProviderError(503, "The Gemini API key is invalid or not allowed to use this model.") from error
+                raise ProviderError(502, f"The AI service rejected the request: {error.message}") from error
+            except genai_errors.ServerError as error:
+                if error.code == 503:
+                    continue  # overloaded: try the next model
+                raise ProviderError(502, "The AI service could not be reached. Try again.") from error
+            except genai_errors.APIError as error:
+                raise ProviderError(502, "The AI service could not be reached. Try again.") from error
+        if response is None:
+            raise ProviderError(503, "All Gemini models are overloaded right now. Try again in a few minutes.")
 
         candidate = response.candidates[0] if response.candidates else None
         if candidate is not None and candidate.finish_reason == genai_types.FinishReason.MAX_TOKENS:
@@ -223,4 +244,3 @@ class GeminiInvoiceExtractor:
             raise ExtractionError("The model did not return valid structured data.") from error
         extraction.warnings.extend(check_totals(extraction))
         return extraction
-

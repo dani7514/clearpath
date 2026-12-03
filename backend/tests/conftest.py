@@ -14,6 +14,19 @@ from scripts.load_reference_data import load
 FIXTURES = Path(__file__).parent / "fixtures" / "reference"
 
 
+@pytest.fixture(autouse=True)
+def isolated_settings(monkeypatch):
+    """Never read backend/.env or real API keys in tests."""
+    from clearpath.config import Settings
+
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+    for name in ("EXTRACTION_PROVIDER", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GEMINI_MODEL", "EXTRACTION_MODEL"):
+        monkeypatch.delenv(name, raising=False)
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
 @pytest.fixture
 def session_factory():
     engine = create_engine(

@@ -41,7 +41,9 @@ def get_extractor() -> ClaudeInvoiceExtractor | GeminiInvoiceExtractor:
         if settings.gemini_api_key is None:
             raise HTTPException(503, "Extraction is not configured: set GEMINI_API_KEY in backend/.env")
         client = genai.Client(api_key=settings.gemini_api_key.get_secret_value())
-        return GeminiInvoiceExtractor(client, model=settings.gemini_model)
+        return GeminiInvoiceExtractor(
+            client, model=settings.gemini_model, fallback_models=tuple(settings.gemini_fallback_models)
+        )
     if settings.anthropic_api_key is None:
         raise HTTPException(503, "Extraction is not configured: set ANTHROPIC_API_KEY in backend/.env")
     client = anthropic.Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
@@ -188,7 +190,7 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             raise HTTPException(error.status_code, error.message) from error
 
         extraction = session.get(Extraction, document.id) or Extraction(document_id=document.id)
-        extraction.model = extractor.model
+        extraction.model = getattr(extractor, "served_by", extractor.model)
         extraction.data = result.model_dump(mode="json")
         extraction.created_at = datetime.now(timezone.utc)
         session.add(extraction)

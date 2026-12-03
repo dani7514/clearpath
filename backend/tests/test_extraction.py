@@ -294,3 +294,57 @@ def test_get_extractor_gemini_without_key(monkeypatch):
     with pytest.raises(HTTPException) as raised:
         get_extractor()
     assert raised.value.status_code == 503 and "GEMINI_API_KEY" in raised.value.detail
+
+
+def overloaded() -> genai_errors.ServerError:
+    return genai_errors.ServerError(503, {"error": {"code": 503, "message": "high demand", "status": "UNAVAILABLE"}})
+
+
+class PerModelGemini:
+    """Fails with the given error for listed models, answers for the rest."""
+
+    def __init__(self, failing: dict, text: str):
+        self.failing = failing
+        self.text = text
+        self.tried: list[str] = []
+
+    def generate_content(self, *, model, **kwargs):
+        self.tried.append(model)
+        if model in self.failing:
+            raise self.failing[model]
+        return SimpleNamespace(candidates=[SimpleNamespace(finish_reason=genai_types.FinishReason.STOP)], text=self.text)
+
+
+def test_gemini_extractor_falls_back_when_model_is_overloaded(tmp_path):
+    pdf = tmp_path / "invoice.pdf"
+    pdf.write_bytes(b"%PDF")
+    models = PerModelGemini({"main": overloaded()}, sample_extraction().model_dump_json())
+    extractor = GeminiInvoiceExtractor(SimpleNamespace(models=models), model="main", fallback_models=("lite",))
+
+    result = extractor.extract(pdf, "application/pdf")
+
+    assert models.tried == ["main", "lite"]
+    assert extractor.served_by == "lite"
+    assert len(result.line_items) == 2
+
+
+def test_gemini_extractor_reports_when_all_models_are_overloaded(tmp_path):
+    pdf = tmp_path / "invoice.pdf"
+    pdf.write_bytes(b"%PDF")
+    models = PerModelGemini({"main": overloaded(), "lite": overloaded()}, "{}")
+    extractor = GeminiInvoiceExtractor(SimpleNamespace(models=models), model="main", fallback_models=("lite",))
+    with pytest.raises(ProviderError) as raised:
+        extractor.extract(pdf, "application/pdf")
+    assert raised.value.status_code == 503
+    assert "overloaded" in raised.value.message
+
+
+def test_gemini_extractor_does_not_fall_back_on_client_errors(tmp_path):
+    pdf = tmp_path / "invoice.pdf"
+    pdf.write_bytes(b"%PDF")
+    bad_request = genai_errors.ClientError(400, {"error": {"code": 400, "message": "bad", "status": "INVALID"}})
+    models = PerModelGemini({"main": bad_request}, "{}")
+    extractor = GeminiInvoiceExtractor(SimpleNamespace(models=models), model="main", fallback_models=("lite",))
+    with pytest.raises(ProviderError):
+        extractor.extract(pdf, "application/pdf")
+    assert models.tried == ["main"]
