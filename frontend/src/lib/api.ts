@@ -67,3 +67,42 @@ export function getShipment(shipmentId: string): Promise<Shipment> {
 export function searchTariff(query: string): Promise<TariffLine[]> {
   return request(`/tariff/search?q=${encodeURIComponent(query)}&limit=20`);
 }
+
+export interface LineItem {
+  description: string;
+  quantity: number | null;
+  unit: string | null;
+  unit_price: number | null;
+  total_price: number | null;
+  hs_code_on_document: string | null;
+  country_of_origin: string | null;
+  net_weight_kg: number | null;
+  gross_weight_kg: number | null;
+}
+
+export interface InvoiceData {
+  document_type: "commercial_invoice" | "proforma_invoice" | "packing_list" | "other";
+  invoice_number: string | null;
+  invoice_date: string | null;
+  seller: { name: string | null; country: string | null };
+  buyer: { name: string | null; country: string | null };
+  currency: string | null;
+  incoterm: string | null;
+  country_of_origin: string | null;
+  freight_cost: number | null;
+  insurance_cost: number | null;
+  invoice_total: number | null;
+  line_items: LineItem[];
+  warnings: string[];
+}
+
+export interface Extraction {
+  document_id: string;
+  model: string;
+  data: InvoiceData;
+  created_at: string;
+}
+
+export function extractDocument(shipmentId: string, documentId: string): Promise<Extraction> {
+  return request(`/shipments/${shipmentId}/documents/${documentId}/extract`, { method: "POST" });
+}

@@ -2,7 +2,16 @@
 
 import { useState } from "react";
 
-import { createShipment, getShipment, uploadDocument, type DocumentKind, type Shipment } from "@/lib/api";
+import ExtractionView from "@/components/ExtractionView";
+import {
+  createShipment,
+  extractDocument,
+  getShipment,
+  uploadDocument,
+  type DocumentKind,
+  type InvoiceData,
+  type Shipment,
+} from "@/lib/api";
 
 const KINDS: { value: DocumentKind; label: string }[] = [
   { value: "invoice", label: "Commercial invoice" },
@@ -25,6 +34,24 @@ export default function UploadForm() {
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [extractions, setExtractions] = useState<Record<string, InvoiceData>>({});
+  const [extracting, setExtracting] = useState<string | null>(null);
+  const [extractError, setExtractError] = useState<Record<string, string>>({});
+
+  async function handleExtract(documentId: string) {
+    if (!shipment) return;
+    setExtracting(documentId);
+    setExtractError((current) => ({ ...current, [documentId]: "" }));
+    try {
+      const result = await extractDocument(shipment.id, documentId);
+      setExtractions((current) => ({ ...current, [documentId]: result.data }));
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Extraction failed.";
+      setExtractError((current) => ({ ...current, [documentId]: message }));
+    } finally {
+      setExtracting(null);
+    }
+  }
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -110,17 +137,29 @@ export default function UploadForm() {
           </p>
           <ul className="mt-2 divide-y divide-slate-100">
             {shipment.documents.map((doc) => (
-              <li key={doc.id} className="flex items-center justify-between py-2 text-sm">
-                <span className="text-slate-900">{doc.filename}</span>
-                <span className="text-slate-500">
-                  {KINDS.find((k) => k.value === doc.kind)?.label} · {formatSize(doc.size_bytes)}
-                </span>
+              <li key={doc.id} className="py-3 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-slate-900">{doc.filename}</span>
+                  <span className="flex items-center gap-3 text-slate-500">
+                    {KINDS.find((k) => k.value === doc.kind)?.label} · {formatSize(doc.size_bytes)}
+                    <button
+                      type="button"
+                      onClick={() => handleExtract(doc.id)}
+                      disabled={extracting !== null}
+                      className="rounded-md border border-emerald-700 px-3 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:border-slate-300 disabled:text-slate-400"
+                    >
+                      {extracting === doc.id ? "Reading…" : extractions[doc.id] ? "Extract again" : "Extract line items"}
+                    </button>
+                  </span>
+                </div>
+                {extractError[doc.id] && (
+                  <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-red-700">{extractError[doc.id]}</p>
+                )}
+                {extractions[doc.id] && <ExtractionView data={extractions[doc.id]} />}
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-slate-500">
-            Next phases: line-item extraction, HS code suggestions and duty estimates.
-          </p>
+          <p className="mt-3 text-xs text-slate-500">Next phases: HS code suggestions and duty estimates.</p>
         </div>
       )}
     </section>

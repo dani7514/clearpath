@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated
 
@@ -7,13 +8,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+import anthropic
+
 from clearpath.config import get_settings
 from clearpath.db import get_session, init_db
-from clearpath.models import Document, ExchangeRate, HsHeading, Shipment, TariffLine
+from clearpath.extraction import ExtractionError, InvoiceExtractor
+from clearpath.models import Document, ExchangeRate, Extraction, HsHeading, Shipment, TariffLine
 from clearpath.schemas import (
     DocumentKind,
     DocumentOut,
     ExchangeRateOut,
+    ExtractionOut,
     HsHeadingOut,
     ShipmentCreate,
     ShipmentOut,
@@ -23,6 +28,17 @@ from clearpath.schemas import (
 ALLOWED_CONTENT_TYPES = {"application/pdf", "image/jpeg", "image/png", "image/webp"}
 
 SessionDep = Annotated[Session, Depends(get_session)]
+
+
+def get_extractor() -> InvoiceExtractor:
+    settings = get_settings()
+    if settings.anthropic_api_key is None:
+        raise HTTPException(503, "Extraction is not configured: set ANTHROPIC_API_KEY in backend/.env")
+    client = anthropic.Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
+    return InvoiceExtractor(client, model=settings.extraction_model, effort=settings.extraction_effort)
+
+
+ExtractorDep = Annotated[InvoiceExtractor, Depends(get_extractor)]
 
 
 @asynccontextmanager
@@ -141,6 +157,45 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         document.storage_path = str(path)
         session.commit()
         return document
+
+    # --- Extraction -------------------------------------------------------
+
+    def _get_document(session: Session, shipment_id: str, document_id: str) -> Document:
+        document = session.get(Document, document_id)
+        if document is None or document.shipment_id != shipment_id:
+            raise HTTPException(404, "Document not found")
+        return document
+
+    @app.post("/shipments/{shipment_id}/documents/{document_id}/extract", response_model=ExtractionOut)
+    def extract_document(shipment_id: str, document_id: str, session: SessionDep, extractor: ExtractorDep):
+        """Read the document with Claude and store its line items (replaces any earlier extraction)."""
+        document = _get_document(session, shipment_id, document_id)
+        try:
+            result = extractor.extract(Path(document.storage_path), document.content_type)
+        except ExtractionError as error:
+            raise HTTPException(422, str(error)) from error
+        except anthropic.RateLimitError as error:
+            raise HTTPException(429, "The AI service is busy. Try again in a minute.") from error
+        except anthropic.AuthenticationError as error:
+            raise HTTPException(503, "The Anthropic API key is invalid.") from error
+        except (anthropic.APIStatusError, anthropic.APIConnectionError) as error:
+            raise HTTPException(502, "The AI service could not be reached. Try again.") from error
+
+        extraction = session.get(Extraction, document.id) or Extraction(document_id=document.id)
+        extraction.model = extractor.model
+        extraction.data = result.model_dump(mode="json")
+        extraction.created_at = datetime.now(timezone.utc)
+        session.add(extraction)
+        session.commit()
+        return extraction
+
+    @app.get("/shipments/{shipment_id}/documents/{document_id}/extraction", response_model=ExtractionOut)
+    def get_extraction(shipment_id: str, document_id: str, session: SessionDep):
+        document = _get_document(session, shipment_id, document_id)
+        extraction = session.get(Extraction, document.id)
+        if extraction is None:
+            raise HTTPException(404, "This document has not been extracted yet")
+        return extraction
 
     return app
 

@@ -3,6 +3,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from clearpath.extraction import InvoiceExtraction
+
 DocumentKind = Literal["invoice", "packing_list", "bill_of_lading", "other"]
 
 
@@ -54,3 +56,10 @@ class ShipmentOut(ORMModel):
     status: str
     created_at: datetime
     documents: list[DocumentOut] = []
+
+
+class ExtractionOut(ORMModel):
+    document_id: str
+    model: str
+    data: InvoiceExtraction
+    created_at: datetime

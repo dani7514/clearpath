@@ -7,7 +7,7 @@ AI customs and import assistant for Ethiopia. Upload a commercial invoice and ge
 3. An estimate of duty and taxes (customs duty, excise, VAT, surtax, withholding), with every step shown
 4. A checklist of required documents and permits
 
-> Status: **Phase 1 done: skeleton.** The API serves the official tariff and accepts document uploads; the web app uploads invoices and searches the tariff. Next: Phase 2, invoice extraction. Tax rules: [docs/tax-formula.md](docs/tax-formula.md).
+> Status: **Phase 2: invoice extraction is built.** Upload an invoice and Claude reads its line items; totals are checked in code. Next: Phase 3, the HS classification agent. Tax rules: [docs/tax-formula.md](docs/tax-formula.md).
 
 ## Reference data
 
@@ -33,7 +33,7 @@ Known quirk in the source data: one code is 7 digits (`7139090`, probably `07139
 
 ## Running it
 
-Requires Docker.
+Requires Docker. For extraction, copy `backend/.env.example` to `backend/.env` and set `ANTHROPIC_API_KEY`.
 
 ```bash
 docker compose up -d --build                                    # PostgreSQL (pgvector) + API
@@ -59,6 +59,10 @@ npm run dev                                                     # http://localho
 | `POST /shipments` | Start a shipment |
 | `POST /shipments/{id}/documents` | Upload an invoice or other document (PDF, JPEG, PNG, WebP; max 15 MB) |
 | `GET /shipments/{id}` | Shipment with its documents |
+| `POST /shipments/{id}/documents/{doc}/extract` | Read the document with Claude and store its line items |
+| `GET /shipments/{id}/documents/{doc}/extraction` | The stored extraction |
+
+Fictional sample invoices for trying it out are in `data/samples/` (regenerate with `python scripts/make_sample_invoices.py`).
 
 ## Development
 
@@ -78,7 +82,7 @@ pytest
 |---|---|
 | 0 ✅ | Reference data: tariff, HS tree, exchange rates, official tax formula |
 | 1 ✅ | Skeleton: FastAPI, Next.js, PostgreSQL + pgvector, file upload |
-| 2 | Invoice extraction |
+| 2 ✅ | Invoice extraction |
 | 3 | HS classification agent |
 | 4 | Duty and tax calculator (deterministic, fully tested) |
 | 5 | Document and permit checklist |

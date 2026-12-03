@@ -18,6 +18,9 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+    env_file:
+      - path: backend/.env
+        required: false
     environment:
       DATABASE_URL: postgresql+psycopg://clearpath:clearpath@db:5432/clearpath
       UPLOAD_DIR: /app/uploads
