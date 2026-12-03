@@ -94,3 +94,22 @@ class DocumentEstimateRequest(BaseModel):
     insurance: Decimal | None = Field(default=None, ge=0)
     incoterm: str | None = None
     hs_codes: dict[int, str] = Field(default_factory=dict, description="Line index -> HS code")
+
+
+class ChecklistLineIn(BaseModel):
+    description: str
+    hs_code: str | None = None
+
+
+class ChecklistRequest(BaseModel):
+    lines: list[ChecklistLineIn]
+    origin: str | None = None
+    incoterm: str | None = None
+
+
+class DocumentChecklistRequest(BaseModel):
+    """Values to use instead of what was extracted or classified (all optional)."""
+
+    origin: str | None = None
+    incoterm: str | None = None
+    hs_codes: dict[int, str] = Field(default_factory=dict, description="Line index -> HS code")

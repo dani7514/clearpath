@@ -1,0 +1,1745 @@
+{
+ "source": "Ethiopian Electronic Single Window (https://esw.et/esw-trd/)",
+ "fetched_at": "2026-12-03T21:16:51+00:00",
+ "forms": [
+  {
+   "agency_code": "BANK",
+   "agency_name": "Bank",
+   "form_code": "ED_REQ_BE",
+   "form_name": "Application for Bank Permit For Export of Goods",
+   "business_type": "BI",
+   "documents": [
+    {
+     "name": "Commercial Invoice",
+     "required": true
+    },
+    {
+     "name": "Sales Contract Agreement",
+     "required": true
+    },
+    {
+     "name": "Letter of acceptance",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "BANK",
+   "agency_name": "Bank",
+   "form_code": "ED_REQ_BG",
+   "form_name": "Application for Bank Guarantee",
+   "business_type": "BI",
+   "documents": [
+    {
+     "name": "Collateral documents",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "BANK",
+   "agency_name": "Bank",
+   "form_code": "ED_REQ_BI",
+   "form_name": "Application for Bank Import Permit",
+   "business_type": "BI",
+   "documents": [
+    {
+     "name": "Insurance Certificate",
+     "required": true
+    },
+    {
+     "name": "Ministry of Justice Letter",
+     "required": false
+    },
+    {
+     "name": "Pro-forma Invoice",
+     "required": true
+    },
+    {
+     "name": "Regulatory Permit",
+     "required": false
+    },
+    {
+     "name": "Shipment by a foreign vessel",
+     "required": false
+    },
+    {
+     "name": "Used commodities",
+     "required": false
+    },
+    {
+     "name": "Used vehicles",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "BANK",
+   "agency_name": "Bank",
+   "form_code": "ED_REQ_CS",
+   "form_name": "Collect Shipping Documents",
+   "business_type": "BI",
+   "documents": [
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "BANK",
+   "agency_name": "Bank",
+   "form_code": "ED_REQ_FC",
+   "form_name": "Application for Foreign Currency Approval",
+   "business_type": "BI",
+   "documents": [
+    {
+     "name": "Pro-forma Invoice",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "BANK",
+   "agency_name": "Bank",
+   "form_code": "ED_REQ_SA",
+   "form_name": "Application for Sales Contract Agreement",
+   "business_type": "BI",
+   "documents": [
+    {
+     "name": "Sales Contract Agreement",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Coffee Source Document",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "BANK",
+   "agency_name": "Bank",
+   "form_code": "ED_REQ_SC",
+   "form_name": "Application for Supplier's Credit Approval",
+   "business_type": "BI",
+   "documents": [
+    {
+     "name": "Pro-forma Invoice",
+     "required": true
+    },
+    {
+     "name": "Undertaking Letter",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "INSRNC",
+   "agency_name": "Insurance",
+   "form_code": "ED_REQ_CB",
+   "form_name": "Application for Customs Bond",
+   "business_type": "BI",
+   "documents": [
+    {
+     "name": "Letter of commitment",
+     "required": true
+    },
+    {
+     "name": "Waybill",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "INSRNC",
+   "agency_name": "Insurance",
+   "form_code": "ED_REQ_MC",
+   "form_name": "Application for Marine Cargo Insurance",
+   "business_type": "BI",
+   "documents": [
+    {
+     "name": "Pro-forma Invoice",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "INSRNC",
+   "agency_name": "Insurance",
+   "form_code": "ED_REQ_MP",
+   "form_name": "Marine Cargo Premium Quotation",
+   "business_type": "BI",
+   "documents": []
+  },
+  {
+   "agency_code": "INSRNC",
+   "agency_name": "Insurance",
+   "form_code": "ED_REQ_PQ",
+   "form_name": "Customs Bond Premium Quotation",
+   "business_type": "BI",
+   "documents": []
+  },
+  {
+   "agency_code": "CB1901",
+   "agency_name": "Ministry of Trade and Regional Integration",
+   "form_code": "ED_REQ_DD",
+   "form_name": "Application Form for Duty Drawback",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Annual Export Plan",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Customs Declaration",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "CB1901",
+   "agency_name": "Ministry of Trade and Regional Integration",
+   "form_code": "ED_REQ_EI",
+   "form_name": "Application Form for Export Trade Incentive Scheme",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Letter of commitment",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Export Plan",
+     "required": false
+    },
+    {
+     "name": "General description of the company",
+     "required": false
+    },
+    {
+     "name": "Summary of Audit report (audited by external auditor)",
+     "required": false
+    },
+    {
+     "name": "List of raw materials and I/O coefficient",
+     "required": false
+    },
+    {
+     "name": "Final Customs clearance Report",
+     "required": false
+    },
+    {
+     "name": "Reconciliation report from ERCA",
+     "required": false
+    },
+    {
+     "name": "I/O coefficient adjustment",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "CB1901",
+   "agency_name": "Ministry of Trade and Regional Integration",
+   "form_code": "ED_REQ_ER",
+   "form_name": "Application Form for Export Release Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Bank Permit",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Third Party Quality Certificate",
+     "required": false
+    },
+    {
+     "name": "Sales agreement",
+     "required": true
+    },
+    {
+     "name": "Phytosanitary Certificate",
+     "required": false
+    },
+    {
+     "name": "Screening Quality Standard certificate of products",
+     "required": false
+    },
+    {
+     "name": "Proper lading certificate/conformity letter from warehouse",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "CB1901",
+   "agency_name": "Ministry of Trade and Regional Integration",
+   "form_code": "ED_REQ_IR",
+   "form_name": "Application Form for Import Release Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Commercial Invoice",
+     "required": true
+    },
+    {
+     "name": "Packing List",
+     "required": true
+    },
+    {
+     "name": "Waybill",
+     "required": true
+    },
+    {
+     "name": "supporting letter from the employer of the NGO",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Third Party Quality Certificate",
+     "required": false
+    },
+    {
+     "name": "Support Letter from Ministry of Foreign Affairs",
+     "required": false
+    },
+    {
+     "name": "Donation letter for donator",
+     "required": false
+    },
+    {
+     "name": "Health Certificate / letter of guarantee/",
+     "required": false
+    },
+    {
+     "name": "Certificate of Origin",
+     "required": true
+    }
+   ]
+  },
+  {
+   "agency_code": "CB2003",
+   "agency_name": "Regional Investment Office",
+   "form_code": "ED_REQ_DE",
+   "form_name": "Application Form for Custom Duty and Taxes Exemption/ Duty and Tax Paid",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Bank Permit",
+     "required": false
+    },
+    {
+     "name": "Commercial Invoice",
+     "required": true
+    },
+    {
+     "name": "Packing List",
+     "required": true
+    },
+    {
+     "name": "Waybill",
+     "required": true
+    },
+    {
+     "name": "Investment licence",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Balancing Form",
+     "required": false
+    },
+    {
+     "name": "Specfications",
+     "required": false
+    },
+    {
+     "name": "Agreement Letter",
+     "required": false
+    },
+    {
+     "name": "Receipt/ Payed Slip",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "COM",
+   "agency_name": "Common",
+   "form_code": "ED_REQ_CP",
+   "form_name": "Application Form for Conditional Release",
+   "business_type": "CB",
+   "documents": []
+  },
+  {
+   "agency_code": "COM",
+   "agency_name": "Common",
+   "form_code": "ED_REQ_CR",
+   "form_name": "Cancellation Request",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Mining Licence",
+     "required": true
+    },
+    {
+     "name": "Bank Letter/Credit Advice",
+     "required": true
+    },
+    {
+     "name": "Royalty Payment Receipt",
+     "required": false
+    },
+    {
+     "name": "Association/Miner Receipt",
+     "required": true
+    }
+   ]
+  },
+  {
+   "agency_code": "COM",
+   "agency_name": "Common",
+   "form_code": "ED_REQ_LA",
+   "form_name": "LPCO Amendment Request",
+   "business_type": "CB",
+   "documents": []
+  },
+  {
+   "agency_code": "COM",
+   "agency_name": "Common",
+   "form_code": "ED_REQ_MD",
+   "form_name": "MetaData",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Pro-forma Invoice",
+     "required": true
+    }
+   ]
+  },
+  {
+   "agency_code": "ECA",
+   "agency_name": "Ethiopian Communications Authority",
+   "form_code": "ED_REQ_DF",
+   "form_name": "Application Form for Duty Free Permit",
+   "business_type": "CB",
+   "documents": []
+  },
+  {
+   "agency_code": "ECA",
+   "agency_name": "Ethiopian Communications Authority",
+   "form_code": "ED_REQ_EE",
+   "form_name": "Application Form for Export/Re-Export Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Commercial Invoice",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "ECA",
+   "agency_name": "Ethiopian Communications Authority",
+   "form_code": "ED_REQ_IR",
+   "form_name": "Application Form for Import Release Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Commercial Invoice",
+     "required": true
+    },
+    {
+     "name": "Packing List",
+     "required": true
+    },
+    {
+     "name": "Waybill",
+     "required": true
+    },
+    {
+     "name": "Technical specification",
+     "required": true
+    },
+    {
+     "name": "Supporting letter",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Receipt/ Payed Slip",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "ECA",
+   "agency_name": "Ethiopian Communications Authority",
+   "form_code": "ED_REQ_PI",
+   "form_name": "Application Form for Pre-Import Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Pro-forma Invoice",
+     "required": true
+    },
+    {
+     "name": "Technical specification",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "ECAE",
+   "agency_name": "Ethiopian Conformity Assessment Enterprise",
+   "form_code": "ED_REQ_LT",
+   "form_name": "Application Form for Inspection and Laboratory Test",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "ECAE",
+   "agency_name": "Ethiopian Conformity Assessment Enterprise",
+   "form_code": "ED_REQ_PC",
+   "form_name": "Application Form for Product Certification Service",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "ECCSA",
+   "agency_name": "Ethiopian Chamber of Commerce and Sectoral Associations",
+   "form_code": "ED_REQ_CO",
+   "form_name": "Application Form for COMESA Certificate of Origin",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Bank Permit",
+     "required": true
+    },
+    {
+     "name": "Commercial Invoice",
+     "required": true
+    },
+    {
+     "name": "Packing List",
+     "required": true
+    },
+    {
+     "name": "Sales Contract Agreement",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "ECCSA",
+   "agency_name": "Ethiopian Chamber of Commerce and Sectoral Associations",
+   "form_code": "ED_REQ_OR",
+   "form_name": "Application Form for Ordinary Certificate of Origin",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Bank Permit",
+     "required": true
+    },
+    {
+     "name": "Commercial Invoice",
+     "required": true
+    },
+    {
+     "name": "Packing List",
+     "required": true
+    },
+    {
+     "name": "Sales Contract Agreement",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "ECTA",
+   "agency_name": "Ethiopian Coffee and Tea Authority",
+   "form_code": "ED_REQ_CF",
+   "form_name": "Application for Coffee Sales Contact Agreement",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Sales Contract Agreement",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "EIC",
+   "agency_name": "Ethiopian Investment Commission",
+   "form_code": "ED_REQ_DE",
+   "form_name": "Application Form for Custom Duty and Taxes Exemption/ Duty and Tax Paid",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Bank Permit",
+     "required": false
+    },
+    {
+     "name": "Commercial Invoice",
+     "required": true
+    },
+    {
+     "name": "Packing List",
+     "required": true
+    },
+    {
+     "name": "Waybill",
+     "required": true
+    },
+    {
+     "name": "Investment licence",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Balancing Form",
+     "required": false
+    },
+    {
+     "name": "Specfications",
+     "required": false
+    },
+    {
+     "name": "Project Status Document",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "EMA",
+   "agency_name": "Ethiopian Media Authority",
+   "form_code": "ED_REQ_IR",
+   "form_name": "Application Form for Import Release Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Technical specification",
+     "required": true
+    },
+    {
+     "name": "Commercial Invoice/ Pro-forma Invoice",
+     "required": true
+    },
+    {
+     "name": "AWB/BL/Truck way bill",
+     "required": true
+    },
+    {
+     "name": "Supporting letter",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "EMA",
+   "agency_name": "Ethiopian Media Authority",
+   "form_code": "ED_REQ_PI",
+   "form_name": "Application Form for Pre-Import Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Commercial Invoice/ Pro-forma Invoice",
+     "required": true
+    },
+    {
+     "name": "Technical specification",
+     "required": true
+    },
+    {
+     "name": "Supporting letter",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "EMA",
+   "agency_name": "Ethiopian Media Authority",
+   "form_code": "ED_REQ_QJ",
+   "form_name": "Application Form for Temporary Import and Re-Export Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Technical specification",
+     "required": true
+    },
+    {
+     "name": "Commercial Invoice/ Pro-forma Invoice",
+     "required": false
+    },
+    {
+     "name": "AWB/BL/Truck way bill",
+     "required": true
+    },
+    {
+     "name": "Supporting letter",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "EMA",
+   "agency_name": "Ethiopian Media Authority",
+   "form_code": "ED_REQ_YR",
+   "form_name": "Application Form for Re-Export/Export Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Technical specification",
+     "required": true
+    },
+    {
+     "name": "Commercial Invoice/ Pro-forma Invoice",
+     "required": true
+    },
+    {
+     "name": "AWB/BL/Truck way bill",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "ERPA",
+   "agency_name": "Ethiopian Technology Authority",
+   "form_code": "ED_REQ_SR",
+   "form_name": "Service Request Form",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "FMHACA",
+   "agency_name": "Ethiopian Food and Drug Authority",
+   "form_code": "ED_REQ_BT",
+   "form_name": "Application for Pre-Shipment",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Commercial Invoice",
+     "required": true
+    },
+    {
+     "name": "Packing List",
+     "required": true
+    },
+    {
+     "name": "Waybill",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Certificate of analysis",
+     "required": false
+    },
+    {
+     "name": "Certificate of Origin",
+     "required": true
+    },
+    {
+     "name": "Refurshpiments Certificate For Used Medical Devices",
+     "required": false
+    },
+    {
+     "name": "Safety Data Sheet For Chemicals",
+     "required": false
+    },
+    {
+     "name": "Payment Receipt for Assessment",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "FMHACA",
+   "agency_name": "Ethiopian Food and Drug Authority",
+   "form_code": "ED_REQ_IE",
+   "form_name": "Application Form for Import / Export Release Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Commercial Invoice",
+     "required": true
+    },
+    {
+     "name": "Packing List",
+     "required": true
+    },
+    {
+     "name": "Pre-import permit",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Customs Declaration",
+     "required": false
+    },
+    {
+     "name": "Veterinary Certificate (for Animal Products)",
+     "required": false
+    },
+    {
+     "name": "Phytosanitary Certificate",
+     "required": false
+    },
+    {
+     "name": "Certificate of Competency",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "FMHACA",
+   "agency_name": "Ethiopian Food and Drug Authority",
+   "form_code": "ED_REQ_PI",
+   "form_name": "Application Form for Pre-Import Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Pro-forma Invoice",
+     "required": true
+    }
+   ]
+  },
+  {
+   "agency_code": "INSA",
+   "agency_name": "Information Network Security Administration",
+   "form_code": "ED_REQ_EE",
+   "form_name": "Application Form for Export/Re-Export Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Type Approval",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Custom import declaration",
+     "required": false
+    },
+    {
+     "name": "End user agreement",
+     "required": true
+    }
+   ]
+  },
+  {
+   "agency_code": "INSA",
+   "agency_name": "Information Network Security Administration",
+   "form_code": "ED_REQ_IR",
+   "form_name": "Application Form for Import Release Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "License",
+     "required": false
+    },
+    {
+     "name": "Technical specification",
+     "required": true
+    },
+    {
+     "name": "Commercial Invoice/ Pro-forma Invoice",
+     "required": true
+    },
+    {
+     "name": "Supporting letter",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Agreement Letter",
+     "required": false
+    },
+    {
+     "name": "AWB/BL/Truck way bill( Cargo/DHL devices shelf location Receipt)",
+     "required": true
+    }
+   ]
+  },
+  {
+   "agency_code": "INSA",
+   "agency_name": "Information Network Security Administration",
+   "form_code": "ED_REQ_PI",
+   "form_name": "Application Form for Pre-Import Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Pro-forma Invoice",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "MOA",
+   "agency_name": "Ethiopian Agricultural Authority (EAA)",
+   "form_code": "ED_REQ_EA",
+   "form_name": "Application for Export Permit for Animal Feed",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "International Veterinary Certificate",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "MOA",
+   "agency_name": "Ethiopian Agricultural Authority (EAA)",
+   "form_code": "ED_REQ_IR",
+   "form_name": "Application Form for Import Release Permit",
+   "business_type": "CB",
+   "documents": []
+  },
+  {
+   "agency_code": "MOA",
+   "agency_name": "Ethiopian Agricultural Authority (EAA)",
+   "form_code": "ED_REQ_IS",
+   "form_name": "Application for Import Release Permit for Pesticides & Fertilizers",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Certificate of Origin",
+     "required": true
+    },
+    {
+     "name": "Packing List",
+     "required": true
+    },
+    {
+     "name": "Waybill",
+     "required": true
+    },
+    {
+     "name": "Pre-import permit",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "MOA",
+   "agency_name": "Ethiopian Agricultural Authority (EAA)",
+   "form_code": "ED_REQ_IT",
+   "form_name": "Application for Import Release Permit for Plant & Plant Products",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Packing List",
+     "required": true
+    },
+    {
+     "name": "Waybill",
+     "required": true
+    },
+    {
+     "name": "Pre-import permit",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Certificate of Origin",
+     "required": true
+    },
+    {
+     "name": "Phytosanitary Certificate",
+     "required": true
+    }
+   ]
+  },
+  {
+   "agency_code": "MOA",
+   "agency_name": "Ethiopian Agricultural Authority (EAA)",
+   "form_code": "ED_REQ_PI",
+   "form_name": "Application Form for Pre-Import Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Pedigree (History) for animals",
+     "required": false
+    },
+    {
+     "name": "Supporting Letter from Regional Agricultural office (for regional farms)",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "MOA",
+   "agency_name": "Ethiopian Agricultural Authority (EAA)",
+   "form_code": "ED_REQ_PP",
+   "form_name": "Application for Plant & Plant Products Pre-Import Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Pro-forma Invoice",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "MOA",
+   "agency_name": "Ethiopian Agricultural Authority (EAA)",
+   "form_code": "ED_REQ_PS",
+   "form_name": "Application for Pesticides & Fertilizers Pre-Import Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Pro-forma Invoice",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Safety data sheet for non-registered pesticides",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "MOA",
+   "agency_name": "Ethiopian Agricultural Authority (EAA)",
+   "form_code": "ED_REQ_PT",
+   "form_name": "Application Form for Phytosanitary Certificate",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Bank Permit",
+     "required": true
+    },
+    {
+     "name": "Sales Contract Agreement",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "MOA",
+   "agency_name": "Ethiopian Agricultural Authority (EAA)",
+   "form_code": "ED_REQ_VS",
+   "form_name": "Application Form for Veterinary Sanitary Certificate",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Bank Permit",
+     "required": true
+    },
+    {
+     "name": "Sales Contract Agreement",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "MOI",
+   "agency_name": "Ministry of Industry",
+   "form_code": "ED_REQ_DD",
+   "form_name": "Application Form for Duty Drawback",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Annual Export Plan",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Customs Declaration",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "MOI",
+   "agency_name": "Ministry of Industry",
+   "form_code": "ED_REQ_EI",
+   "form_name": "Application Form for Export Trade Incentive Scheme",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Letter of commitment",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Export Plan",
+     "required": false
+    },
+    {
+     "name": "General description of the company",
+     "required": false
+    },
+    {
+     "name": "Summary of Audit report (audited by external auditor)",
+     "required": false
+    },
+    {
+     "name": "List of raw materials and I/O coefficient",
+     "required": false
+    },
+    {
+     "name": "Final Customs clearance Report",
+     "required": false
+    },
+    {
+     "name": "Reconciliation report from ERCA",
+     "required": false
+    },
+    {
+     "name": "I/O coefficient adjustment",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "MOM",
+   "agency_name": "Ministry of Mines",
+   "form_code": "ED_REQ_DT",
+   "form_name": "Application for Importing Goods with Customs Duty",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Commercial Invoice",
+     "required": true
+    },
+    {
+     "name": "Packing List",
+     "required": true
+    },
+    {
+     "name": "Waybill",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Certificate of Origin",
+     "required": true
+    }
+   ]
+  },
+  {
+   "agency_code": "MOM",
+   "agency_name": "Ministry of Mines",
+   "form_code": "ED_REQ_EM",
+   "form_name": "Application Form for Export of Mineral",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Commercial Invoice",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Royalty permit",
+     "required": false
+    },
+    {
+     "name": "Royalty payment receipt",
+     "required": false
+    },
+    {
+     "name": "Pass permit",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "MOM",
+   "agency_name": "Ministry of Mines",
+   "form_code": "ED_REQ_ES",
+   "form_name": "Application Form for Export of Mineral Samples",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Pro-forma Invoice",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "MOM",
+   "agency_name": "Ministry of Mines",
+   "form_code": "ED_REQ_TF",
+   "form_name": "Tax Free Import, Export Request Form For Equipments",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Commercial Invoice",
+     "required": true
+    },
+    {
+     "name": "Packing List",
+     "required": true
+    },
+    {
+     "name": "Waybill",
+     "required": false
+    },
+    {
+     "name": "Royalty Payment Receipt",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Certificate of Origin",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "MOT",
+   "agency_name": "",
+   "form_code": "ED_REQ_ER",
+   "form_name": "Application Form for Export Release Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Bank Permit",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Third Party Quality Certificate",
+     "required": false
+    },
+    {
+     "name": "Sales agreement",
+     "required": true
+    },
+    {
+     "name": "Phytosanitary Certificate",
+     "required": false
+    },
+    {
+     "name": "Screening Quality Standard certificate of products",
+     "required": false
+    },
+    {
+     "name": "Proper lading certificate/conformity letter from warehouse",
+     "required": true
+    }
+   ]
+  },
+  {
+   "agency_code": "MOT",
+   "agency_name": "",
+   "form_code": "ED_REQ_IR",
+   "form_name": "Application Form for Import Release Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Commercial Invoice",
+     "required": true
+    },
+    {
+     "name": "Packing List",
+     "required": true
+    },
+    {
+     "name": "Waybill",
+     "required": true
+    },
+    {
+     "name": "supporting letter from the employer of the NGO",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Third Party Quality Certificate",
+     "required": false
+    },
+    {
+     "name": "Support Letter from Ministry of Foreign Affairs",
+     "required": false
+    },
+    {
+     "name": "Donation letter for donator",
+     "required": false
+    },
+    {
+     "name": "Health Certificate / letter of guarantee/",
+     "required": false
+    },
+    {
+     "name": "Certificate of Origin",
+     "required": true
+    }
+   ]
+  },
+  {
+   "agency_code": "MOTL",
+   "agency_name": "Ministry of Transport and Logistics",
+   "form_code": "ED_REQ_VC",
+   "form_name": "Application for Vehicles and Construction Machinery Pre-import Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Technical specification",
+     "required": false
+    },
+    {
+     "name": "Commercial Invoice/ Pro-forma Invoice",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "OIASC",
+   "agency_name": "Oromia Islamic Affair Supreme Council",
+   "form_code": "ED_REQ_HA",
+   "form_name": "Application Form for Halal Certificate",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Halal Abattoir Registration Certificate",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "VDFACA",
+   "agency_name": "Ethiopian Agricultural Authority",
+   "form_code": "ED_REQ_ER",
+   "form_name": "Application Form for Export Release Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Bank Permit",
+     "required": false
+    },
+    {
+     "name": "Certificate of Origin",
+     "required": false
+    },
+    {
+     "name": "Commercial Invoice",
+     "required": false
+    },
+    {
+     "name": "Declaration",
+     "required": false
+    },
+    {
+     "name": "Sales Contract Agreement",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Phytosanitary Certificate",
+     "required": false
+    },
+    {
+     "name": "Certificate of analysis",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "VDFACA",
+   "agency_name": "Ethiopian Agricultural Authority",
+   "form_code": "ED_REQ_IR",
+   "form_name": "Application Form for Import Release Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Certificate of Origin",
+     "required": true
+    },
+    {
+     "name": "Packing List",
+     "required": true
+    },
+    {
+     "name": "Waybill",
+     "required": true
+    },
+    {
+     "name": "NGO certificate /Supporting letter (optional)",
+     "required": false
+    },
+    {
+     "name": "Pre-import permit",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Invoice",
+     "required": true
+    },
+    {
+     "name": "Customs Declaration",
+     "required": false
+    },
+    {
+     "name": "Donation Certificate (for donation)",
+     "required": false
+    },
+    {
+     "name": "Registration certificate",
+     "required": true
+    },
+    {
+     "name": "Certificate of analysis",
+     "required": true
+    },
+    {
+     "name": "Veterinary Health Certificate for animal feed",
+     "required": false
+    },
+    {
+     "name": "GMO free certificate for animal feed",
+     "required": false
+    },
+    {
+     "name": "GMP Certificate for animal feed",
+     "required": false
+    },
+    {
+     "name": "Ruminant orign protein free Certificate",
+     "required": false
+    },
+    {
+     "name": "Safety data sheet for chemical",
+     "required": false
+    },
+    {
+     "name": "Usual manual for equipments",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "VDFACA",
+   "agency_name": "Ethiopian Agricultural Authority",
+   "form_code": "ED_REQ_PI",
+   "form_name": "Application Form for Pre-Import Permit",
+   "business_type": "CB",
+   "documents": [
+    {
+     "name": "Purchase order",
+     "required": false
+    },
+    {
+     "name": "NGO certificate /Supporting letter (optional)",
+     "required": false
+    },
+    {
+     "name": "Pro-Forma Invoice (for commercially procured imports)",
+     "required": true
+    },
+    {
+     "name": "Donation Certificate (for goods acquired through donations)",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Registration certificate",
+     "required": true
+    },
+    {
+     "name": "Agency Certificate",
+     "required": true
+    }
+   ]
+  },
+  {
+   "agency_code": "MOR",
+   "agency_name": "Ethiopian Customs Commission",
+   "form_code": "ED_REQ_EC",
+   "form_name": "Application for Certificate of Origin",
+   "business_type": "CC",
+   "documents": [
+    {
+     "name": "Bank Permit",
+     "required": true
+    },
+    {
+     "name": "Commercial Invoice",
+     "required": true
+    },
+    {
+     "name": "Packing List",
+     "required": true
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    },
+    {
+     "name": "Customs Declaration",
+     "required": true
+    }
+   ]
+  },
+  {
+   "agency_code": "MOR",
+   "agency_name": "Ethiopian Customs Commission",
+   "form_code": "ED_REQ_ET",
+   "form_name": "Application for Export Transit Permit",
+   "business_type": "CC",
+   "documents": []
+  },
+  {
+   "agency_code": "MOR",
+   "agency_name": "Ethiopian Customs Commission",
+   "form_code": "ED_REQ_GD",
+   "form_name": "Goods Declaration",
+   "business_type": "CC",
+   "documents": [
+    {
+     "name": "Bank Permit",
+     "required": false
+    },
+    {
+     "name": "Bank Permit/ Franco valuta",
+     "required": false
+    },
+    {
+     "name": "Certificate of Origin",
+     "required": false
+    },
+    {
+     "name": "CIQ for China origin",
+     "required": false
+    },
+    {
+     "name": "Commercial Invoice",
+     "required": true
+    },
+    {
+     "name": "Customs Bond",
+     "required": false
+    },
+    {
+     "name": "Duty Free Permit",
+     "required": false
+    },
+    {
+     "name": "Freight invoice",
+     "required": false
+    },
+    {
+     "name": "Packing List",
+     "required": false
+    },
+    {
+     "name": "Regulatory Permit",
+     "required": false
+    },
+    {
+     "name": "Regulatory Pre-Permit",
+     "required": false
+    },
+    {
+     "name": "Waybill",
+     "required": false
+    },
+    {
+     "name": "Other documents",
+     "required": false
+    }
+   ]
+  },
+  {
+   "agency_code": "MOR",
+   "agency_name": "Ethiopian Customs Commission",
+   "form_code": "ED_REQ_OT",
+   "form_name": "Application for Export Clearance for Outward Transit",
+   "business_type": "CC",
+   "documents": []
+  }
+ ]
+}

@@ -10,6 +10,7 @@ The endpoints below are the same ones the public pages use; none need a login:
 from __future__ import annotations
 
 import json
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -46,7 +47,25 @@ class ExchangeRate:
     per_units: float
 
 
-def to_dict(item: TariffLine | TreeNode | ExchangeRate) -> dict:
+@dataclass(frozen=True)
+class RequiredDocument:
+    name: str
+    required: bool
+
+
+@dataclass(frozen=True)
+class PermitForm:
+    """An application form an agency handles in the Single Window, with the documents to attach."""
+
+    agency_code: str
+    agency_name: str
+    form_code: str
+    form_name: str
+    business_type: str  # CB customs border, CC customs clearance, BI bank/insurance, PM payment
+    documents: tuple[RequiredDocument, ...] = ()
+
+
+def to_dict(item: TariffLine | TreeNode | ExchangeRate | PermitForm) -> dict:
     return asdict(item)
 
 
@@ -110,6 +129,14 @@ class EswClient:
         return [parse_exchange_rate(row) for row in data]
 
 
+    def fetch_permit_forms(self) -> list[PermitForm]:
+        """Request forms (permits, certificates, declarations) with their required attachments."""
+        params = {"cbraCd": "", "formNm": "", "formTpCd": "REQ", "bizTpCd": "", "pageNo": 1, "pageSize": 1000}
+        forms = self._get_json("/info/form/searchInfoFormPage", params)["contents"]
+        attachments = self._get_json("/info/form/searchInfoFormAttchDocPage", {"pageNo": 1, "pageSize": 1000})["contents"]
+        return merge_forms_and_attachments(forms, attachments)
+
+
 def _clean(text: str | None) -> str:
     return " ".join((text or "").split())
 
@@ -144,3 +171,38 @@ def parse_exchange_rate(row: dict) -> ExchangeRate:
         rate_etb=float(row["fxrt"]),
         per_units=float(row.get("basisUnitAmt") or 1),
     )
+
+
+_NUMBERED = re.compile(r"\[(\d+)\]\s*")
+
+
+def parse_numbered_list(text: str | None) -> dict[str, str]:
+    """Parse "[1] Commercial Invoice,[2] Packing List" into {"1": "Commercial Invoice", ...}."""
+    parts = _NUMBERED.split(text or "")
+    # parts = ["", "1", "Commercial Invoice,", "2", "Packing List"]
+    return {parts[i]: _clean(parts[i + 1]).rstrip(",").strip() for i in range(1, len(parts) - 1, 2)}
+
+
+def parse_attachments(row: dict) -> tuple[RequiredDocument, ...]:
+    names = parse_numbered_list(row.get("attchDocGroup1"))
+    required = parse_numbered_list(row.get("attchDocGroup2"))
+    return tuple(RequiredDocument(name=name, required=required.get(key) == "Y") for key, name in names.items())
+
+
+def merge_forms_and_attachments(forms: list[dict], attachments: list[dict]) -> list[PermitForm]:
+    documents = {(a["cbraCd"], a["formCd"]): parse_attachments(a) for a in attachments}
+    result = []
+    for form in forms:
+        if form.get("formTpCd") != "REQ" or form.get("useYn") == "N":
+            continue
+        result.append(
+            PermitForm(
+                agency_code=form["cbraCd"],
+                agency_name=_clean(form.get("cbraNm")),
+                form_code=form["formCd"],
+                form_name=_clean(form.get("formNm")),
+                business_type=form.get("bizTpCd") or "",
+                documents=documents.get((form["cbraCd"], form["formCd"]), ()),
+            )
+        )
+    return result

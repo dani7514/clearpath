@@ -1,0 +1,587 @@
+{
+ "about": "Which goods need which agency permits when imported into Ethiopia. Hand-curated: the Single Window publishes the permit forms and their documents (esw_forms.json) but not which HS codes need them. Each rule has a source and a confidence; low-confidence rules are shown as 'check'. Review before relying on them. Matching: hs_prefixes on the 8-digit code, keywords as whole words in the description, patterns as regular expressions (all case-insensitive); a rule applies if any of them matches.",
+ "reviewed": "2026-12-04",
+ "rules": [
+  {
+   "id": "efda-medicines",
+   "kind": "permit",
+   "agency_code": "FMHACA",
+   "agency": "Ethiopian Food and Drug Authority (EFDA)",
+   "title": "Medicines and medical supplies",
+   "hs_prefixes": [
+    "3001",
+    "3002",
+    "3003",
+    "3004",
+    "3005",
+    "3006"
+   ],
+   "requirements": [
+    "Product registered with EFDA before import",
+    "Pre-import permit (purchase order approval) from EFDA",
+    "Import release permit from EFDA at the port, with the certificate of analysis"
+   ],
+   "esw_forms": [
+    "ED_REQ_PI",
+    "ED_REQ_IE"
+   ],
+   "note": "Veterinary medicines are regulated by the Ethiopian Agricultural Authority instead.",
+   "confidence": "high",
+   "sources": [
+    {
+     "title": "EFDA guideline for medicine port clearance (2025)",
+     "url": "https://www.efda.gov.et/wp-content/uploads/2025/09/Guideline-For-Medicine-and-Medicine-Raw-Material-Port-Clearance-version-001-2025.pdf"
+    },
+    {
+     "title": "US Commercial Guide: Ethiopia import requirements",
+     "url": "https://www.trade.gov/country-commercial-guides/ethiopia-import-requirements-and-documentation"
+    }
+   ]
+  },
+  {
+   "id": "efda-medical-devices",
+   "kind": "permit",
+   "agency_code": "FMHACA",
+   "agency": "Ethiopian Food and Drug Authority (EFDA)",
+   "title": "Medical devices and equipment",
+   "hs_prefixes": [
+    "9018",
+    "9019",
+    "9020",
+    "9021",
+    "9022",
+    "9402"
+   ],
+   "requirements": [
+    "Device registered with EFDA",
+    "Pre-import permit or purchase order approval through EFDA's eRIS system",
+    "Sterility certificate for sterile devices; refurbishment certificate for used devices"
+   ],
+   "esw_forms": [
+    "ED_REQ_PI",
+    "ED_REQ_IE"
+   ],
+   "confidence": "medium",
+   "sources": [
+    {
+     "title": "RegDesk: EFDA guidance on clearance and importation",
+     "url": "https://www.regdesk.co/blog/efda-guidance-on-clearance-importation-in-detail/"
+    },
+    {
+     "title": "US Commercial Guide: Ethiopia healthcare",
+     "url": "https://trade.gov/country-commercial-guides/ethiopia-healthcare"
+    }
+   ]
+  },
+  {
+   "id": "efda-cosmetics",
+   "kind": "permit",
+   "agency_code": "FMHACA",
+   "agency": "Ethiopian Food and Drug Authority (EFDA)",
+   "title": "Cosmetics",
+   "hs_prefixes": [
+    "3303",
+    "3304",
+    "3305",
+    "3306",
+    "3307"
+   ],
+   "requirements": [
+    "Product registered or notified with EFDA",
+    "Pre-import permit from EFDA",
+    "Import release permit from EFDA at the port"
+   ],
+   "esw_forms": [
+    "ED_REQ_PI",
+    "ED_REQ_IE"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "title": "EFDA Cosmetics Import, Export and Wholesale Control Directive No. 33/2020 (publications library)",
+     "url": "https://www.efda.gov.et/publications-library/"
+    },
+    {
+     "title": "Czech Embassy: EFDA overview",
+     "url": "https://mzv.gov.cz/addisababa/cz/obchod_a_ekonomika/obchodni_praxe_v_et/predstaveni_ethiopian_food_and_drug.html"
+    }
+   ]
+  },
+  {
+   "id": "efda-food",
+   "kind": "permit",
+   "agency_code": "FMHACA",
+   "agency": "Ethiopian Food and Drug Authority (EFDA)",
+   "title": "Processed food and beverages",
+   "hs_prefixes": [
+    "04",
+    "0902",
+    "0904",
+    "0905",
+    "0906",
+    "0907",
+    "0908",
+    "0909",
+    "0910",
+    "11",
+    "1507",
+    "1508",
+    "1509",
+    "1510",
+    "1511",
+    "1512",
+    "1513",
+    "1514",
+    "1515",
+    "1516",
+    "1517",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "2201",
+    "2202",
+    "2203",
+    "2204",
+    "2205",
+    "2206",
+    "2208",
+    "2209"
+   ],
+   "requirements": [
+    "Food product registered with EFDA",
+    "Pre-import permit from EFDA",
+    "Import release permit at the port; certificate of analysis and health certificate from the exporting country"
+   ],
+   "esw_forms": [
+    "ED_REQ_PI",
+    "ED_REQ_IE"
+   ],
+   "confidence": "medium",
+   "sources": [
+    {
+     "title": "USDA FAIRS country report: Ethiopia (2024)",
+     "url": "https://agriexchange.apeda.gov.in/ImportRegulations/FAIRS Country Report AnnualAddis AbabaEthiopiaET20240018.pdf"
+    },
+    {
+     "title": "US Commercial Guide: Ethiopia import requirements",
+     "url": "https://www.trade.gov/country-commercial-guides/ethiopia-import-requirements-and-documentation"
+    }
+   ]
+  },
+  {
+   "id": "efda-tobacco",
+   "kind": "permit",
+   "agency_code": "FMHACA",
+   "agency": "Ethiopian Food and Drug Authority (EFDA)",
+   "title": "Tobacco products",
+   "hs_prefixes": [
+    "24"
+   ],
+   "requirements": [
+    "Import permit from EFDA (tobacco is regulated under Proclamation 1112/2019)"
+   ],
+   "esw_forms": [
+    "ED_REQ_PI",
+    "ED_REQ_IE"
+   ],
+   "confidence": "medium",
+   "sources": [
+    {
+     "title": "Czech Embassy: EFDA overview (Proclamation 1112/2019)",
+     "url": "https://mzv.gov.cz/addisababa/cz/obchod_a_ekonomika/obchodni_praxe_v_et/predstaveni_ethiopian_food_and_drug.html"
+    }
+   ]
+  },
+  {
+   "id": "eaa-live-animals",
+   "kind": "permit",
+   "agency_code": "MOA",
+   "agency": "Ethiopian Agricultural Authority (EAA)",
+   "title": "Live animals",
+   "hs_prefixes": [
+    "01"
+   ],
+   "requirements": [
+    "Pre-import permit from the EAA (pedigree for breeding animals)",
+    "Veterinary health certificate from the exporting country",
+    "Import release permit from the EAA at the port"
+   ],
+   "esw_forms": [
+    "ED_REQ_PI",
+    "ED_REQ_IR"
+   ],
+   "confidence": "medium",
+   "sources": [
+    {
+     "title": "USDA FAIRS export certificate report: Ethiopia (2024)",
+     "url": "https://agriexchange.apeda.gov.in/IR_Standards/Import_Regulation/FAIRS Export Certificate Report AnnualAddis AbabaEthiopiaET20240019.pdf"
+    }
+   ]
+  },
+  {
+   "id": "eaa-plants",
+   "kind": "permit",
+   "agency_code": "MOA",
+   "agency": "Ethiopian Agricultural Authority (EAA)",
+   "title": "Plants, seeds and plant products",
+   "hs_prefixes": [
+    "06",
+    "07",
+    "08",
+    "090111",
+    "090112",
+    "10",
+    "12",
+    "1401",
+    "2401",
+    "4401",
+    "4403"
+   ],
+   "requirements": [
+    "Plant import (pre-import) permit from the EAA",
+    "Phytosanitary certificate from the exporting country",
+    "Certificate of origin",
+    "Import release permit from the EAA at the port"
+   ],
+   "esw_forms": [
+    "ED_REQ_PP",
+    "ED_REQ_IT"
+   ],
+   "confidence": "medium",
+   "sources": [
+    {
+     "title": "Single Window: EAA forms and required documents",
+     "url": "https://esw.et/esw-trd/info/form/infoFormAttchDocList?menuId=T04060000"
+    },
+    {
+     "title": "USDA FAIRS country report: Ethiopia (2024)",
+     "url": "https://agriexchange.apeda.gov.in/ImportRegulations/FAIRS Country Report AnnualAddis AbabaEthiopiaET20240018.pdf"
+    }
+   ]
+  },
+  {
+   "id": "eaa-pesticides-fertilizers",
+   "kind": "permit",
+   "agency_code": "MOA",
+   "agency": "Ethiopian Agricultural Authority (EAA)",
+   "title": "Pesticides and fertilizers",
+   "hs_prefixes": [
+    "31",
+    "3808"
+   ],
+   "requirements": [
+    "Product registered with the EAA",
+    "Pre-import permit for pesticides and fertilizers",
+    "Import release permit for pesticides and fertilizers"
+   ],
+   "esw_forms": [
+    "ED_REQ_PS",
+    "ED_REQ_IS"
+   ],
+   "confidence": "medium",
+   "sources": [
+    {
+     "title": "Single Window: EAA pesticide and fertilizer forms",
+     "url": "https://esw.et/esw-trd/info/form/infoFormList?menuId=T04050000"
+    }
+   ]
+  },
+  {
+   "id": "eaa-veterinary-feed",
+   "kind": "permit",
+   "agency_code": "VDFACA",
+   "agency": "Ethiopian Agricultural Authority (veterinary drugs and feed)",
+   "title": "Animal feed and veterinary medicines",
+   "hs_prefixes": [
+    "2309"
+   ],
+   "keywords": [
+    "veterinary",
+    "animal feed",
+    "livestock feed",
+    "poultry feed"
+   ],
+   "requirements": [
+    "Product registered with the veterinary drug and feed regulator",
+    "Pre-import permit",
+    "Import release permit at the port"
+   ],
+   "esw_forms": [
+    "ED_REQ_PI",
+    "ED_REQ_IR"
+   ],
+   "confidence": "medium",
+   "sources": [
+    {
+     "title": "Single Window: veterinary drug and feed forms",
+     "url": "https://esw.et/esw-trd/info/form/infoFormAttchDocList?menuId=T04060000"
+    }
+   ]
+  },
+  {
+   "id": "eca-telecom",
+   "kind": "permit",
+   "agency_code": "ECA",
+   "agency": "Ethiopian Communications Authority (ECA)",
+   "title": "Telecom and radio equipment",
+   "hs_prefixes": [
+    "8517",
+    "8525",
+    "8526",
+    "8527"
+   ],
+   "requirements": [
+    "Type approval of the model by the ECA (document evaluation)",
+    "Pre-import permit from the ECA, with the technical specification",
+    "Import release permit from the ECA at the port"
+   ],
+   "esw_forms": [
+    "ED_REQ_PI",
+    "ED_REQ_IR"
+   ],
+   "confidence": "medium",
+   "sources": [
+    {
+     "title": "ITU: Ethiopia type approval (2017)",
+     "url": "https://www.itu.int/en/ITU-D/Technology/Documents/Events2017/CI_Training_AFR_Tunis_May17/Presentations/Ethiopia.pdf"
+    },
+    {
+     "title": "Single Window: ECA forms and required documents",
+     "url": "https://esw.et/esw-trd/info/form/infoFormAttchDocList?menuId=T04060000"
+    }
+   ]
+  },
+  {
+   "id": "insa-security-equipment",
+   "kind": "permit",
+   "agency_code": "INSA",
+   "agency": "Information Network Security Administration (INSA)",
+   "title": "Security-sensitive equipment",
+   "hs_prefixes": [
+    "8806"
+   ],
+   "keywords": [
+    "drone",
+    "walkie",
+    "two-way radio",
+    "satellite phone",
+    "gsm module",
+    "encrypt",
+    "jammer",
+    "surveillance",
+    "radar"
+   ],
+   "requirements": [
+    "Pre-import permit from INSA",
+    "Import release permit from INSA, with the technical specification"
+   ],
+   "esw_forms": [
+    "ED_REQ_PI",
+    "ED_REQ_IR"
+   ],
+   "confidence": "medium",
+   "sources": [
+    {
+     "title": "INSA restricted equipment list (German Embassy)",
+     "url": "https://addis-abeba.diplo.de/blob/2674322/d6f165ad8ec8702dc14111ba2c09357a/insa-equipment-list-data.pdf"
+    }
+   ]
+  },
+  {
+   "id": "motl-vehicles-machinery",
+   "kind": "permit",
+   "agency_code": "MOTL",
+   "agency": "Ministry of Transport and Logistics",
+   "title": "Vehicles and construction machinery",
+   "hs_prefixes": [
+    "8701",
+    "8702",
+    "8703",
+    "8704",
+    "8705",
+    "8711",
+    "8429",
+    "8430"
+   ],
+   "requirements": [
+    "Pre-import permit for vehicles and construction machinery, with the technical specification"
+   ],
+   "esw_forms": [
+    "ED_REQ_VC"
+   ],
+   "confidence": "medium",
+   "sources": [
+    {
+     "title": "Single Window: Ministry of Transport and Logistics form",
+     "url": "https://esw.et/esw-trd/info/form/infoFormList?menuId=T04050000"
+    }
+   ]
+  },
+  {
+   "id": "ban-fuel-cars",
+   "kind": "prohibited",
+   "agency_code": "MOTL",
+   "agency": "Ministry of Transport and Logistics",
+   "title": "Petrol, diesel and hybrid passenger cars",
+   "hs_prefixes": [
+    "870321",
+    "870322",
+    "870323",
+    "870324",
+    "870331",
+    "870332",
+    "870333",
+    "870340",
+    "870350",
+    "870360",
+    "870370"
+   ],
+   "requirements": [
+    "Import of fuel-powered passenger cars has been banned since early 2024; only electric cars (8703.80) may be imported. Ambulances and some other uses are exempt: confirm with the Ministry."
+   ],
+   "esw_forms": [],
+   "confidence": "medium",
+   "sources": [
+    {
+     "title": "IEA: Ethiopia bans import of gasoline and diesel vehicles",
+     "url": "https://www.iea.org/policies/25968"
+    },
+    {
+     "title": "CleanTechnica: ICE import ban continues (July 2024)",
+     "url": "https://cleantechnica.com/2024/07/31/ethiopia-says-ice-vehicle-import-ban-continues-as-part-of-new-economic-reforms-only-ev-imports-allowed/"
+    }
+   ]
+  },
+  {
+   "id": "eta-radiation",
+   "kind": "permit",
+   "agency_code": "ERPA",
+   "agency": "Ethiopian Technology Authority (radiation protection)",
+   "title": "Radiation sources and X-ray equipment",
+   "hs_prefixes": [
+    "2844",
+    "9022"
+   ],
+   "requirements": [
+    "Authorization for radiation sources and equipment before import"
+   ],
+   "esw_forms": [
+    "ED_REQ_SR"
+   ],
+   "confidence": "low",
+   "sources": [
+    {
+     "title": "Single Window: Ethiopian Technology Authority service request form",
+     "url": "https://esw.et/esw-trd/info/form/infoFormList?menuId=T04050000"
+    }
+   ]
+  },
+  {
+   "id": "ema-broadcast",
+   "kind": "permit",
+   "agency_code": "EMA",
+   "agency": "Ethiopian Media Authority",
+   "title": "Broadcasting transmission equipment",
+   "hs_prefixes": [
+    "852550",
+    "852560"
+   ],
+   "requirements": [
+    "Pre-import permit and import release permit from the Media Authority, with the technical specification"
+   ],
+   "esw_forms": [
+    "ED_REQ_PI",
+    "ED_REQ_IR"
+   ],
+   "confidence": "low",
+   "sources": [
+    {
+     "title": "Single Window: Ethiopian Media Authority forms",
+     "url": "https://esw.et/esw-trd/info/form/infoFormAttchDocList?menuId=T04060000"
+    }
+   ]
+  },
+  {
+   "id": "ecae-compulsory-standards",
+   "kind": "conformity",
+   "agency_code": "ECAE",
+   "agency": "Ethiopian Conformity Assessment Enterprise (ECAE) / Ministry of Trade",
+   "title": "May be under a compulsory Ethiopian standard",
+   "hs_prefixes": [
+    "2523",
+    "3208",
+    "3209",
+    "3210",
+    "3401",
+    "3402",
+    "4011",
+    "6907",
+    "7005",
+    "7213",
+    "7214",
+    "7215",
+    "7216",
+    "7217",
+    "7306",
+    "8504",
+    "8506",
+    "8507",
+    "8516",
+    "8536",
+    "8539",
+    "854143",
+    "8544"
+   ],
+   "requirements": [
+    "If the product is on the compulsory standards list: a certificate of conformity from an authorized inspection body (pre-export verification, e.g. SGS, Intertek, Bureau Veritas, TÜV)",
+    "Without it, goods are inspected, sampled and tested on arrival, which delays clearance"
+   ],
+   "esw_forms": [
+    "ED_REQ_PC",
+    "ED_REQ_LT"
+   ],
+   "note": "The compulsory list changes; check the current list with the Ministry of Trade or an inspection body.",
+   "confidence": "low",
+   "sources": [
+    {
+     "title": "Intertek: Ethiopia product conformity",
+     "url": "https://www.intertek.com/government/product-conformity/ethiopia/"
+    },
+    {
+     "title": "Bureau Veritas: Ethiopia (ECAE) datasheet (2024)",
+     "url": "https://cdn3-verigates.bureauveritas.com/sites/verigates/files/2024-10/ETHIOPIA%20%28ECAE%29%20Datasheet%20Rev.%200.2_0.pdf"
+    },
+    {
+     "title": "US Commercial Guide: Ethiopia trade standards",
+     "url": "https://trade.gov/country-commercial-guides/ethiopia-trade-standards"
+    }
+   ]
+  },
+  {
+   "id": "used-goods",
+   "kind": "note",
+   "agency_code": "BANK",
+   "agency": "Bank",
+   "title": "Used goods",
+   "requirements": [
+    "Declare the goods as used in the bank import permit application, which has a 'Used commodities' (or 'Used vehicles') attachment"
+   ],
+   "esw_forms": [
+    "ED_REQ_BI"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "title": "Single Window: bank import permit required documents",
+     "url": "https://esw.et/esw-trd/info/form/infoFormAttchDocList?menuId=T04060000"
+    }
+   ],
+   "patterns": [
+    "\\b(used|second[- ]?hand|refurbished|pre-owned)\\b(?!\\s+(for|in|as|by|with|to|on|at|mainly|solely|principally)\\b)"
+   ]
+  }
+ ]
+}

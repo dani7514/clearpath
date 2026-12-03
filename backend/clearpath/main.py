@@ -17,6 +17,7 @@ from clearpath.classification import (
     ClaudeClassifier,
     GeminiClassifier,
 )
+from clearpath.checklist import Checklist, ChecklistLine, get_checklist_builder
 from clearpath.config import get_settings
 from clearpath.db import get_session, init_db
 from clearpath.duty import Estimate, EstimateError, EstimateItem, Rates, estimate
@@ -38,7 +39,9 @@ from clearpath.models import (
     TariffLine,
 )
 from clearpath.schemas import (
+    ChecklistRequest,
     ClassifyRequest,
+    DocumentChecklistRequest,
     DocumentEstimateRequest,
     EstimateRequest,
     LineClassificationOut,
@@ -409,6 +412,38 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             insurance=body.insurance if body.insurance is not None else decimal_or_zero(data.insurance_cost),
             incoterm=body.incoterm or data.incoterm,
         )
+
+    # --- Document and permit checklist ------------------------------------
+
+    @app.post("/checklist", response_model=Checklist)
+    def checklist_for_lines(body: ChecklistRequest):
+        """Documents and permits for goods described by HS code and description."""
+        lines = [ChecklistLine(i, line.description, line.hs_code) for i, line in enumerate(body.lines)]
+        return get_checklist_builder().build(lines, origin=body.origin, incoterm=body.incoterm)
+
+    @app.post("/shipments/{shipment_id}/documents/{document_id}/checklist", response_model=Checklist)
+    def checklist_for_document(
+        shipment_id: str, document_id: str, session: SessionDep, body: DocumentChecklistRequest | None = None
+    ):
+        """Documents and permits for the document's line items, using the suggested HS codes."""
+        body = body or DocumentChecklistRequest()
+        document = _get_document(session, shipment_id, document_id)
+        extraction = session.get(Extraction, document.id)
+        if extraction is None:
+            raise HTTPException(409, "Extract the document's line items first")
+        data = InvoiceExtraction.model_validate(extraction.data)
+        classified = {
+            row.item_index: row.hs_code
+            for row in session.scalars(
+                select(LineClassification).where(LineClassification.document_id == document.id)
+            )
+        }
+        lines = [
+            ChecklistLine(index, item.description, body.hs_codes.get(index) or classified.get(index))
+            for index, item in enumerate(data.line_items)
+        ]
+        origin = body.origin or data.country_of_origin or data.seller.country
+        return get_checklist_builder().build(lines, origin=origin, incoterm=body.incoterm or data.incoterm)
 
     return app
 

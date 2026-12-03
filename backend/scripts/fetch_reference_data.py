@@ -1,4 +1,5 @@
-"""Download the official tariff, HS chapters/headings and today's exchange rates from esw.et.
+"""Download the official tariff, HS chapters/headings, today's exchange rates and the permit forms
+(with their required documents) from esw.et.
 
 Usage (from the backend/ folder):
     python scripts/fetch_reference_data.py
@@ -60,6 +61,11 @@ def main() -> None:
         DATA_DIR / "exchange_rates" / f"{today.isoformat()}.json",
         {**source, "date": today.isoformat(), "rates": [to_dict(r) for r in rates]},
     )
+
+    print("Fetching permit forms...")
+    forms = client.fetch_permit_forms()
+    print(f"  {len(forms)} forms from {len({f.agency_code for f in forms})} agencies")
+    write_json(DATA_DIR / "esw_forms.json", {**source, "forms": [to_dict(f) for f in forms]})
 
 
 if __name__ == "__main__":
