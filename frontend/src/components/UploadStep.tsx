@@ -1,0 +1,163 @@
+"use client";
+
+import { useRef, useState } from "react";
+
+import { cx, ErrorNote, Icon, Spinner } from "@/components/ui";
+
+const ACCEPT = "application/pdf,image/jpeg,image/png,image/webp";
+export const MAX_MB = 15;
+
+const SAMPLES = [
+  { file: "sample-invoice-electronics.pdf", label: "Electronics", detail: "Phones, power banks, solar panels · USD, FOB" },
+  { file: "sample-invoice-cosmetics.pdf", label: "Cosmetics", detail: "Lipstick, perfume, face cream · USD, CIF" },
+  { file: "sample-invoice-with-errors.pdf", label: "Clothing & machinery", detail: "Has a totals mismatch · EUR, EXW" },
+];
+
+interface Props {
+  busy: string | null; // what is happening, e.g. "Uploading…", or null
+  error: string | null;
+  onFile: (file: File, reference: string) => void;
+}
+
+export default function UploadStep({ busy, error, onFile }: Props) {
+  const input = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const [reference, setReference] = useState("");
+  const [localError, setLocalError] = useState<string | null>(null);
+
+  function accept(file: File | undefined) {
+    if (!file) return;
+    if (!ACCEPT.split(",").includes(file.type)) {
+      setLocalError("Use a PDF or a photo (JPEG, PNG or WebP).");
+      return;
+    }
+    if (file.size > MAX_MB * 1024 * 1024) {
+      setLocalError(`The file is larger than ${MAX_MB} MB.`);
+      return;
+    }
+    setLocalError(null);
+    onFile(file, reference);
+  }
+
+  async function loadSample(name: string) {
+    const response = await fetch(`/samples/${name}`);
+    const blob = await response.blob();
+    accept(new File([blob], name, { type: "application/pdf" }));
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <div className="text-center">
+        <h1 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+          From invoice to customs estimate in minutes
+        </h1>
+        <p className="mx-auto mt-3 max-w-2xl text-base text-slate-600">
+          Upload a commercial invoice. ClearPath reads the line items, suggests HS codes from the official Ethiopian
+          tariff, estimates every tax in birr and lists the documents and permits you need.
+        </p>
+      </div>
+
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          if (!busy) accept(e.dataTransfer.files?.[0]);
+        }}
+        className={cx(
+          "mt-10 rounded-2xl border-2 border-dashed bg-white px-6 py-12 text-center transition-colors",
+          dragging ? "border-emerald-500 bg-emerald-50/50" : "border-slate-300",
+        )}
+      >
+        {busy ? (
+          <div className="flex flex-col items-center gap-3 text-slate-700">
+            <Spinner className="h-8 w-8 text-emerald-700" />
+            <p className="font-medium">{busy}</p>
+            <p className="text-sm text-slate-500">This usually takes 5 to 20 seconds.</p>
+          </div>
+        ) : (
+          <>
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+              <Icon.Upload className="h-6 w-6" />
+            </span>
+            <p className="mt-4 font-medium text-slate-900">Drop your invoice here</p>
+            <p className="mt-1 text-sm text-slate-500">PDF or photo, up to {MAX_MB} MB</p>
+            <button
+              type="button"
+              onClick={() => input.current?.click()}
+              className="mt-5 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-800"
+            >
+              Choose file
+            </button>
+            <input
+              ref={input}
+              type="file"
+              accept={ACCEPT}
+              className="sr-only"
+              onChange={(e) => accept(e.target.files?.[0] ?? undefined)}
+            />
+            <div className="mx-auto mt-6 flex max-w-xs items-center gap-2 text-left">
+              <label htmlFor="reference" className="shrink-0 text-xs text-slate-500">
+                Reference
+              </label>
+              <input
+                id="reference"
+                value={reference}
+                onChange={(e) => setReference(e.target.value)}
+                placeholder="optional, e.g. PO-2026-114"
+                className="w-full rounded-md border border-slate-200 px-2 py-1 text-sm placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none"
+              />
+            </div>
+          </>
+        )}
+      </div>
+
+      {(localError || error) && (
+        <div className="mt-4">
+          <ErrorNote>{localError || error}</ErrorNote>
+        </div>
+      )}
+
+      <div className="mt-10">
+        <p className="text-center text-sm font-medium text-slate-700">No invoice at hand? Try a sample</p>
+        <p className="text-center text-xs text-slate-500">Fictional companies and values, made for testing</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          {SAMPLES.map((sample) => (
+            <button
+              key={sample.file}
+              type="button"
+              disabled={busy !== null}
+              onClick={() => loadSample(sample.file)}
+              className="group flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-emerald-300 hover:shadow disabled:opacity-50"
+            >
+              <Icon.File className="mt-0.5 h-5 w-5 shrink-0 text-slate-400 group-hover:text-emerald-700" />
+              <span>
+                <span className="block text-sm font-medium text-slate-900">{sample.label}</span>
+                <span className="mt-0.5 block text-xs text-slate-500">{sample.detail}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <ol className="mt-12 grid gap-4 text-sm sm:grid-cols-4">
+        {[
+          ["Read", "Line items, values and Incoterm are read from the invoice."],
+          ["Classify", "An agent picks 8-digit HS codes using the tariff's legal notes."],
+          ["Estimate", "Duty, excise, VAT, surtax and levies in birr, computed exactly."],
+          ["Prepare", "Permits and documents per agency, plus a PDF report."],
+        ].map(([title, text], index) => (
+          <li key={title} className="rounded-xl bg-white/60 p-4 ring-1 ring-slate-200">
+            <span className="text-xs font-semibold text-emerald-700">0{index + 1}</span>
+            <p className="mt-1 font-medium text-slate-900">{title}</p>
+            <p className="mt-1 text-slate-500">{text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}

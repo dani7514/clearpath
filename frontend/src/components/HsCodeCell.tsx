@@ -2,17 +2,10 @@
 
 import { useState } from "react";
 
+import { Badge, cx, formatCode, Icon, Spinner } from "@/components/ui";
 import { clearHsCodeReview, reviewHsCode, type LineClassification } from "@/lib/api";
 
-export function formatCode(code: string): string {
-  return code.length === 8 ? `${code.slice(0, 4)}.${code.slice(4, 6)}.${code.slice(6)}` : code;
-}
-
-const CONFIDENCE_STYLE = {
-  high: "bg-emerald-100 text-emerald-800",
-  medium: "bg-amber-100 text-amber-800",
-  low: "bg-red-100 text-red-800",
-};
+const CONFIDENCE_TONE = { high: "green", medium: "amber", low: "red" } as const;
 
 interface Props {
   shipmentId: string;
@@ -20,11 +13,12 @@ interface Props {
   index: number;
   line: LineClassification | undefined;
   printedCode: string | null;
-  onToggleDetails: () => void;
+  open: boolean;
+  onToggle: () => void;
   onChanged: () => void;
 }
 
-export default function HsCodeCell({ shipmentId, documentId, index, line, printedCode, onToggleDetails, onChanged }: Props) {
+export default function HsCodeCell({ shipmentId, documentId, index, line, printedCode, open, onToggle, onChanged }: Props) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
@@ -32,18 +26,13 @@ export default function HsCodeCell({ shipmentId, documentId, index, line, printe
 
   const suggestion = line?.result ?? null;
   const review = line?.review ?? null;
+  const changed = review && suggestion && suggestion.hs_code !== review.hs_code;
 
-  function startEditing() {
-    setValue(review?.hs_code ?? suggestion?.hs_code ?? printedCode?.replace(/\D/g, "") ?? "");
-    setError(null);
-    setEditing(true);
-  }
-
-  async function save() {
+  async function act(action: () => Promise<unknown>) {
     setBusy(true);
     setError(null);
     try {
-      await reviewHsCode(shipmentId, documentId, index, value);
+      await action();
       setEditing(false);
       onChanged();
     } catch (err) {
@@ -53,91 +42,114 @@ export default function HsCodeCell({ shipmentId, documentId, index, line, printe
     }
   }
 
-  async function undo() {
-    setBusy(true);
-    try {
-      await clearHsCodeReview(shipmentId, documentId, index);
-      onChanged();
-    } finally {
-      setBusy(false);
-    }
-  }
-
   if (editing) {
     return (
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col items-start gap-1">
         <div className="flex items-center gap-1">
           <input
             autoFocus
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") save();
+              if (e.key === "Enter") act(() => reviewHsCode(shipmentId, documentId, index, value));
               if (e.key === "Escape") setEditing(false);
             }}
             placeholder="8-digit code"
-            className="w-28 rounded border border-slate-300 px-1.5 py-0.5 font-mono text-sm"
+            className="w-32 rounded-md border border-slate-300 px-2 py-1 font-mono text-sm focus:border-emerald-600 focus:outline-none"
           />
-          <button type="button" onClick={save} disabled={busy} className="text-xs font-medium text-emerald-700">
-            Save
+          <button
+            type="button"
+            onClick={() => act(() => reviewHsCode(shipmentId, documentId, index, value))}
+            disabled={busy}
+            className="rounded-md bg-emerald-700 px-2 py-1 text-xs font-medium text-white hover:bg-emerald-800"
+          >
+            {busy ? <Spinner className="h-3.5 w-3.5" /> : "Save"}
           </button>
-          <button type="button" onClick={() => setEditing(false)} className="text-xs text-slate-500">
+          <button type="button" onClick={() => setEditing(false)} className="px-1 text-xs text-slate-500 hover:text-slate-900">
             Cancel
           </button>
         </div>
-        {error && <span className="max-w-56 whitespace-normal text-xs text-red-700">{error}</span>}
+        {error && <span className="max-w-60 whitespace-normal text-xs text-red-700">{error}</span>}
       </div>
     );
   }
 
+  const code = review?.hs_code ?? suggestion?.hs_code ?? null;
+
   return (
-    <div className="flex items-center gap-1.5">
-      {review ? (
-        <>
-          <span className="font-mono">{formatCode(review.hs_code)}</span>
-          <span
-            className="rounded bg-sky-100 px-1.5 py-0.5 text-xs text-sky-800"
-            title={
-              suggestion && suggestion.hs_code !== review.hs_code
-                ? `AI suggested ${formatCode(suggestion.hs_code)}`
-                : "Confirmed by you"
-            }
-          >
-            {suggestion && suggestion.hs_code !== review.hs_code ? "changed" : "confirmed"}
-          </span>
-        </>
-      ) : suggestion ? (
-        <button type="button" onClick={onToggleDetails} className="inline-flex items-center gap-1.5 hover:underline" title="Show reasoning">
-          <span className="font-mono">{formatCode(suggestion.hs_code)}</span>
-          <span className={`rounded px-1.5 py-0.5 text-xs ${CONFIDENCE_STYLE[suggestion.confidence]}`}>
-            {suggestion.confidence}
-          </span>
-        </button>
-      ) : line?.error ? (
-        <span className="text-xs text-red-700" title={line.error}>
-          failed
-        </span>
-      ) : (
-        <span className="text-slate-400">{printedCode ?? "—"}</span>
-      )}
-      {suggestion && !review && (
+    <div className="flex items-center gap-2">
+      {code ? (
         <button
           type="button"
-          onClick={() => reviewHsCode(shipmentId, documentId, index, suggestion.hs_code).then(onChanged)}
-          className="text-xs text-emerald-700 hover:underline"
-          title="Confirm this code"
+          onClick={suggestion ? onToggle : undefined}
+          className={cx(
+            "inline-flex items-center gap-1 font-mono text-sm text-slate-900",
+            suggestion && "hover:text-emerald-700",
+          )}
+          title={suggestion ? "Show the reasoning" : undefined}
         >
-          ✓
+          {formatCode(code)}
+          {suggestion && <Icon.Chevron className={cx("h-3.5 w-3.5 text-slate-400 transition", open && "rotate-180")} />}
         </button>
+      ) : line?.error ? (
+        <Badge tone="red" title={line.error}>
+          Not classified
+        </Badge>
+      ) : (
+        <span className="text-sm text-slate-400" title={printedCode ? "Code printed on the invoice" : undefined}>
+          {printedCode ?? "—"}
+        </span>
       )}
-      <button type="button" onClick={startEditing} className="text-xs text-slate-500 hover:underline" title="Set the code">
-        edit
-      </button>
-      {review && (
-        <button type="button" onClick={undo} disabled={busy} className="text-xs text-slate-500 hover:underline" title="Go back to the AI suggestion">
-          undo
+
+      {review ? (
+        <Badge tone="blue" title={changed ? `AI suggested ${formatCode(suggestion!.hs_code)}` : "Confirmed by you"}>
+          {changed ? "Changed" : "Confirmed"}
+        </Badge>
+      ) : suggestion ? (
+        <Badge tone={CONFIDENCE_TONE[suggestion.confidence]} title="AI confidence">
+          {suggestion.confidence}
+        </Badge>
+      ) : null}
+
+      <span className="ml-auto flex items-center gap-0.5">
+        {suggestion && !review && (
+          <button
+            type="button"
+            onClick={() => act(() => reviewHsCode(shipmentId, documentId, index, suggestion.hs_code))}
+            disabled={busy}
+            className="rounded-md p-1 text-emerald-700 hover:bg-emerald-50"
+            title="Confirm this code"
+            aria-label="Confirm this code"
+          >
+            {busy ? <Spinner className="h-4 w-4" /> : <Icon.Check className="h-4 w-4" />}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            setValue(code ?? printedCode?.replace(/\D/g, "") ?? "");
+            setError(null);
+            setEditing(true);
+          }}
+          className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          title={code ? "Change the code" : "Enter a code"}
+          aria-label="Edit HS code"
+        >
+          <Icon.Pencil className="h-4 w-4" />
         </button>
-      )}
+        {review && (
+          <button
+            type="button"
+            onClick={() => act(() => clearHsCodeReview(shipmentId, documentId, index))}
+            disabled={busy}
+            className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            title={suggestion ? "Go back to the AI suggestion" : "Remove this code"}
+            aria-label="Undo review"
+          >
+            <Icon.Undo className="h-4 w-4" />
+          </button>
+        )}
+      </span>
     </div>
   );
 }
