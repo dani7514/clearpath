@@ -23,6 +23,35 @@ STOPWORDS = {
 }
 
 
+# Everyday words -> the tariff's wording, for the lookup page.
+SYNONYMS = {
+    "solar": "photovoltaic",
+    "smartphone": "telephone cellular network",
+    "mobile": "telephone cellular network",
+    "phone": "telephone",
+    "laptop": "portable automatic data processing machine",
+    "notebook": "portable automatic data processing machine",
+    "computer": "automatic data processing machine",
+    "tv": "television reception apparatus",
+    "fridge": "refrigerator",
+    "car": "motor car vehicle",
+    "cars": "motor car vehicle",
+    "lipstick": "lip make-up",
+    "tire": "tyre",
+    "tires": "tyre",
+    "jeans": "trouser denim",
+    "sneakers": "footwear",
+    "shoes": "footwear",
+    "medicine": "medicament",
+    "drone": "unmanned aircraft",
+}
+
+
+def expand_query(query: str) -> str:
+    words = re.findall(r"[a-z0-9-]+", query.lower())
+    return " ".join([query, *(SYNONYMS[w] for w in words if w in SYNONYMS)])
+
+
 def tokenize(text: str) -> list[str]:
     words = re.findall(r"[a-z0-9]+", text.lower())
     tokens = []
@@ -111,6 +140,23 @@ class TariffKnowledge:
                 scores.append((code, score))
         scores.sort(key=lambda item: (-item[1], item[0]))
         return scores[:limit]
+
+    def search_lines(self, query: str, limit: int = 20) -> list[str]:
+        """8-digit codes for a free-text query, best first.
+
+        Headings are ranked on their full text (titles, Tariff Book text, line descriptions); each line in
+        the top headings then gains for every query word in its own description (whole words only).
+        """
+        query = expand_query(query)
+        terms = set(tokenize(query))
+        scored = []
+        for heading, heading_score in self.search_headings(query, limit=12):
+            for line in self.lines_by_heading.get(heading, []):
+                own = set(tokenize(line.description))
+                line_score = sum(self._idf.get(term, 1) for term in terms if term in own)
+                scored.append((heading_score + 2 * line_score, line.hs_code))
+        scored.sort(key=lambda item: (-item[0], item[1]))
+        return [code for _, code in scored[:limit]]
 
     # --- views for the agent ----------------------------------------------
 

@@ -167,8 +167,8 @@ class ChecklistBuilder:
             Requirement(
                 id="goods-declaration", kind="document", agency="Ethiopian Customs Commission",
                 title="Goods declaration", requirements=declaration_docs,
-                note="Lodged through the Single Window, usually by a licensed customs agent. Agency permits listed "
-                     "below are attached as 'Regulatory Permit' or 'Regulatory Pre-Permit'.",
+                note="Lodged through the Single Window, usually by a licensed customs agent. Agency permits for "
+                     "the goods are attached as 'Regulatory Permit' or 'Regulatory Pre-Permit'.",
                 confidence="high", sources=esw, forms=self._forms("MOR", ["ED_REQ_GD"]),
             ),
         ]

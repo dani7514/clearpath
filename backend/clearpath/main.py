@@ -8,7 +8,7 @@ import anthropic
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from google import genai
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from clearpath.classification import (
@@ -131,12 +131,12 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
     ):
         q = q.strip()
         if q.replace(".", "").isdigit():
-            condition = TariffLine.hs_code.startswith(q.replace(".", ""))
-        else:
-            words = [w for w in q.lower().split() if w]
-            condition = or_(*(func.lower(TariffLine.description).contains(w) for w in words))
-        stmt = select(TariffLine).where(condition).order_by(TariffLine.hs_code).limit(limit)
-        return session.scalars(stmt).all()
+            stmt = select(TariffLine).where(TariffLine.hs_code.startswith(q.replace(".", "")))
+            return session.scalars(stmt.order_by(TariffLine.hs_code).limit(limit)).all()
+        # Words: rank with the tariff index (legal heading texts + line descriptions).
+        codes = get_knowledge().search_lines(q, limit)
+        rows = {line.hs_code: line for line in session.scalars(select(TariffLine).where(TariffLine.hs_code.in_(codes)))}
+        return [rows[code] for code in codes if code in rows]
 
     @app.get("/tariff/{hs_code}", response_model=TariffLineOut)
     def get_tariff_line(hs_code: str, session: SessionDep):

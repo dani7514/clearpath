@@ -253,3 +253,12 @@ def test_classify_document_classifies_each_line_and_stores(client, knowledge):
 
     stored = client.get(f"/shipments/{shipment_id}/documents/{document_id}/classifications").json()
     assert [(s["item_index"], s["result"]["hs_code"]) for s in stored] == [(0, "85171390")]
+
+
+def test_line_search_uses_tariff_wording_and_synonyms():
+    real = TariffKnowledge()  # the full tariff
+    assert "85414300" in real.search_lines("solar panels", 3)
+    assert real.search_lines("lipstick", 1) == ["33041000"]
+    assert real.search_lines("roasted coffee", 1) == ["09012100"]
+    # whole words only: "SALMOSOLAR" in a fish description must not match "solar"
+    assert not any(code.startswith("03") for code in real.search_lines("solar panels", 20))
