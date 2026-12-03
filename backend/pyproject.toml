@@ -12,6 +12,7 @@ dependencies = [
     "pydantic-settings>=2.4",
     "python-multipart>=0.0.9",
     "anthropic>=2.16",
+    "google-genai>=3.7",
 ]
 
 [project.optional-dependencies]

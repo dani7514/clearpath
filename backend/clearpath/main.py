@@ -3,16 +3,21 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated
 
+import anthropic
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from google import genai
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-import anthropic
-
 from clearpath.config import get_settings
 from clearpath.db import get_session, init_db
-from clearpath.extraction import ExtractionError, InvoiceExtractor
+from clearpath.extraction import (
+    ClaudeInvoiceExtractor,
+    ExtractionError,
+    GeminiInvoiceExtractor,
+    ProviderError,
+)
 from clearpath.models import Document, ExchangeRate, Extraction, HsHeading, Shipment, TariffLine
 from clearpath.schemas import (
     DocumentKind,
@@ -30,21 +35,20 @@ ALLOWED_CONTENT_TYPES = {"application/pdf", "image/jpeg", "image/png", "image/we
 SessionDep = Annotated[Session, Depends(get_session)]
 
 
-def get_extractor() -> InvoiceExtractor:
+def get_extractor() -> ClaudeInvoiceExtractor | GeminiInvoiceExtractor:
     settings = get_settings()
+    if settings.extraction_provider == "gemini":
+        if settings.gemini_api_key is None:
+            raise HTTPException(503, "Extraction is not configured: set GEMINI_API_KEY in backend/.env")
+        client = genai.Client(api_key=settings.gemini_api_key.get_secret_value())
+        return GeminiInvoiceExtractor(client, model=settings.gemini_model)
     if settings.anthropic_api_key is None:
         raise HTTPException(503, "Extraction is not configured: set ANTHROPIC_API_KEY in backend/.env")
     client = anthropic.Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
-    return InvoiceExtractor(client, model=settings.extraction_model, effort=settings.extraction_effort)
+    return ClaudeInvoiceExtractor(client, model=settings.extraction_model, effort=settings.extraction_effort)
 
 
-ExtractorDep = Annotated[InvoiceExtractor, Depends(get_extractor)]
-
-
-def _api_message(error: anthropic.APIStatusError) -> str:
-    body = error.body if isinstance(error.body, dict) else {}
-    detail = body.get("error", {}) if isinstance(body.get("error"), dict) else {}
-    return str(detail.get("message") or error.message)
+ExtractorDep = Annotated[ClaudeInvoiceExtractor | GeminiInvoiceExtractor, Depends(get_extractor)]
 
 
 @asynccontextmanager
@@ -180,15 +184,8 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             result = extractor.extract(Path(document.storage_path), document.content_type)
         except ExtractionError as error:
             raise HTTPException(422, str(error)) from error
-        except anthropic.RateLimitError as error:
-            raise HTTPException(429, "The AI service is busy. Try again in a minute.") from error
-        except anthropic.AuthenticationError as error:
-            raise HTTPException(503, "The Anthropic API key is invalid.") from error
-        except anthropic.BadRequestError as error:
-            # e.g. "Your credit balance is too low..." — show the API's own explanation.
-            raise HTTPException(502, f"The AI service rejected the request: {_api_message(error)}") from error
-        except (anthropic.APIStatusError, anthropic.APIConnectionError) as error:
-            raise HTTPException(502, "The AI service could not be reached. Try again.") from error
+        except ProviderError as error:
+            raise HTTPException(error.status_code, error.message) from error
 
         extraction = session.get(Extraction, document.id) or Extraction(document_id=document.id)
         extraction.model = extractor.model

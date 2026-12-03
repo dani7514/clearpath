@@ -34,6 +34,7 @@ Known quirk in the source data: one code is 7 digits (`7139090`, probably `07139
 ## Running it
 
 Requires Docker. For extraction, copy `backend/.env.example` to `backend/.env` and set `ANTHROPIC_API_KEY`.
+For free testing, set `EXTRACTION_PROVIDER=gemini` and `GEMINI_API_KEY` instead (Google's free tier, so use it only with the fictional samples).
 
 ```bash
 docker compose up -d --build                                    # PostgreSQL (pgvector) + API

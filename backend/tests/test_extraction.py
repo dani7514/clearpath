@@ -2,11 +2,18 @@ from types import SimpleNamespace
 
 import pytest
 
+import anthropic
+import httpx
+from google.genai import errors as genai_errors
+from google.genai import types as genai_types
+
 from clearpath.extraction import (
+    ClaudeInvoiceExtractor,
     ExtractionError,
+    GeminiInvoiceExtractor,
     InvoiceExtraction,
-    InvoiceExtractor,
     LineItem,
+    ProviderError,
     check_totals,
 )
 from clearpath.main import get_extractor
@@ -67,7 +74,7 @@ def test_check_totals_accepts_total_including_freight():
     assert check_totals(sample_extraction(invoice_total=2350, freight_cost=200, insurance_cost=50)) == []
 
 
-# --- InvoiceExtractor ---------------------------------------------------
+# --- ClaudeInvoiceExtractor ---------------------------------------------------
 
 
 def test_extractor_sends_pdf_and_returns_checked_result(tmp_path):
@@ -75,7 +82,7 @@ def test_extractor_sends_pdf_and_returns_checked_result(tmp_path):
     pdf.write_bytes(b"%PDF-1.4 test")
     client, messages = fake_client(parsed=sample_extraction(invoice_total=9999))
 
-    result = InvoiceExtractor(client).extract(pdf, "application/pdf")
+    result = ClaudeInvoiceExtractor(client).extract(pdf, "application/pdf")
 
     call = messages.calls[0]
     assert call["model"] == "claude-opus-5-5"
@@ -89,7 +96,7 @@ def test_extractor_sends_images_as_image_blocks(tmp_path):
     photo = tmp_path / "invoice.jpg"
     photo.write_bytes(b"\xff\xd8\xff")
     client, messages = fake_client(parsed=sample_extraction())
-    InvoiceExtractor(client).extract(photo, "image/jpeg")
+    ClaudeInvoiceExtractor(client).extract(photo, "image/jpeg")
     block = messages.calls[0]["messages"][0]["content"][0]
     assert block["type"] == "image" and block["source"]["media_type"] == "image/jpeg"
 
@@ -100,7 +107,95 @@ def test_extractor_raises_on_incomplete_response(tmp_path, stop_reason):
     pdf.write_bytes(b"%PDF")
     client, _ = fake_client(stop_reason=stop_reason, parsed=None)
     with pytest.raises(ExtractionError):
-        InvoiceExtractor(client).extract(pdf, "application/pdf")
+        ClaudeInvoiceExtractor(client).extract(pdf, "application/pdf")
+
+
+class RaisingMessages:
+    def __init__(self, error):
+        self.error = error
+
+    def parse(self, **kwargs):
+        raise self.error
+
+
+def test_claude_extractor_reports_api_rejection_reason(tmp_path):
+    pdf = tmp_path / "invoice.pdf"
+    pdf.write_bytes(b"%PDF")
+    message = "Your credit balance is too low to access the Anthropic API."
+    error = anthropic.BadRequestError(
+        message,
+        response=httpx.Response(400, request=httpx.Request("POST", "https://api.anthropic.com/v1/messages")),
+        body={"type": "error", "error": {"type": "invalid_request_error", "message": message}},
+    )
+    client = SimpleNamespace(beta=SimpleNamespace(messages=RaisingMessages(error)))
+    with pytest.raises(ProviderError) as raised:
+        ClaudeInvoiceExtractor(client).extract(pdf, "application/pdf")
+    assert raised.value.status_code == 502
+    assert "credit balance is too low" in raised.value.message
+
+
+# --- GeminiInvoiceExtractor ---------------------------------------------
+
+
+class FakeGeminiModels:
+    def __init__(self, response=None, error=None):
+        self.response = response
+        self.error = error
+        self.calls: list[dict] = []
+
+    def generate_content(self, **kwargs):
+        self.calls.append(kwargs)
+        if self.error:
+            raise self.error
+        return self.response
+
+
+def gemini_client(text=None, finish=genai_types.FinishReason.STOP, error=None):
+    response = SimpleNamespace(candidates=[SimpleNamespace(finish_reason=finish)], text=text)
+    models = FakeGeminiModels(response, error)
+    return SimpleNamespace(models=models), models
+
+
+def test_gemini_extractor_parses_json_and_checks_totals(tmp_path):
+    pdf = tmp_path / "invoice.pdf"
+    pdf.write_bytes(b"%PDF-1.4 test")
+    client, models = gemini_client(text=sample_extraction(invoice_total=9999).model_dump_json())
+
+    result = GeminiInvoiceExtractor(client, model="gemini-test").extract(pdf, "application/pdf")
+
+    call = models.calls[0]
+    assert call["model"] == "gemini-test"
+    assert call["config"].response_mime_type == "application/json"
+    assert call["contents"][0].inline_data.mime_type == "application/pdf"
+    assert len(result.line_items) == 2
+    assert any("invoice total" in w for w in result.warnings)
+
+
+def test_gemini_extractor_rejects_invalid_json(tmp_path):
+    pdf = tmp_path / "invoice.pdf"
+    pdf.write_bytes(b"%PDF")
+    client, _ = gemini_client(text='{"not": "an invoice"}')
+    with pytest.raises(ExtractionError):
+        GeminiInvoiceExtractor(client).extract(pdf, "application/pdf")
+
+
+def test_gemini_extractor_reports_empty_and_truncated_answers(tmp_path):
+    pdf = tmp_path / "invoice.pdf"
+    pdf.write_bytes(b"%PDF")
+    for client, _ in (gemini_client(text=None), gemini_client(text="{", finish=genai_types.FinishReason.MAX_TOKENS)):
+        with pytest.raises(ExtractionError):
+            GeminiInvoiceExtractor(client).extract(pdf, "application/pdf")
+
+
+@pytest.mark.parametrize("code, expected_status", [(429, 429), (403, 503), (400, 502)])
+def test_gemini_extractor_maps_client_errors(tmp_path, code, expected_status):
+    pdf = tmp_path / "invoice.pdf"
+    pdf.write_bytes(b"%PDF")
+    error = genai_errors.ClientError(code, {"error": {"code": code, "message": "boom", "status": "X"}})
+    client, _ = gemini_client(error=error)
+    with pytest.raises(ProviderError) as raised:
+        GeminiInvoiceExtractor(client).extract(pdf, "application/pdf")
+    assert raised.value.status_code == expected_status
 
 
 # --- API ------------------------------------------------------------------
@@ -149,22 +244,13 @@ def test_extract_endpoint_reports_extraction_errors(client):
     assert response.json()["detail"] == "Unreadable"
 
 
-def test_extract_endpoint_shows_api_rejection_reason(client):
-    import anthropic
-    import httpx
-
-    request = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
-    message = "Your credit balance is too low to access the Anthropic API."
-    error = anthropic.BadRequestError(
-        message,
-        response=httpx.Response(400, request=request),
-        body={"type": "error", "error": {"type": "invalid_request_error", "message": message}},
-    )
-    client.app.dependency_overrides[get_extractor] = lambda: StubExtractor(error=error)
+def test_extract_endpoint_returns_provider_errors(client):
+    message = "The AI service rejected the request: Your credit balance is too low."
+    client.app.dependency_overrides[get_extractor] = lambda: StubExtractor(error=ProviderError(502, message))
     shipment_id, document_id = upload_invoice(client)
     response = client.post(f"/shipments/{shipment_id}/documents/{document_id}/extract")
     assert response.status_code == 502
-    assert "credit balance is too low" in response.json()["detail"]
+    assert response.json()["detail"] == message
 
 
 def test_extract_endpoint_without_api_key(client, monkeypatch):
@@ -182,3 +268,29 @@ def test_extraction_not_found_before_extract(client):
     shipment_id, document_id = upload_invoice(client)
     response = client.get(f"/shipments/{shipment_id}/documents/{document_id}/extraction")
     assert response.status_code == 404
+
+
+def test_get_extractor_selects_gemini(monkeypatch):
+    from pydantic import SecretStr
+
+    from clearpath.config import get_settings
+
+    settings = get_settings().model_copy(
+        update={"extraction_provider": "gemini", "gemini_api_key": SecretStr("test"), "gemini_model": "gemini-x"}
+    )
+    monkeypatch.setattr("clearpath.main.get_settings", lambda: settings)
+    extractor = get_extractor()
+    assert isinstance(extractor, GeminiInvoiceExtractor)
+    assert extractor.model == "gemini-x"
+
+
+def test_get_extractor_gemini_without_key(monkeypatch):
+    from fastapi import HTTPException
+
+    from clearpath.config import get_settings
+
+    settings = get_settings().model_copy(update={"extraction_provider": "gemini", "gemini_api_key": None})
+    monkeypatch.setattr("clearpath.main.get_settings", lambda: settings)
+    with pytest.raises(HTTPException) as raised:
+        get_extractor()
+    assert raised.value.status_code == 503 and "GEMINI_API_KEY" in raised.value.detail

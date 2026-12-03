@@ -1,7 +1,11 @@
-"""Extract structured line items from an uploaded invoice with Claude.
+"""Extract structured line items from an uploaded invoice with an AI model.
 
-Claude reads the document (PDF or image) and returns JSON that matches `InvoiceExtraction`.
+The model reads the document (PDF or image) and returns JSON that matches `InvoiceExtraction`.
 Arithmetic checks are done afterwards in plain Python, never by the model.
+
+Providers:
+  * Claude (`ClaudeInvoiceExtractor`): the default, used for real documents.
+  * Gemini (`GeminiInvoiceExtractor`): Google's free tier, for testing with sample documents only.
 """
 
 from __future__ import annotations
@@ -11,9 +15,13 @@ from pathlib import Path
 from typing import Literal
 
 import anthropic
-from pydantic import BaseModel, Field
+from google import genai
+from google.genai import errors as genai_errors
+from google.genai import types as genai_types
+from pydantic import BaseModel, Field, ValidationError
 
 MODEL = "claude-opus-5-5"
+GEMINI_MODEL = "gemini-flash-latest"
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 SYSTEM_PROMPT = """\
@@ -72,6 +80,15 @@ class ExtractionError(Exception):
     """The document could not be extracted (refusal, truncated output, unreadable file)."""
 
 
+class ProviderError(Exception):
+    """The AI service failed or rejected the request; `status_code` is the HTTP status to return."""
+
+    def __init__(self, status_code: int, message: str):
+        super().__init__(message)
+        self.status_code = status_code
+        self.message = message
+
+
 SUPPORTED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 
 
@@ -109,14 +126,44 @@ def check_totals(extraction: InvoiceExtraction, tolerance: float = 0.01) -> list
     return warnings
 
 
-class InvoiceExtractor:
+def _anthropic_message(error: anthropic.APIStatusError) -> str:
+    body = error.body if isinstance(error.body, dict) else {}
+    detail = body.get("error") if isinstance(body.get("error"), dict) else {}
+    return str(detail.get("message") or error.message)
+
+
+class ClaudeInvoiceExtractor:
     def __init__(self, client: anthropic.Anthropic, model: str = MODEL, effort: str = "medium"):
         self.client = client
         self.model = model
         self.effort = effort
 
     def extract(self, path: Path, content_type: str) -> InvoiceExtraction:
-        response = self.client.beta.messages.parse(
+        block = document_block(path, content_type)
+        try:
+            response = self._call(block)
+        except anthropic.RateLimitError as error:
+            raise ProviderError(429, "The AI service is busy. Try again in a minute.") from error
+        except anthropic.AuthenticationError as error:
+            raise ProviderError(503, "The Anthropic API key is invalid.") from error
+        except anthropic.BadRequestError as error:
+            # e.g. "Your credit balance is too low..." — pass on the API's own explanation.
+            raise ProviderError(502, f"The AI service rejected the request: {_anthropic_message(error)}") from error
+        except (anthropic.APIStatusError, anthropic.APIConnectionError) as error:
+            raise ProviderError(502, "The AI service could not be reached. Try again.") from error
+
+        if response.stop_reason == "refusal":
+            raise ExtractionError("The model declined to read this document.")
+        if response.stop_reason == "max_tokens":
+            raise ExtractionError("The document is too long to extract in one pass.")
+        extraction = response.parsed_output
+        if extraction is None:
+            raise ExtractionError("The model did not return structured data.")
+        extraction.warnings.extend(check_totals(extraction))
+        return extraction
+
+    def _call(self, block: dict):
+        return self.client.beta.messages.parse(
             model=self.model,
             max_tokens=16000,
             system=SYSTEM_PROMPT,
@@ -127,19 +174,53 @@ class InvoiceExtractor:
             messages=[
                 {
                     "role": "user",
-                    "content": [
-                        document_block(path, content_type),
-                        {"type": "text", "text": "Extract this document."},
-                    ],
+                    "content": [block, {"type": "text", "text": "Extract this document."}],
                 }
             ],
         )
-        if response.stop_reason == "refusal":
-            raise ExtractionError("The model declined to read this document.")
-        if response.stop_reason == "max_tokens":
+
+
+class GeminiInvoiceExtractor:
+    """Google Gemini. Its free tier may use prompts to improve Google's products: sample documents only."""
+
+    def __init__(self, client: genai.Client, model: str = GEMINI_MODEL):
+        self.client = client
+        self.model = model
+
+    def extract(self, path: Path, content_type: str) -> InvoiceExtraction:
+        if content_type != "application/pdf" and content_type not in SUPPORTED_IMAGE_TYPES:
+            raise ExtractionError(f"Unsupported file type: {content_type}")
+        try:
+            response = self.client.models.generate_content(
+                model=self.model,
+                contents=[
+                    genai_types.Part.from_bytes(data=path.read_bytes(), mime_type=content_type),
+                    "Extract this document.",
+                ],
+                config=genai_types.GenerateContentConfig(
+                    system_instruction=SYSTEM_PROMPT,
+                    response_mime_type="application/json",
+                    response_json_schema=InvoiceExtraction.model_json_schema(),
+                ),
+            )
+        except genai_errors.ClientError as error:
+            if error.code == 429:
+                raise ProviderError(429, "The Gemini free-tier limit was reached. Try again later.") from error
+            if error.code in (401, 403):
+                raise ProviderError(503, "The Gemini API key is invalid or not allowed to use this model.") from error
+            raise ProviderError(502, f"The AI service rejected the request: {error.message}") from error
+        except genai_errors.APIError as error:
+            raise ProviderError(502, "The AI service could not be reached. Try again.") from error
+
+        candidate = response.candidates[0] if response.candidates else None
+        if candidate is not None and candidate.finish_reason == genai_types.FinishReason.MAX_TOKENS:
             raise ExtractionError("The document is too long to extract in one pass.")
-        extraction = response.parsed_output
-        if extraction is None:
-            raise ExtractionError("The model did not return structured data.")
+        if not response.text:
+            raise ExtractionError("The model declined to read this document or returned nothing.")
+        try:
+            extraction = InvoiceExtraction.model_validate_json(response.text)
+        except ValidationError as error:
+            raise ExtractionError("The model did not return valid structured data.") from error
         extraction.warnings.extend(check_totals(extraction))
         return extraction
+
