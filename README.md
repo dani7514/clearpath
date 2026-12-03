@@ -7,7 +7,7 @@ AI customs and import assistant for Ethiopia. Upload a commercial invoice and ge
 3. An estimate of duty and taxes (customs duty, excise, VAT, surtax, withholding), with every step shown
 4. A checklist of required documents and permits
 
-> Status: **Phase 0 done: reference data and tax formula.** See [docs/tax-formula.md](docs/tax-formula.md). Next: Phase 1 skeleton.
+> Status: **Phase 1 done: skeleton.** The API serves the official tariff and accepts document uploads; the web app uploads invoices and searches the tariff. Next: Phase 2, invoice extraction. Tax rules: [docs/tax-formula.md](docs/tax-formula.md).
 
 ## Reference data
 
@@ -42,6 +42,14 @@ docker compose exec api python scripts/load_reference_data.py   # load tariff, H
 
 The API runs at http://localhost:8000. Interactive docs are at http://localhost:8000/docs.
 
+Frontend (Node.js 20+):
+
+```bash
+cd frontend
+npm install
+npm run dev                                                     # http://localhost:3000
+```
+
 | Endpoint | Purpose |
 |---|---|
 | `GET /tariff/{hs_code}` | Rates for one tariff line |
@@ -69,7 +77,7 @@ pytest
 | Phase | Scope |
 |---|---|
 | 0 ✅ | Reference data: tariff, HS tree, exchange rates, official tax formula |
-| 1 | Skeleton: FastAPI, Next.js, PostgreSQL + pgvector, file upload |
+| 1 ✅ | Skeleton: FastAPI, Next.js, PostgreSQL + pgvector, file upload |
 | 2 | Invoice extraction |
 | 3 | HS classification agent |
 | 4 | Duty and tax calculator (deterministic, fully tested) |
