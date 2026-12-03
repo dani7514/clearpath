@@ -1,12 +1,14 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 
 import ChecklistView from "@/components/ChecklistView";
 import EstimateView from "@/components/EstimateView";
+import HsCodeCell from "@/components/HsCodeCell";
 
 import {
   classifyDocument,
+  getClassifications,
   type Classification,
   type InvoiceData,
   type LineClassification,
@@ -35,12 +37,6 @@ function Field({ label, value }: { label: string; value: string | null }) {
 function formatCode(code: string): string {
   return `${code.slice(0, 4)}.${code.slice(4, 6)}.${code.slice(6)}`;
 }
-
-const CONFIDENCE_STYLE: Record<Classification["confidence"], string> = {
-  high: "bg-emerald-100 text-emerald-800",
-  medium: "bg-amber-100 text-amber-800",
-  low: "bg-red-100 text-red-800",
-};
 
 function ClassificationDetails({ result }: { result: Classification }) {
   return (
@@ -111,15 +107,43 @@ export default function ExtractionView({
   const [classifying, setClassifying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
+  // Bumped whenever codes change, so the estimate and checklist are recalculated from scratch.
+  const [codesVersion, setCodesVersion] = useState(0);
+
+  const reload = useCallback(async () => {
+    const results = await getClassifications(shipmentId, documentId);
+    setClassifications(Object.fromEntries(results.map((r) => [r.item_index, r])));
+    setCodesVersion((version) => version + 1);
+  }, [shipmentId, documentId]);
+
+  useEffect(() => {
+    // Show earlier classifications and reviews of this document, if any.
+    let cancelled = false;
+    getClassifications(shipmentId, documentId)
+      .then((results) => {
+        if (!cancelled) setClassifications(Object.fromEntries(results.map((r) => [r.item_index, r])));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [shipmentId, documentId]);
 
   async function classify() {
     setClassifying(true);
     setError(null);
     try {
       const results = await classifyDocument(shipmentId, documentId);
-      setClassifications(
-        Object.fromEntries(results.map((r) => [r.item_index, r])),
-      );
+      const failed = Object.fromEntries(results.filter((r) => r.error).map((r) => [r.item_index, r]));
+      await reload();
+      // keep the per-line errors from this run (the stored list only has successes and reviews)
+      setClassifications((current) => {
+        const merged = { ...current };
+        for (const [index, line] of Object.entries(failed)) {
+          merged[Number(index)] = { ...line, review: current[Number(index)]?.review ?? null };
+        }
+        return merged;
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Classification failed.");
     } finally {
@@ -186,34 +210,15 @@ export default function ExtractionView({
                       {num(item.total_price)}
                     </td>
                     <td className="px-2 py-1.5 whitespace-nowrap">
-                      {result ? (
-                        <button
-                          type="button"
-                          onClick={() => setOpen(open === index ? null : index)}
-                          className="inline-flex items-center gap-1.5 hover:underline"
-                          title="Show reasoning"
-                        >
-                          <span className="font-mono">
-                            {formatCode(result.hs_code)}
-                          </span>
-                          <span
-                            className={`rounded px-1.5 py-0.5 text-xs ${CONFIDENCE_STYLE[result.confidence]}`}
-                          >
-                            {result.confidence}
-                          </span>
-                        </button>
-                      ) : classification?.error ? (
-                        <span
-                          className="text-xs text-red-700"
-                          title={classification.error}
-                        >
-                          failed
-                        </span>
-                      ) : (
-                        <span className="text-slate-400">
-                          {item.hs_code_on_document ?? "—"}
-                        </span>
-                      )}
+                      <HsCodeCell
+                        shipmentId={shipmentId}
+                        documentId={documentId}
+                        index={index}
+                        line={classification}
+                        printedCode={item.hs_code_on_document}
+                        onToggleDetails={() => setOpen(open === index ? null : index)}
+                        onChanged={reload}
+                      />
                     </td>
                   </tr>
                   {result && open === index && (
@@ -246,8 +251,8 @@ export default function ExtractionView({
         </button>
         {hasClassifications && !classifying && (
           <span className="text-xs text-slate-500">
-            Click a code to see the reasoning. Suggestions: a licensed agent
-            must confirm.
+            Click a code to see the reasoning; ✓ confirms it, edit corrects
+            it. A licensed agent must confirm the final codes.
           </span>
         )}
       </div>
@@ -266,8 +271,8 @@ export default function ExtractionView({
       )}
       {hasClassifications && !classifying && (
         <>
-          <EstimateView data={data} shipmentId={shipmentId} documentId={documentId} />
-          <ChecklistView data={data} shipmentId={shipmentId} documentId={documentId} />
+          <EstimateView key={`estimate-${codesVersion}`} data={data} shipmentId={shipmentId} documentId={documentId} />
+          <ChecklistView key={`checklist-${codesVersion}`} data={data} shipmentId={shipmentId} documentId={documentId} />
         </>
       )}
     </div>

@@ -7,7 +7,7 @@ AI customs and import assistant for Ethiopia. Upload a commercial invoice and ge
 3. An estimate of duty and taxes (customs duty, excise, VAT, surtax, withholding), with every step shown
 4. A checklist of required documents and permits
 
-> Status: **Phase 5: the document and permit checklist is built.** Upload an invoice, extract its line items, get suggested HS codes, an estimate of every tax in birr, and the documents and agency permits the shipment needs. Next: Phase 6, the review screen and PDF report. Tax rules: [docs/tax-formula.md](docs/tax-formula.md).
+> Status: **Phase 6: review and PDF report are built.** Upload an invoice, extract its line items, get suggested HS codes and confirm or correct them, then get the duty and tax estimate, the documents and permits checklist, and a PDF report of it all. Next: Phase 7, deployment and a demo. Tax rules: [docs/tax-formula.md](docs/tax-formula.md).
 
 ## How classification works
 
@@ -83,6 +83,8 @@ npm run dev                                                     # http://localho
 | `POST /estimate` | Duties and taxes for items with known HS codes and values |
 | `POST /shipments/{id}/documents/{doc}/checklist` | Documents and permits the shipment needs, by line |
 | `POST /checklist` | Documents and permits for goods given by HS code and description |
+| `PUT /shipments/{id}/documents/{doc}/lines/{n}/hs-code` | Confirm or correct a line's HS code (must exist in the tariff); `DELETE` goes back to the AI suggestion |
+| `POST /shipments/{id}/documents/{doc}/report` | PDF report: invoice, HS codes and their source, taxes per line, documents and permits |
 
 Fictional sample invoices for trying it out are in `data/samples/` (regenerate with `python scripts/make_sample_invoices.py`).
 
@@ -108,7 +110,7 @@ pytest
 | 3 ✅ | HS classification agent |
 | 4 ✅ | Duty and tax calculator (deterministic, fully tested) |
 | 5 ✅ | Document and permit checklist |
-| 6 | Review UI and PDF report |
+| 6 ✅ | Review UI and PDF report |
 | 7 | Deploy and demo |
 
 ## Disclaimer

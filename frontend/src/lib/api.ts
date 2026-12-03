@@ -128,6 +128,7 @@ export interface LineClassification {
   item_index: number;
   result: Classification | null;
   error: string | null;
+  review: LineReview | null;
 }
 
 export function classifyDocument(shipmentId: string, documentId: string): Promise<LineClassification[]> {
@@ -219,4 +220,62 @@ export function getChecklist(shipmentId: string, documentId: string): Promise<Ch
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({}),
   });
+}
+
+export interface LineReview {
+  item_index: number;
+  hs_code: string;
+  note: string | null;
+  reviewed_at: string;
+}
+
+export function getClassifications(shipmentId: string, documentId: string): Promise<LineClassification[]> {
+  return request(`/shipments/${shipmentId}/documents/${documentId}/classifications`);
+}
+
+export function reviewHsCode(
+  shipmentId: string,
+  documentId: string,
+  itemIndex: number,
+  hsCode: string,
+): Promise<LineReview> {
+  return request(`/shipments/${shipmentId}/documents/${documentId}/lines/${itemIndex}/hs-code`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ hs_code: hsCode }),
+  });
+}
+
+export async function clearHsCodeReview(shipmentId: string, documentId: string, itemIndex: number): Promise<void> {
+  const response = await fetch(
+    `${API_URL}/shipments/${shipmentId}/documents/${documentId}/lines/${itemIndex}/hs-code`,
+    { method: "DELETE" },
+  );
+  if (!response.ok) throw new Error(`Request failed (${response.status})`);
+}
+
+export async function downloadReport(shipmentId: string, documentId: string, options: EstimateOptions): Promise<void> {
+  const response = await fetch(`${API_URL}/shipments/${shipmentId}/documents/${documentId}/report`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(options),
+  });
+  if (!response.ok) {
+    let message = `Report failed (${response.status})`;
+    try {
+      const body = await response.json();
+      if (typeof body.detail === "string") message = body.detail;
+    } catch {
+      // keep the generic message
+    }
+    throw new Error(message);
+  }
+  const disposition = response.headers.get("content-disposition") ?? "";
+  const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? "clearpath-report.pdf";
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
 }

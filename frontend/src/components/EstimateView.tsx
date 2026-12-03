@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from "react";
 
-import { estimateDocument, type Estimate, type InvoiceData } from "@/lib/api";
+import { downloadReport, estimateDocument, type Estimate, type InvoiceData } from "@/lib/api";
 
 function birr(value: string): string {
   return Number(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -27,17 +27,26 @@ export default function EstimateView({ data, shipmentId, documentId }: Props) {
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
 
+  const options = () => ({
+    freight: freight.trim() || "0",
+    insurance: insurance.trim() || "0",
+    incoterm: incoterm.trim() || undefined,
+  });
+
+  async function report() {
+    setError(null);
+    try {
+      await downloadReport(shipmentId, documentId, options());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Report failed.");
+    }
+  }
+
   async function run() {
     setBusy(true);
     setError(null);
     try {
-      setResult(
-        await estimateDocument(shipmentId, documentId, {
-          freight: freight.trim() || "0",
-          insurance: insurance.trim() || "0",
-          incoterm: incoterm.trim() || undefined,
-        }),
-      );
+      setResult(await estimateDocument(shipmentId, documentId, options()));
     } catch (err) {
       setResult(null);
       setError(err instanceof Error ? err.message : "Estimate failed.");
@@ -77,6 +86,14 @@ export default function EstimateView({ data, shipmentId, documentId }: Props) {
           className="rounded-lg bg-emerald-700 px-3 py-1.5 font-medium text-white hover:bg-emerald-600 disabled:opacity-50"
         >
           {busy ? "Calculating…" : result ? "Recalculate" : "Estimate duties & taxes"}
+        </button>
+        <button
+          type="button"
+          onClick={report}
+          className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-white"
+          title="Invoice, HS codes, taxes, documents and permits in one PDF"
+        >
+          Download PDF report
         </button>
       </div>
       {error && <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
