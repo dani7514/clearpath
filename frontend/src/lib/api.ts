@@ -192,3 +192,31 @@ export function estimateDocument(shipmentId: string, documentId: string, options
     body: JSON.stringify(options),
   });
 }
+
+export interface ChecklistRequirement {
+  id: string;
+  kind: "document" | "permit" | "prohibited" | "conformity" | "note";
+  agency: string;
+  title: string;
+  requirements: string[];
+  note: string | null;
+  confidence: "high" | "medium" | "low";
+  sources: { title: string; url: string }[];
+  lines: number[];
+  forms: { form_code: string; form_name: string; documents: { name: string; required: boolean }[] }[];
+}
+
+export interface Checklist {
+  general: ChecklistRequirement[];
+  goods: ChecklistRequirement[];
+  unclassified_lines: number[];
+  disclaimer: string;
+}
+
+export function getChecklist(shipmentId: string, documentId: string): Promise<Checklist> {
+  return request(`/shipments/${shipmentId}/documents/${documentId}/checklist`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({}),
+  });
+}

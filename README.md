@@ -7,7 +7,7 @@ AI customs and import assistant for Ethiopia. Upload a commercial invoice and ge
 3. An estimate of duty and taxes (customs duty, excise, VAT, surtax, withholding), with every step shown
 4. A checklist of required documents and permits
 
-> Status: **Phase 4: the duty and tax calculator is built.** Upload an invoice, extract its line items, get suggested HS codes, then an estimate of every tax in birr with the calculation shown line by line. Next: Phase 5, the document and permit checklist. Tax rules: [docs/tax-formula.md](docs/tax-formula.md).
+> Status: **Phase 5: the document and permit checklist is built.** Upload an invoice, extract its line items, get suggested HS codes, an estimate of every tax in birr, and the documents and agency permits the shipment needs. Next: Phase 6, the review screen and PDF report. Tax rules: [docs/tax-formula.md](docs/tax-formula.md).
 
 ## How classification works
 
@@ -30,6 +30,8 @@ All reference data comes from the public pages of the
 | `data/reference/tariff.json` | 7,667 national tariff lines (8-digit, HS 2022-based), each with duty, excise, VAT, surtax and withholding rates |
 | `data/reference/hs_tree.json` | 98 HS chapters and 1,253 headings with titles |
 | `data/reference/exchange_rates/<date>.json` | Customs exchange rates in birr for that day |
+| `data/reference/esw_forms.json` | The Single Window's 67 application forms (permits, certificates, the goods declaration) and the documents each one needs, marked required or optional |
+| `data/reference/permit_rules.json` | Hand-curated rules for which goods need which agency permit (EFDA, Agricultural Authority, Communications Authority, INSA, Transport, conformity assessment), plus the ban on fuel-powered cars. Each rule has its sources and a confidence level; tests check that every HS prefix and form exists |
 | `data/reference/tariff_book.json` | Section and chapter legal notes and the full text of 1,222 headings, parsed from the Customs Commission's Tariff Book (English, July 2021, HS 2017-based). Used for notes and descriptions only; codes and rates come from `tariff.json` |
 
 To refresh it:
@@ -79,6 +81,8 @@ npm run dev                                                     # http://localho
 | `POST /classify` | Suggest an HS code for one product description |
 | `POST /shipments/{id}/documents/{doc}/estimate` | Duties and taxes from the extracted values and HS codes (freight, insurance, Incoterm and codes can be overridden) |
 | `POST /estimate` | Duties and taxes for items with known HS codes and values |
+| `POST /shipments/{id}/documents/{doc}/checklist` | Documents and permits the shipment needs, by line |
+| `POST /checklist` | Documents and permits for goods given by HS code and description |
 
 Fictional sample invoices for trying it out are in `data/samples/` (regenerate with `python scripts/make_sample_invoices.py`).
 
@@ -103,7 +107,7 @@ pytest
 | 2 ✅ | Invoice extraction |
 | 3 ✅ | HS classification agent |
 | 4 ✅ | Duty and tax calculator (deterministic, fully tested) |
-| 5 | Document and permit checklist |
+| 5 ✅ | Document and permit checklist |
 | 6 | Review UI and PDF report |
 | 7 | Deploy and demo |
 

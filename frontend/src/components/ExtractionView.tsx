@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from "react";
 
+import ChecklistView from "@/components/ChecklistView";
 import EstimateView from "@/components/EstimateView";
 
 import {
@@ -264,7 +265,10 @@ export default function ExtractionView({
         </ul>
       )}
       {hasClassifications && !classifying && (
-        <EstimateView data={data} shipmentId={shipmentId} documentId={documentId} />
+        <>
+          <EstimateView data={data} shipmentId={shipmentId} documentId={documentId} />
+          <ChecklistView data={data} shipmentId={shipmentId} documentId={documentId} />
+        </>
       )}
     </div>
   );
