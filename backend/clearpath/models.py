@@ -1,0 +1,76 @@
+import uuid
+from datetime import date, datetime, timezone
+
+from sqlalchemy import Date, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from clearpath.db import Base
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class TariffLine(Base):
+    """One 8-digit line of the national tariff with its tax rates (percent)."""
+
+    __tablename__ = "tariff_lines"
+
+    hs_code: Mapped[str] = mapped_column(String(10), primary_key=True)
+    description: Mapped[str] = mapped_column(Text)
+    unit: Mapped[str | None] = mapped_column(String(10))
+    duty_rate: Mapped[float] = mapped_column(Float)
+    excise_rate: Mapped[float] = mapped_column(Float)
+    vat_rate: Mapped[float] = mapped_column(Float)
+    surtax_rate: Mapped[float] = mapped_column(Float)
+    withholding_rate: Mapped[float] = mapped_column(Float)
+
+
+class HsHeading(Base):
+    """HS chapters (2-digit) and headings (4-digit) with their titles."""
+
+    __tablename__ = "hs_headings"
+
+    code: Mapped[str] = mapped_column(String(4), primary_key=True)
+    title: Mapped[str] = mapped_column(Text)
+    level: Mapped[int] = mapped_column(Integer)  # 2 = chapter, 4 = heading
+
+
+class ExchangeRate(Base):
+    __tablename__ = "exchange_rates"
+
+    rate_date: Mapped[date] = mapped_column(Date, primary_key=True)
+    currency: Mapped[str] = mapped_column(String(3), primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    rate_etb: Mapped[float] = mapped_column(Float)  # birr per `per_units` units
+    per_units: Mapped[float] = mapped_column(Float, default=1)
+
+
+class Shipment(Base):
+    """One import a user wants to clear; holds its uploaded documents."""
+
+    __tablename__ = "shipments"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    reference: Mapped[str | None] = mapped_column(String(100))
+    status: Mapped[str] = mapped_column(String(20), default="draft")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+    documents: Mapped[list["Document"]] = relationship(
+        back_populates="shipment", cascade="all, delete-orphan", order_by="Document.uploaded_at"
+    )
+
+
+class Document(Base):
+    __tablename__ = "documents"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    shipment_id: Mapped[str] = mapped_column(ForeignKey("shipments.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(30))  # invoice, packing_list, bill_of_lading, other
+    filename: Mapped[str] = mapped_column(String(255))
+    content_type: Mapped[str] = mapped_column(String(100))
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    storage_path: Mapped[str] = mapped_column(String(500))
+    uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+    shipment: Mapped[Shipment] = relationship(back_populates="documents")

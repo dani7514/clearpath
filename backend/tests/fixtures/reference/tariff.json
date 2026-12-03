@@ -1,0 +1,5 @@
+{"lines": [
+ {"hs_code": "33041000", "description": "-Lip make-up preparations", "unit": "UNT", "duty_rate": 35.0, "excise_rate": 100.0, "vat_rate": 15.0, "surtax_rate": 10.0, "withholding_rate": 3.0},
+ {"hs_code": "85171310", "description": "--- Presented CKD or SKD for the assembly industry", "unit": "UNT", "duty_rate": 0.0, "excise_rate": 0.0, "vat_rate": 15.0, "surtax_rate": 0.0, "withholding_rate": 3.0},
+ {"hs_code": "85171390", "description": "---Other", "unit": "UNT", "duty_rate": 15.0, "excise_rate": 0.0, "vat_rate": 15.0, "surtax_rate": 0.0, "withholding_rate": 3.0}
+]}

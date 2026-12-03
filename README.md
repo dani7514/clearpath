@@ -31,7 +31,30 @@ The script waits between requests to keep load on the government server low.
 
 Known quirk in the source data: one code is 7 digits (`7139090`, probably `07139090`). It is kept as published.
 
+## Running it
+
+Requires Docker.
+
+```bash
+docker compose up -d --build                                    # PostgreSQL (pgvector) + API
+docker compose exec api python scripts/load_reference_data.py   # load tariff, HS tree, exchange rates
+```
+
+The API runs at http://localhost:8000. Interactive docs are at http://localhost:8000/docs.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /tariff/{hs_code}` | Rates for one tariff line |
+| `GET /tariff/search?q=` | Search by code prefix or description words |
+| `GET /hs/{root\|chapter}/children` | Browse chapters and headings |
+| `GET /exchange-rates/latest` | Latest customs exchange rates |
+| `POST /shipments` | Start a shipment |
+| `POST /shipments/{id}/documents` | Upload an invoice or other document (PDF, JPEG, PNG, WebP; max 15 MB) |
+| `GET /shipments/{id}` | Shipment with its documents |
+
 ## Development
+
+Tests use an in-memory SQLite database, so they don't need Docker.
 
 ```bash
 cd backend
