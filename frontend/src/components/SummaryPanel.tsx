@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Card, cx, ErrorNote, Icon, money } from "@/components/ui";
-import type { Checklist, Estimate } from "@/lib/api";
+import type { Checklist, Estimate, ShippingProcess } from "@/lib/api";
 
 interface Props {
   filename: string;
@@ -11,6 +11,7 @@ interface Props {
   reviewedCount: number;
   estimate: Estimate | null;
   checklist: Checklist | null;
+  process: ShippingProcess | null;
   reporting: boolean;
   reportError: string | null;
   onReport: () => void;
@@ -37,7 +38,8 @@ function Row({ done, label, detail }: { done: boolean; label: string; detail: st
 }
 
 export default function SummaryPanel(props: Props) {
-  const { estimate, checklist, lineCount, codedCount, reviewedCount } = props;
+  const { estimate, checklist, process, lineCount, codedCount, reviewedCount } = props;
+  const nextStage = process?.stages.find((stage) => stage.status === "current");
   const prohibited = checklist?.goods.filter((item) => item.kind === "prohibited") ?? [];
   const permits = checklist?.goods.filter((item) => item.kind === "permit") ?? [];
 
@@ -95,6 +97,15 @@ export default function SummaryPanel(props: Props) {
             done={checklist !== null}
             label="Documents and permits"
             detail={checklist ? `${permits.length} agency permit${permits.length === 1 ? "" : "s"}` : "Not yet"}
+          />
+          <Row
+            done={process !== null && process.done === process.total}
+            label="Shipping process"
+            detail={
+              process
+                ? `${process.done} of ${process.total} stages${nextStage ? ` · next: ${nextStage.title.toLowerCase()}` : ""}`
+                : "Not yet"
+            }
           />
         </ol>
 

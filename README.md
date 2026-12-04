@@ -6,8 +6,9 @@ AI customs and import assistant for Ethiopia. Upload a commercial invoice and ge
 2. Suggested HS codes, with reasoning and confidence
 3. An estimate of duty and taxes (customs duty, excise, VAT, surtax, withholding), with every step shown
 4. A checklist of required documents and permits
+5. The shipping and clearance process, stage by stage, for sea (through Djibouti), air (to Bole) or road, which you tick off as the shipment moves
 
-> Status: **Phase 6: review and PDF report are built.** Upload an invoice, extract its line items, get suggested HS codes and confirm or correct them, then get the duty and tax estimate, the documents and permits checklist, and a PDF report of it all. Next: Phase 7, deployment and a demo. Tax rules: [docs/tax-formula.md](docs/tax-formula.md).
+> Status: **Phase 6: review and PDF report are built.** Upload an invoice, extract its line items, get suggested HS codes and confirm or correct them, then get the duty and tax estimate, the documents and permits checklist, the shipping process to track, and a PDF report of it all. Next: Phase 7, deployment and a demo. Tax rules: [docs/tax-formula.md](docs/tax-formula.md).
 
 ## How classification works
 
@@ -84,6 +85,9 @@ npm run dev                                                     # http://localho
 | `POST /shipments/{id}/documents/{doc}/checklist` | Documents and permits the shipment needs, by line |
 | `POST /checklist` | Documents and permits for goods given by HS code and description |
 | `PUT /shipments/{id}/documents/{doc}/lines/{n}/hs-code` | Confirm or correct a line's HS code (must exist in the tariff); `DELETE` goes back to the AI suggestion |
+| `GET /shipments/{id}/documents/{doc}/process` | Shipping process stages with progress (optional `freight`, `insurance`, `incoterm` as for the estimate) |
+| `PUT /shipments/{id}/documents/{doc}/process` | Set the transport mode: `sea`, `air` or `road` |
+| `PUT`, `DELETE /shipments/{id}/documents/{doc}/process/stages/{stage}` | Mark a stage done (with date and note) or not done |
 | `POST /shipments/{id}/documents/{doc}/report` | PDF report: invoice, HS codes and their source, taxes per line, documents and permits |
 
 Fictional sample invoices for trying it out are in `data/samples/` (regenerate with `python scripts/make_sample_invoices.py`).
@@ -111,6 +115,7 @@ pytest
 | 4 ✅ | Duty and tax calculator (deterministic, fully tested) |
 | 5 ✅ | Document and permit checklist |
 | 6 ✅ | Review UI and PDF report |
+| 6b ✅ | Shipping process tracker |
 | 7 | Deploy and demo |
 
 ## Disclaimer

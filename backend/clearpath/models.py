@@ -110,3 +110,25 @@ class LineReview(Base):
     hs_code: Mapped[str] = mapped_column(String(10))
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     reviewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class ShipmentProcess(Base):
+    """How the shipment travels (sea, air or road); picks the stages of its shipping process."""
+
+    __tablename__ = "shipment_processes"
+
+    shipment_id: Mapped[str] = mapped_column(ForeignKey("shipments.id", ondelete="CASCADE"), primary_key=True)
+    mode: Mapped[str] = mapped_column(String(10))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class ShipmentStage(Base):
+    """A stage of the shipping process the user has ticked off."""
+
+    __tablename__ = "shipment_stages"
+
+    shipment_id: Mapped[str] = mapped_column(ForeignKey("shipments.id", ondelete="CASCADE"), primary_key=True)
+    stage_id: Mapped[str] = mapped_column(String(30), primary_key=True)
+    done_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

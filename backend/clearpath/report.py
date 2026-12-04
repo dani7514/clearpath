@@ -13,6 +13,7 @@ from fpdf.fonts import FontFace
 from clearpath.checklist import Checklist, Requirement
 from clearpath.duty import Estimate
 from clearpath.extraction import InvoiceExtraction
+from clearpath.process import Process
 
 INK = (15, 23, 42)
 MUTED = (100, 116, 139)
@@ -122,6 +123,7 @@ def build_report(
     estimate_error: str | None,
     checklist: Checklist,
     generated_at: datetime,
+    process: Process | None = None,
 ) -> bytes:
     pdf = Report(f"Import estimate - {filename}")
     pdf.alias_nb_pages()
@@ -257,8 +259,22 @@ def build_report(
     for requirement in checklist.general:
         requirement_block(requirement)
 
+    # --- shipping process ------------------------------------------------------------------
+    number = 5
+    if process is not None:
+        pdf.heading(f"{number}. Shipping process: {process.mode_label}")
+        number += 1
+        pdf.paragraph(f"{process.done} of {process.total} stages done.", size=8.5, color=MUTED)
+        pdf.ln(1)
+        rows = [["#", "Stage", "Who", "Typical time", "Status"]]
+        for position, stage in enumerate(process.stages, start=1):
+            status = {"done": f"Done {stage.done_on:%d %b %Y}" if stage.done_on else "Done",
+                      "current": "Next", "todo": ""}[stage.status]
+            rows.append([str(position), stage.title, stage.who, stage.typical or "-", status])
+        pdf.grid(rows, widths=(6, 64, 44, 42, 24))
+
     # --- method ------------------------------------------------------------------------
-    pdf.heading("5. How this was prepared")
+    pdf.heading(f"{number}. How this was prepared")
     notes = [
         "Line items were read from the invoice by an AI model; HS codes marked 'AI' are suggestions, codes marked "
         "'reviewed' were confirmed by the user.",

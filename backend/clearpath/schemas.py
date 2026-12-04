@@ -128,3 +128,12 @@ class DocumentChecklistRequest(BaseModel):
     origin: str | None = None
     incoterm: str | None = None
     hs_codes: dict[int, str] = Field(default_factory=dict, description="Line index -> HS code")
+
+
+class ProcessModeIn(BaseModel):
+    mode: Literal["sea", "air", "road"]
+
+
+class StageDoneIn(BaseModel):
+    done_on: date | None = Field(default=None, description="Defaults to today (Ethiopian time)")
+    note: str | None = Field(default=None, max_length=500)

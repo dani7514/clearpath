@@ -66,6 +66,7 @@ def test_review_rejects_unknown_codes_and_lines(client, classified):
 
 def test_report_with_full_estimate(client, classified):
     client.put(f"{classified}/lines/1/hs-code", json={"hs_code": "33041000"})
+    client.put(f"{classified}/process/stages/deal", json={"done_on": "2026-12-01"})
     response = client.post(f"{classified}/report", json={"freight": "21", "incoterm": "CFR"})
     assert response.status_code == 200
     assert response.headers["content-type"] == "application/pdf"
@@ -77,6 +78,8 @@ def test_report_with_full_estimate(client, classified):
     assert "AI, high confidence" in content and "reviewed" in content
     assert "Telecom and radio equipment" in content and "Cosmetics" in content
     assert "Goods declaration" in content
+    assert "Shipping process: Sea, through Djibouti" in content and "1 of 11 stages done" in content
+    assert "Done 01 Dec 2026" in content and "Get the agency permits" in content
     assert "not an official customs assessment" in content
 
 

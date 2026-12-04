@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Annotated
@@ -29,6 +29,7 @@ from clearpath.extraction import (
     ProviderError,
 )
 from clearpath.knowledge import get_knowledge
+from clearpath.process import Process, build_process
 from clearpath.models import (
     Document,
     ExchangeRate,
@@ -37,6 +38,8 @@ from clearpath.models import (
     LineClassification,
     LineReview,
     Shipment,
+    ShipmentProcess,
+    ShipmentStage,
     TariffLine,
 )
 from clearpath.report import LineCode, build_report
@@ -49,6 +52,8 @@ from clearpath.schemas import (
     LineClassificationOut,
     LineReviewIn,
     LineReviewOut,
+    ProcessModeIn,
+    StageDoneIn,
     DocumentKind,
     DocumentOut,
     ExchangeRateOut,
@@ -499,6 +504,86 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         origin = body.origin or data.country_of_origin or data.seller.country
         return get_checklist_builder().build(lines, origin=origin, incoterm=body.incoterm or data.incoterm)
 
+    # --- shipping process ----------------------------------------------------
+
+    def cost_overrides(
+        freight: Annotated[Decimal | None, Query(ge=0)] = None,
+        insurance: Annotated[Decimal | None, Query(ge=0)] = None,
+        incoterm: Annotated[str | None, Query(max_length=10)] = None,
+    ) -> DocumentEstimateRequest:
+        """Freight, insurance and Incoterm typed by the user, as for the estimate."""
+        return DocumentEstimateRequest(freight=freight, insurance=insurance, incoterm=incoterm or None)
+
+    CostsDep = Annotated[DocumentEstimateRequest, Depends(cost_overrides)]
+
+    def _document_process(session: Session, document: Document, costs: DocumentEstimateRequest) -> Process:
+        data = _extraction_data(session, document)
+        stored = session.get(ShipmentProcess, document.shipment_id)
+        mode = stored.mode if stored else "sea"
+        incoterm = costs.incoterm or data.incoterm
+        checklist = (_document_checklist(session, document, DocumentChecklistRequest(incoterm=incoterm))
+                     if _effective_codes(session, document) else None)
+        try:
+            total = _document_estimate(session, document, costs).total_payable
+        except HTTPException:
+            total = None
+        stages = session.scalars(select(ShipmentStage).where(ShipmentStage.shipment_id == document.shipment_id))
+        return build_process(
+            mode, incoterm=incoterm, checklist=checklist, total_to_pay=total,
+            progress={stage.stage_id: (stage.done_on, stage.note) for stage in stages},
+        )
+
+    @app.get("/shipments/{shipment_id}/documents/{document_id}/process", response_model=Process)
+    def get_process(shipment_id: str, document_id: str, session: SessionDep, costs: CostsDep):
+        """The shipping and clearance stages for this shipment, with the progress ticked off so far.
+
+        Optional freight, insurance and incoterm query values work as in the estimate.
+        """
+        return _document_process(session, _get_document(session, shipment_id, document_id), costs)
+
+    @app.put("/shipments/{shipment_id}/documents/{document_id}/process", response_model=Process)
+    def set_process_mode(
+        shipment_id: str, document_id: str, body: ProcessModeIn, session: SessionDep, costs: CostsDep
+    ):
+        """Choose how the goods travel: sea (through Djibouti), air (to Bole) or road."""
+        document = _get_document(session, shipment_id, document_id)
+        stored = session.get(ShipmentProcess, shipment_id)
+        if stored is None:
+            session.add(ShipmentProcess(shipment_id=shipment_id, mode=body.mode))
+        else:
+            stored.mode, stored.updated_at = body.mode, datetime.now(timezone.utc)
+        session.commit()
+        return _document_process(session, document, costs)
+
+    @app.put("/shipments/{shipment_id}/documents/{document_id}/process/stages/{stage_id}", response_model=Process)
+    def mark_stage_done(
+        shipment_id: str, document_id: str, stage_id: str, session: SessionDep, costs: CostsDep,
+        body: StageDoneIn | None = None,
+    ):
+        """Tick a stage off, with the date it was done and an optional note."""
+        body = body or StageDoneIn()
+        document = _get_document(session, shipment_id, document_id)
+        if stage_id not in {stage.id for stage in _document_process(session, document, costs).stages}:
+            raise HTTPException(404, f"No stage '{stage_id}' in this shipment's process")
+        today = datetime.now(timezone(timedelta(hours=3))).date()
+        stage = session.get(ShipmentStage, (shipment_id, stage_id))
+        if stage is None:
+            stage = ShipmentStage(shipment_id=shipment_id, stage_id=stage_id)
+            session.add(stage)
+        stage.done_on, stage.note = body.done_on or today, body.note
+        stage.updated_at = datetime.now(timezone.utc)
+        session.commit()
+        return _document_process(session, document, costs)
+
+    @app.delete("/shipments/{shipment_id}/documents/{document_id}/process/stages/{stage_id}", response_model=Process)
+    def undo_stage(shipment_id: str, document_id: str, stage_id: str, session: SessionDep, costs: CostsDep):
+        document = _get_document(session, shipment_id, document_id)
+        stage = session.get(ShipmentStage, (shipment_id, stage_id))
+        if stage is not None:
+            session.delete(stage)
+            session.commit()
+        return _document_process(session, document, costs)
+
     # --- PDF report ----------------------------------------------------------
 
     @app.post("/shipments/{shipment_id}/documents/{document_id}/report")
@@ -540,6 +625,7 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             estimate_error=estimate_error,
             checklist=checklist,
             generated_at=datetime.now(timezone.utc),
+            process=_document_process(session, document, body),
         )
         stem = Path(document.filename).stem or "invoice"
         return Response(

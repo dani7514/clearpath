@@ -279,3 +279,91 @@ export async function downloadReport(shipmentId: string, documentId: string, opt
   link.click();
   URL.revokeObjectURL(url);
 }
+
+// --- shipping process -------------------------------------------------------------
+
+export type TransportMode = "sea" | "air" | "road";
+
+export interface ProcessStage {
+  id: string;
+  phase: "Before shipping" | "In transit" | "Clearance" | "Delivery";
+  title: string;
+  who: string;
+  summary: string;
+  actions: string[];
+  documents: string[];
+  typical: string | null;
+  warning: string | null;
+  status: "done" | "current" | "todo";
+  done_on: string | null;
+  note: string | null;
+}
+
+export interface ShippingProcess {
+  mode: TransportMode;
+  mode_label: string;
+  modes: Record<TransportMode, string>;
+  stages: ProcessStage[];
+  done: number;
+  total: number;
+  current: string | null;
+  blockers: string[];
+  sources: { title: string; url: string }[];
+  disclaimer: string;
+}
+
+function processPath(shipmentId: string, documentId: string, suffix = ""): string {
+  return `/shipments/${shipmentId}/documents/${documentId}/process${suffix}`;
+}
+
+/** Freight, insurance and Incoterm as typed for the estimate, so the process quotes the same total. */
+function costQuery(options: EstimateOptions): string {
+  const params = new URLSearchParams();
+  for (const key of ["freight", "insurance", "incoterm"] as const) {
+    const value = options[key]?.trim();
+    if (value) params.set(key, value);
+  }
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}
+
+export function getProcess(shipmentId: string, documentId: string, options: EstimateOptions): Promise<ShippingProcess> {
+  return request(processPath(shipmentId, documentId) + costQuery(options));
+}
+
+export function setProcessMode(
+  shipmentId: string,
+  documentId: string,
+  mode: TransportMode,
+  options: EstimateOptions,
+): Promise<ShippingProcess> {
+  return request(processPath(shipmentId, documentId) + costQuery(options), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode }),
+  });
+}
+
+export function markStageDone(
+  shipmentId: string,
+  documentId: string,
+  stageId: string,
+  doneOn: string | null,
+  note: string | null,
+  options: EstimateOptions,
+): Promise<ShippingProcess> {
+  return request(processPath(shipmentId, documentId, `/stages/${stageId}`) + costQuery(options), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ done_on: doneOn || null, note: note || null }),
+  });
+}
+
+export function undoStage(
+  shipmentId: string,
+  documentId: string,
+  stageId: string,
+  options: EstimateOptions,
+): Promise<ShippingProcess> {
+  return request(processPath(shipmentId, documentId, `/stages/${stageId}`) + costQuery(options), { method: "DELETE" });
+}

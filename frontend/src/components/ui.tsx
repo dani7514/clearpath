@@ -40,6 +40,24 @@ export const Icon = {
       <path d="M14 3v5h5M9 13h6M9 17h4" />
     </Svg>
   ),
+  Ship: (p: IconProps) => (
+    <Svg {...p}>
+      <path d="M3 15l1.5 4.5h15L21 15H3z" />
+      <path d="M6 15V9h12v6M12 9V4M9 6h6" />
+    </Svg>
+  ),
+  Plane: (p: IconProps) => (
+    <Svg {...p}>
+      <path d="M10.5 3.5a1.5 1.5 0 013 0V9l7 4v2l-7-2v4.5l2 1.5v1.5L12 19.5 8.5 20.5V19l2-1.5V13l-7 2v-2l7-4z" />
+    </Svg>
+  ),
+  Truck: (p: IconProps) => (
+    <Svg {...p}>
+      <path d="M2 6h12v10H2zM14 10h4l3 3v3h-7" />
+      <circle cx="6" cy="17.5" r="1.8" />
+      <circle cx="17" cy="17.5" r="1.8" />
+    </Svg>
+  ),
   Check: (p: IconProps) => (
     <Svg {...p}>
       <path d="M5 12.5l4.5 4.5L19 7.5" />

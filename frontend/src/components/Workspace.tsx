@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import ChecklistCard from "@/components/ChecklistCard";
 import LineItemsCard from "@/components/LineItemsCard";
+import ProcessCard from "@/components/ProcessCard";
 import SummaryPanel from "@/components/SummaryPanel";
 import TaxesCard, { type CostInputs } from "@/components/TaxesCard";
 import UploadStep from "@/components/UploadStep";
@@ -16,11 +17,13 @@ import {
   extractDocument,
   getChecklist,
   getClassifications,
+  getProcess,
   uploadDocument,
   type Checklist,
   type Estimate,
   type InvoiceData,
   type LineClassification,
+  type ShippingProcess,
   type UploadedDocument,
 } from "@/lib/api";
 
@@ -75,6 +78,9 @@ export default function Workspace() {
   const [checklist, setChecklist] = useState<Checklist | null>(null);
   const [checklistError, setChecklistError] = useState<string | null>(null);
 
+  const [process, setProcess] = useState<ShippingProcess | null>(null);
+  const [processError, setProcessError] = useState<string | null>(null);
+
   const [reporting, setReporting] = useState(false);
   const [reportError, setReportError] = useState<string | null>(null);
 
@@ -95,6 +101,13 @@ export default function Workspace() {
   async function refresh(current: Loaded, currentLines: Lines, currentInputs: CostInputs) {
     const coded = current.data.line_items.filter((_, i) => codeOf(currentLines[i])).length;
     const { shipmentId, document } = current;
+
+    getProcess(shipmentId, document.id, toOptions(currentInputs))
+      .then((result) => {
+        setProcess(result);
+        setProcessError(null);
+      })
+      .catch((err) => setProcessError(message(err, "Could not load the shipping process.")));
 
     if (coded > 0) {
       getChecklist(shipmentId, document.id)
@@ -148,6 +161,7 @@ export default function Workspace() {
       setLines({});
       setEstimate(null);
       setChecklist(null);
+      setProcess(null);
       setLoaded(current);
       window.scrollTo({ top: 0 });
       const stored = await reloadLines(current);
@@ -205,6 +219,8 @@ export default function Workspace() {
     setLines({});
     setEstimate(null);
     setChecklist(null);
+    setProcess(null);
+    setProcessError(null);
     setEstimateError(null);
     setChecklistError(null);
     setClassifyError(null);
@@ -258,6 +274,14 @@ export default function Workspace() {
           error={checklistError}
           blocked={codedCount > 0 ? null : "Appears once lines have HS codes."}
         />
+        <ProcessCard
+          shipmentId={loaded.shipmentId}
+          documentId={loaded.document.id}
+          options={toOptions(inputs)}
+          process={process}
+          error={processError}
+          onChange={setProcess}
+        />
       </div>
       <aside>
         <SummaryPanel
@@ -268,6 +292,7 @@ export default function Workspace() {
           reviewedCount={reviewedCount}
           estimate={estimate}
           checklist={checklist}
+          process={process}
           reporting={reporting}
           reportError={reportError}
           onReport={handleReport}
