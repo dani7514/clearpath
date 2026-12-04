@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
+import ManualEntry from "@/components/ManualEntry";
 import { cx, ErrorNote, Icon, Spinner } from "@/components/ui";
-import { getHealth } from "@/lib/api";
+import type { ManualInvoice } from "@/lib/api";
 
 const ACCEPT = "application/pdf,image/jpeg,image/png,image/webp";
 export const MAX_MB = 15;
@@ -17,25 +18,17 @@ const SAMPLES = [
 interface Props {
   busy: string | null; // what is happening, e.g. "Uploading…", or null
   error: string | null;
+  demo: boolean;
   onFile: (file: File, reference: string) => void;
+  onManual: (invoice: ManualInvoice) => void;
 }
 
-export default function UploadStep({ busy, error, onFile }: Props) {
+export default function UploadStep({ busy, error, demo, onFile, onManual }: Props) {
+  const [mode, setMode] = useState<"upload" | "manual">("upload");
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [reference, setReference] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
-  const [demo, setDemo] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    getHealth()
-      .then((health) => !cancelled && setDemo(health.demo_mode))
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   function accept(file: File | undefined) {
     if (!file) return;
@@ -73,13 +66,42 @@ export default function UploadStep({ busy, error, onFile }: Props) {
         <p className="mx-auto mt-6 flex max-w-2xl items-start gap-2 rounded-xl bg-amber-50 px-4 py-3 text-left text-sm text-amber-900 ring-1 ring-inset ring-amber-200">
           <Icon.Info className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
-            <span className="font-medium">Public demo.</span> It works with the three fictional sample invoices below
-            only, so no real business data is sent to the AI. Their AI readings and HS codes were computed once and
-            are replayed; taxes, permits and the process are worked out live.
+            <span className="font-medium">Public demo.</span> Invoice reading works with the three fictional sample
+            invoices only, so no business data is sent to the AI; their AI results were computed once and are
+            replayed. For your own goods, choose <span className="font-medium">Type in goods</span>: no AI, free to
+            use.
           </span>
         </p>
       )}
 
+      <div className="mt-8 flex justify-center">
+        <div className="inline-flex rounded-xl bg-slate-200/70 p-1" role="tablist" aria-label="How to add the goods">
+          {([
+            ["upload", "Upload an invoice", Icon.Upload],
+            ["manual", "Type in goods", Icon.Pencil],
+          ] as const).map(([value, label, TabIcon]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={mode === value}
+              onClick={() => setMode(value)}
+              className={cx(
+                "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm transition",
+                mode === value ? "bg-white font-medium text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900",
+              )}
+            >
+              <TabIcon className="h-4 w-4" />
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {mode === "manual" ? (
+        <ManualEntry busy={busy !== null} error={error} onSubmit={onManual} />
+      ) : (
+      <>
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -92,7 +114,7 @@ export default function UploadStep({ busy, error, onFile }: Props) {
           if (!busy) accept(e.dataTransfer.files?.[0]);
         }}
         className={cx(
-          "mt-10 rounded-2xl border-2 border-dashed bg-white px-6 py-12 text-center transition-colors",
+          "mt-6 rounded-2xl border-2 border-dashed bg-white px-6 py-12 text-center transition-colors",
           dragging ? "border-emerald-500 bg-emerald-50/50" : "border-slate-300",
         )}
       >
@@ -166,6 +188,8 @@ export default function UploadStep({ busy, error, onFile }: Props) {
           ))}
         </div>
       </div>
+      </>
+      )}
 
       <ol className="mt-12 grid gap-4 text-sm sm:grid-cols-4">
         {[

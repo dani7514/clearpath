@@ -260,5 +260,6 @@ def test_line_search_uses_tariff_wording_and_synonyms():
     assert "85414300" in real.search_lines("solar panels", 3)
     assert real.search_lines("lipstick", 1) == ["33041000"]
     assert real.search_lines("roasted coffee", 1) == ["09012100"]
+    assert real.search_lines("cotton t-shirts", 1) == ["61091000"]  # not men's shirts
     # whole words only: "SALMOSOLAR" in a fish description must not match "solar"
     assert not any(code.startswith("03") for code in real.search_lines("solar panels", 20))

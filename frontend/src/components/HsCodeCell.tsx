@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import HsCodePicker from "@/components/HsCodePicker";
 import { Badge, cx, formatCode, Icon, Spinner } from "@/components/ui";
 import { clearHsCodeReview, reviewHsCode, type LineClassification } from "@/lib/api";
 
@@ -46,16 +47,13 @@ export default function HsCodeCell({ shipmentId, documentId, index, line, printe
     return (
       <div className="flex flex-col items-start gap-1">
         <div className="flex items-center gap-1">
-          <input
+          <HsCodePicker
             autoFocus
             value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") act(() => reviewHsCode(shipmentId, documentId, index, value));
-              if (e.key === "Escape") setEditing(false);
-            }}
-            placeholder="8-digit code"
-            className="w-32 rounded-md border border-slate-300 px-2 py-1 font-mono text-sm focus:border-emerald-600 focus:outline-none"
+            onChange={setValue}
+            onPick={(code) => act(() => reviewHsCode(shipmentId, documentId, index, code))}
+            onCancel={() => setEditing(false)}
+            className="w-56"
           />
           <button
             type="button"

@@ -6,6 +6,7 @@ import type { Checklist, Estimate, ShippingProcess } from "@/lib/api";
 interface Props {
   filename: string;
   reference: string | null;
+  typedIn: boolean;
   lineCount: number;
   codedCount: number;
   reviewedCount: number;
@@ -85,7 +86,11 @@ export default function SummaryPanel(props: Props) {
         )}
 
         <ol className="space-y-3 px-5 py-4">
-          <Row done label="Invoice read" detail={`${lineCount} line item${lineCount === 1 ? "" : "s"}`} />
+          <Row
+            done
+            label={props.typedIn ? "Goods typed in" : "Invoice read"}
+            detail={`${lineCount} ${props.typedIn ? "item" : "line item"}${lineCount === 1 ? "" : "s"}`}
+          />
           <Row done={codedCount === lineCount && lineCount > 0} label="HS codes" detail={`${codedCount} of ${lineCount} coded`} />
           <Row
             done={reviewedCount === lineCount && lineCount > 0}

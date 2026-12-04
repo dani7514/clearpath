@@ -90,6 +90,10 @@ interface Props {
   error: string | null;
   onClassify: () => void;
   onCodesChanged: () => void;
+  /** Goods typed in by the user rather than read from a file. */
+  typedIn: boolean;
+  /** False in the public demo for typed-in goods: the AI must not see the visitor's data. */
+  aiAllowed: boolean;
 }
 
 export default function LineItemsCard(props: Props) {
@@ -102,18 +106,23 @@ export default function LineItemsCard(props: Props) {
 
   const description = classifying
     ? `The agent is reading the tariff for ${count} item${count === 1 ? "" : "s"}… ${props.elapsed}s`
-    : coded === 0
-      ? `${count} line item${count === 1 ? "" : "s"} read from ${props.filename}. Next: suggest HS codes.`
-      : `${coded} of ${count} coded · ${reviewed} reviewed. Confirm each code or correct it.`;
+    : props.typedIn
+      ? coded < count
+        ? `${coded} of ${count} items have a code. Pick the rest with the pencil: search by product name or code.`
+        : `All ${count} items have a code. Change any with the pencil.`
+      : coded === 0
+        ? `${count} line item${count === 1 ? "" : "s"} read from ${props.filename}. Next: suggest HS codes.`
+        : `${coded} of ${count} coded · ${reviewed} reviewed. Confirm each code or correct it.`;
 
   return (
     <Card>
       <StepHeader
         number={1}
         state={props.state}
-        title="Line items and HS codes"
+        title={props.typedIn ? "Your goods and HS codes" : "Line items and HS codes"}
         description={description}
         actions={
+          props.aiAllowed && (
           <Button
             variant={hasSuggestions ? "secondary" : "primary"}
             loading={classifying}
@@ -123,12 +132,17 @@ export default function LineItemsCard(props: Props) {
           >
             {classifying ? "Classifying…" : hasSuggestions ? "Suggest again" : "Suggest HS codes"}
           </Button>
+          )
         }
       />
 
       <dl className="grid grid-cols-2 gap-4 border-b border-slate-100 px-5 py-4 sm:grid-cols-4 sm:px-6">
-        <Field label="Seller" value={[data.seller.name, data.seller.country].filter(Boolean).join(", ")} />
-        <Field label="Invoice" value={[data.invoice_number, data.invoice_date].filter(Boolean).join(" · ")} />
+        {!props.typedIn && (
+          <>
+            <Field label="Seller" value={[data.seller.name, data.seller.country].filter(Boolean).join(", ")} />
+            <Field label="Invoice" value={[data.invoice_number, data.invoice_date].filter(Boolean).join(" · ")} />
+          </>
+        )}
         <Field label="Origin · Incoterm" value={[data.country_of_origin, data.incoterm].filter(Boolean).join(" · ")} />
         <Field
           label="Invoice total"
@@ -169,7 +183,7 @@ export default function LineItemsCard(props: Props) {
                       )}
                     </td>
                     <td className="whitespace-nowrap px-2 py-3 text-right tabular-nums text-slate-600">
-                      {amount(item.quantity)} {item.unit}
+                      {item.quantity !== null ? `${amount(item.quantity)} ${item.unit ?? ""}`.trim() : "—"}
                     </td>
                     <td className="whitespace-nowrap px-2 py-3 text-right tabular-nums text-slate-900">
                       {amount(item.total_price)}

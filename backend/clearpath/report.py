@@ -124,6 +124,7 @@ def build_report(
     checklist: Checklist,
     generated_at: datetime,
     process: Process | None = None,
+    typed_in: bool = False,
 ) -> bytes:
     pdf = Report(f"Import estimate - {filename}")
     pdf.alias_nb_pages()
@@ -276,6 +277,7 @@ def build_report(
     # --- method ------------------------------------------------------------------------
     pdf.heading(f"{number}. How this was prepared")
     notes = [
+        "The goods and their HS codes were typed in by the user; no AI was used." if typed_in else
         "Line items were read from the invoice by an AI model; HS codes marked 'AI' are suggestions, codes marked "
         "'reviewed' were confirmed by the user.",
         "Rates come from the official tariff on the Ethiopian Electronic Single Window; taxes are computed in code.",

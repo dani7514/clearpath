@@ -1,4 +1,4 @@
-# ClearPath demo (about 4 minutes)
+# ClearPath demo (about 5 minutes)
 
 Use the **Electronics** sample: it shows every feature (several HS codes, an agency permit, a conformity check,
 an FOB price with missing freight). All companies and values in the samples are fictional.
@@ -49,7 +49,14 @@ several agency websites.
 - Switch **Sea → Air**: the arrival stage becomes the Bole cargo terminal and the documents an air waybill.
 - Mark the first stage done with a note.
 
-## 7. The report (15 seconds)
+## 7. Type in your own goods (30 seconds)
+
+- Click **New shipment**, then **Type in goods**. Add "Lipstick", value 200, and search the HS code by typing
+  "lipstick": pick 3304.10.00 from the list.
+- Add a second item without a code and pick it on the next page with the pencil.
+- This mode uses no AI, so it works for anyone with their own goods, even on the free public demo.
+
+## 8. The report (15 seconds)
 
 - Click **Download PDF report**: invoice, codes and their source, taxes per line, documents, permits and the
   shipping process, to hand to a customs agent or a bank.

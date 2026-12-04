@@ -147,6 +147,9 @@ class TariffKnowledge:
         Headings are ranked on their full text (titles, Tariff Book text, line descriptions); each line in
         the top headings then gains for every query word in its own description (whole words only).
         """
+        # Hyphenated words ("t-shirts", "make-up") count extra where the line has them as written.
+        compounds = [re.compile(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])", re.IGNORECASE)
+                     for word in re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)+", query.lower())]
         query = expand_query(query)
         terms = set(tokenize(query))
         scored = []
@@ -155,6 +158,7 @@ class TariffKnowledge:
                 # "not roasted" must not match "roasted"
                 own = set(tokenize(re.sub(r"\bnot\s+\w+", " ", line.description, flags=re.IGNORECASE)))
                 line_score = sum(self._idf.get(term, 1) for term in terms if term in own)
+                line_score += sum(4 for compound in compounds if compound.search(line.description))
                 scored.append((heading_score + 2 * line_score, line.hs_code))
         scored.sort(key=lambda item: (-item[0], item[1]))
         return [code for _, code in scored[:limit]]

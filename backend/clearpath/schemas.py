@@ -137,3 +137,27 @@ class ProcessModeIn(BaseModel):
 class StageDoneIn(BaseModel):
     done_on: date | None = Field(default=None, description="Defaults to today (Ethiopian time)")
     note: str | None = Field(default=None, max_length=500)
+
+
+class ManualLineIn(BaseModel):
+    description: str = Field(min_length=2, max_length=500)
+    quantity: float | None = Field(default=None, gt=0)
+    unit: str | None = Field(default=None, max_length=20)
+    total_price: float = Field(gt=0, description="Value of the line in the invoice currency")
+    hs_code: str | None = Field(default=None, description="8-digit tariff code, if known")
+
+
+class ManualInvoiceIn(BaseModel):
+    """Goods typed in by the user instead of read from an invoice file (no AI involved)."""
+
+    currency: str = Field(min_length=3, max_length=3)
+    incoterm: str | None = Field(default=None, max_length=10)
+    country_of_origin: str | None = Field(default=None, max_length=100)
+    freight_cost: float | None = Field(default=None, ge=0)
+    insurance_cost: float | None = Field(default=None, ge=0)
+    line_items: list[ManualLineIn] = Field(min_length=1, max_length=50)
+
+
+class ManualInvoiceOut(BaseModel):
+    document: DocumentOut
+    extraction: ExtractionOut

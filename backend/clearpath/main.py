@@ -29,6 +29,7 @@ from clearpath.extraction import (
     ExtractionError,
     GeminiInvoiceExtractor,
     InvoiceExtraction,
+    LineItem,
     ProviderError,
 )
 from clearpath.knowledge import get_knowledge
@@ -57,6 +58,8 @@ from clearpath.schemas import (
     LineClassificationOut,
     LineReviewIn,
     LineReviewOut,
+    ManualInvoiceIn,
+    ManualInvoiceOut,
     ProcessModeIn,
     StageDoneIn,
     DocumentKind,
@@ -67,6 +70,11 @@ from clearpath.schemas import (
     ShipmentCreate,
     ShipmentOut,
     TariffLineOut,
+)
+
+AI_OFF_IN_DEMO = (
+    "In the public demo the AI only handles the sample invoices. Pick each HS code with the pencil (search by "
+    "product name or code) or in Tariff lookup."
 )
 
 ALLOWED_CONTENT_TYPES = {"application/pdf", "image/jpeg", "image/png", "image/webp"}
@@ -279,10 +287,60 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             raise HTTPException(404, "Document not found")
         return document
 
+    @app.post("/shipments/{shipment_id}/manual-invoice", response_model=ManualInvoiceOut, status_code=201)
+    def create_manual_invoice(shipment_id: str, body: ManualInvoiceIn, session: SessionDep):
+        """Goods typed in by the user: stored like a read invoice, with the user's HS codes as reviewed codes.
+
+        No AI is involved, so this works in the public demo too.
+        """
+        shipment = session.get(Shipment, shipment_id)
+        if shipment is None:
+            raise HTTPException(404, "Shipment not found")
+        currency = body.currency.strip().upper()
+        _exchange_rate(session, currency)  # 422 early if there is no customs rate for it
+        codes: dict[int, str] = {}
+        for index, line in enumerate(body.line_items):
+            if line.hs_code and line.hs_code.strip():
+                code = "".join(ch for ch in line.hs_code if ch.isdigit())
+                if session.get(TariffLine, code) is None:
+                    raise HTTPException(422, f"Line {index + 1}: {line.hs_code} is not a current tariff code")
+                codes[index] = code
+
+        items = [
+            LineItem(
+                description=line.description.strip(), quantity=line.quantity, unit=(line.unit or None),
+                unit_price=round(line.total_price / line.quantity, 4) if line.quantity else None,
+                total_price=line.total_price,
+            )
+            for line in body.line_items
+        ]
+        data = InvoiceExtraction(
+            document_type="commercial_invoice", currency=currency,
+            incoterm=(body.incoterm or "").strip().upper() or None,
+            country_of_origin=(body.country_of_origin or "").strip() or None,
+            freight_cost=body.freight_cost, insurance_cost=body.insurance_cost,
+            invoice_total=round(sum(line.total_price for line in body.line_items), 2), line_items=items,
+        )
+        document = Document(
+            shipment_id=shipment.id, kind="manual", filename="Typed-in goods", content_type="application/json",
+            size_bytes=0, storage_path="",
+        )
+        session.add(document)
+        session.flush()
+        extraction = Extraction(document_id=document.id, model="manual", data=data.model_dump(mode="json"))
+        session.add(extraction)
+        for index, code in codes.items():
+            session.add(LineReview(document_id=document.id, item_index=index, hs_code=code, note="entered by you"))
+        session.commit()
+        return ManualInvoiceOut(document=DocumentOut.model_validate(document),
+                                extraction=ExtractionOut.model_validate(extraction))
+
     @app.post("/shipments/{shipment_id}/documents/{document_id}/extract", response_model=ExtractionOut)
     def extract_document(shipment_id: str, document_id: str, session: SessionDep, extractor: ExtractorDep):
         """Read the document with Claude and store its line items (replaces any earlier extraction)."""
         document = _get_document(session, shipment_id, document_id)
+        if document.kind == "manual":
+            raise HTTPException(409, "This invoice was typed in: there is no file to read")
         if saved := _saved_result(session, document):
             extraction = session.get(Extraction, document.id) or Extraction(document_id=document.id)
             extraction.model, extraction.data = saved["extraction"]["model"], saved["extraction"]["data"]
@@ -327,6 +385,8 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
     @app.post("/classify", response_model=ClassificationResult)
     def classify_description(body: ClassifyRequest, classifier: ClassifierDep):
         """Classify one product description (no shipment needed)."""
+        if get_settings().demo_mode:
+            raise HTTPException(403, AI_OFF_IN_DEMO)
         if not body.description.strip():
             raise HTTPException(400, "Describe the product")
         try:
@@ -348,6 +408,9 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         data = InvoiceExtraction.model_validate(extraction.data)
         if replayed := _replay_classifications(session, document, extraction, len(data.line_items)):
             return replayed
+        if get_settings().demo_mode and session.get(DocumentFingerprint, document.id) is None:
+            # Typed-in goods are the visitor's own data: never send them to the free AI tier.
+            raise HTTPException(403, AI_OFF_IN_DEMO)
         shared = {"country_of_origin": data.country_of_origin, "incoterm": data.incoterm}
 
         outputs: list[LineClassificationOut] = []
@@ -706,7 +769,8 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         for index, review in _reviews(session, document).items():
             suggested = codes.get(index)
             changed = suggested is not None and suggested.hs_code != review.hs_code
-            codes[index] = LineCode(review.hs_code, "reviewed (changed)" if changed else "reviewed")
+            label = "entered by you" if document.kind == "manual" else "reviewed (changed)" if changed else "reviewed"
+            codes[index] = LineCode(review.hs_code, label)
 
         estimate_result, estimate_error = None, None
         try:
@@ -725,6 +789,7 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             checklist=checklist,
             generated_at=datetime.now(timezone.utc),
             process=_document_process(session, document, body),
+            typed_in=document.kind == "manual",
         )
         stem = Path(document.filename).stem or "invoice"
         return Response(

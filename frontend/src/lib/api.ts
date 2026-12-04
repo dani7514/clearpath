@@ -15,7 +15,7 @@ export interface TariffLine {
 
 export interface UploadedDocument {
   id: string;
-  kind: DocumentKind;
+  kind: DocumentKind | "manual"; // "manual": typed in, no file
   filename: string;
   content_type: string;
   size_bytes: number;
@@ -370,4 +370,46 @@ export function undoStage(
 
 export function getHealth(): Promise<{ status: string; demo_mode: boolean }> {
   return request("/health");
+}
+
+// --- typed-in goods (no file, no AI) -------------------------------------------------
+
+export interface ManualLine {
+  description: string;
+  quantity: number | null;
+  unit: string | null;
+  total_price: number;
+  hs_code: string | null;
+}
+
+export interface ManualInvoice {
+  currency: string;
+  incoterm: string | null;
+  country_of_origin: string | null;
+  freight_cost: number | null;
+  insurance_cost: number | null;
+  line_items: ManualLine[];
+}
+
+export function createManualInvoice(
+  shipmentId: string,
+  invoice: ManualInvoice,
+): Promise<{ document: UploadedDocument; extraction: Extraction }> {
+  return request(`/shipments/${shipmentId}/manual-invoice`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(invoice),
+  });
+}
+
+export interface ExchangeRate {
+  rate_date: string;
+  currency: string;
+  name: string;
+  rate_etb: number;
+  per_units: number;
+}
+
+export function getLatestRates(): Promise<ExchangeRate[]> {
+  return request("/exchange-rates/latest");
 }

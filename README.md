@@ -1,6 +1,6 @@
 # ClearPath
 
-**Live demo: https://clearpath-et.onrender.com** (fictional sample invoices only; the free server may take a minute to wake up)
+**Live demo: https://clearpath-et.onrender.com**: try a fictional sample invoice, or type in your own goods (no AI, free). The free server may take a minute to wake up.
 
 AI customs and import assistant for Ethiopia. Upload a commercial invoice and get:
 
@@ -9,6 +9,8 @@ AI customs and import assistant for Ethiopia. Upload a commercial invoice and ge
 3. An estimate of duty and taxes (customs duty, excise, VAT, surtax, withholding), with every step shown
 4. A checklist of required documents and permits
 5. The shipping and clearance process, stage by stage, for sea (through Djibouti), air (to Bole) or road, which you tick off as the shipment moves
+
+No invoice file? Type in the goods instead and pick each HS code by searching the tariff by product name. No AI is involved, so this mode is free and works on the public demo with your own goods.
 
 > Status: **All phases done; the demo is live.** Upload an invoice, extract its line items, get suggested HS codes and confirm or correct them, then get the duty and tax estimate, the documents and permits checklist, the shipping process to track, and a PDF report of it all. Deploy: [docs/deploy.md](docs/deploy.md) (Render Blueprint in [render.yaml](render.yaml)). Demo script: [docs/demo.md](docs/demo.md). Tax rules: [docs/tax-formula.md](docs/tax-formula.md).
 
@@ -79,6 +81,7 @@ npm run dev                                                     # http://localho
 | `POST /shipments` | Start a shipment |
 | `POST /shipments/{id}/documents` | Upload an invoice or other document (PDF, JPEG, PNG, WebP; max 15 MB) |
 | `GET /shipments/{id}` | Shipment with its documents |
+| `POST /shipments/{id}/manual-invoice` | Goods typed in by the user (currency, Incoterm, items with values and optional HS codes): no file, no AI |
 | `POST /shipments/{id}/documents/{doc}/extract` | Read the document with the AI model and store its line items |
 | `GET /shipments/{id}/documents/{doc}/extraction` | The stored extraction |
 | `POST /shipments/{id}/documents/{doc}/classify` | Suggest an HS code for every extracted line item |
