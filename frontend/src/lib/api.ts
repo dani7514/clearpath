@@ -367,3 +367,7 @@ export function undoStage(
 ): Promise<ShippingProcess> {
   return request(processPath(shipmentId, documentId, `/stages/${stageId}`) + costQuery(options), { method: "DELETE" });
 }
+
+export function getHealth(): Promise<{ status: string; demo_mode: boolean }> {
+  return request("/health");
+}

@@ -1,0 +1,879 @@
+{
+ "note": "AI results for the fictional sample invoices, computed once with the Gemini free tier and replayed by the public demo (DEMO_MODE). Keyed by the SHA-256 of the file in data/samples/.",
+ "samples": {
+  "07877269dbbf0333ec1ba9fd402d90b0a3f505119710a5ed03a9f133b6f1f41a": {
+   "filename": "sample-invoice-cosmetics.pdf",
+   "extraction": {
+    "model": "gemini-3.5-flash-lite",
+    "data": {
+     "document_type": "commercial_invoice",
+     "invoice_number": "DXB-CI-7731",
+     "invoice_date": "2026-10-28",
+     "seller": {
+      "name": "Gulf Example Beauty FZE (fictional)",
+      "country": "United Arab Emirates"
+     },
+     "buyer": {
+      "name": "Example Beauty Store (fictional)",
+      "country": "Ethiopia"
+     },
+     "currency": "USD",
+     "incoterm": "CIF",
+     "country_of_origin": "France",
+     "freight_cost": 180.0,
+     "insurance_cost": null,
+     "invoice_total": 4044.0,
+     "line_items": [
+      {
+       "description": "Lipstick, matte finish, 3.5g, assorted shades",
+       "quantity": 600.0,
+       "unit": "pcs",
+       "unit_price": 2.4,
+       "total_price": 1440.0,
+       "hs_code_on_document": null,
+       "country_of_origin": null,
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "Eau de parfum for women, 50ml spray bottle",
+       "quantity": 120.0,
+       "unit": "pcs",
+       "unit_price": 14.0,
+       "total_price": 1680.0,
+       "hs_code_on_document": null,
+       "country_of_origin": null,
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "Moisturizing face cream, 50ml jar",
+       "quantity": 240.0,
+       "unit": "pcs",
+       "unit_price": 3.1,
+       "total_price": 744.0,
+       "hs_code_on_document": null,
+       "country_of_origin": null,
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      }
+     ],
+     "warnings": [
+      "Freight and insurance are combined as a single value of 180.00 USD."
+     ]
+    }
+   },
+   "classifications": [
+    {
+     "item_index": 0,
+     "hs_code": "33041000",
+     "model": "gemini-3.5-flash-lite",
+     "data": {
+      "description": "Lipstick, matte finish, 3.5g, assorted shades",
+      "hs_code": "33041000",
+      "tariff_description": "-Lip make-up preparations",
+      "confidence": "high",
+      "reasoning": "The product is a matte finish lipstick, which is a lip make-up preparation put up for retail sale. According to GRI 1 (terms of headings and Chapter 33 notes) and GRI 6, it is specifically provided for under heading 33.04 and subheading 3304.10, corresponding to the current official tariff line 33041000 (Lip make-up preparations).",
+      "alternatives": [
+       {
+        "hs_code": "33049990",
+        "reason_rejected": "Heading 33049990 is a general 'other' catch-all, whereas 33041000 specifically covers lip make-up preparations."
+       }
+      ],
+      "questions": [],
+      "duty_rate": 35.0,
+      "excise_rate": 100.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 10.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.5-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "lipstick"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "make-up preparations"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "3304"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "33"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "hs_code": "33041000",
+         "alternatives": [
+          {
+           "hs_code": "33049990",
+           "reason_rejected": "Heading 33049990 is a general 'other' catch-all, whereas 33041000 specifically covers lip make-up preparations."
+          }
+         ],
+         "confidence": "high",
+         "reasoning": "The product is a matte finish lipstick, which is a lip make-up preparation put up for retail sale. According to GRI 1 (terms of headings and Chapter 33 notes) and GRI 6, it is specifically provided for under heading 33.04 and subheading 3304.10, corresponding to the current official tariff line 33041000 (Lip make-up preparations)."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 1,
+     "hs_code": "33030000",
+     "model": "gemini-3.5-flash-lite",
+     "data": {
+      "description": "Eau de parfum for women, 50ml spray bottle",
+      "hs_code": "33030000",
+      "tariff_description": "Perfumes and toilet waters",
+      "confidence": "high",
+      "reasoning": "The product is an eau de parfum for women, which is an alcoholic perfume preparation. According to GRI 1 (terms of heading 33.03 and Chapter Note 3) and heading 33.03, perfumes and toilet waters are specifically provided for under heading 33.03. The current 8-digit national tariff line for perfumes and toilet waters is 3303.0000.",
+      "alternatives": [
+       {
+        "hs_code": "33049900",
+        "reason_rejected": "Less specific; heading 33.04 covers beauty or make-up preparations, whereas heading 33.03 specifically covers perfumes and toilet waters."
+       }
+      ],
+      "questions": [],
+      "duty_rate": 35.0,
+      "excise_rate": 100.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 10.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.5-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "eau de parfum"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "perfumes"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "33"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "3303"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "hs_code": "33030000",
+         "confidence": "high",
+         "alternatives": [
+          {
+           "reason_rejected": "Less specific; heading 33.04 covers beauty or make-up preparations, whereas heading 33.03 specifically covers perfumes and toilet waters.",
+           "hs_code": "33049900"
+          }
+         ],
+         "questions": [],
+         "reasoning": "The product is an eau de parfum for women, which is an alcoholic perfume preparation. According to GRI 1 (terms of heading 33.03 and Chapter Note 3) and heading 33.03, perfumes and toilet waters are specifically provided for under heading 33.03. The current 8-digit national tariff line for perfumes and toilet waters is 3303.0000."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 2,
+     "hs_code": "33049910",
+     "model": "gemini-3.1-flash-lite",
+     "data": {
+      "description": "Moisturizing face cream, 50ml jar",
+      "hs_code": "33049910",
+      "tariff_description": "---preparations for the care of the skin (hand and body lotion,face cream,babyoil.petrol",
+      "confidence": "high",
+      "reasoning": "The product is a moisturizing face cream, which is a preparation for the care of the skin, not medicated. Under Heading 33.04, it falls into the category of \"preparations for the care of the skin\". The official 8-digit tariff line 33049910 explicitly includes \"face cream\" in its description. Classification follows GRI 1 and GRI 6.",
+      "alternatives": [],
+      "questions": [],
+      "duty_rate": 35.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 10.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.1-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "face cream"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "3304"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "33"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "confidence": "high",
+         "reasoning": "The product is a moisturizing face cream, which is a preparation for the care of the skin, not medicated. Under Heading 33.04, it falls into the category of \"preparations for the care of the skin\". The official 8-digit tariff line 33049910 explicitly includes \"face cream\" in its description. Classification follows GRI 1 and GRI 6.",
+         "hs_code": "33049910"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "62534e38e54d291554476027d9c0411b9b4cb920f6806803c80623f78676c8b2": {
+   "filename": "sample-invoice-electronics.pdf",
+   "extraction": {
+    "model": "gemini-3.5-flash-lite",
+    "data": {
+     "document_type": "commercial_invoice",
+     "invoice_number": "SZT-2026-0418",
+     "invoice_date": "2026-11-12",
+     "seller": {
+      "name": "Shenzhen Example Trading Co., Ltd. (fictional)",
+      "country": "China"
+     },
+     "buyer": {
+      "name": "Example Imports PLC (fictional)",
+      "country": "Ethiopia"
+     },
+     "currency": "USD",
+     "incoterm": "FOB",
+     "country_of_origin": "China",
+     "freight_cost": null,
+     "insurance_cost": null,
+     "invoice_total": 6810.0,
+     "line_items": [
+      {
+       "description": "Smartphone 6.5in, 128GB, dual SIM, model EX-200",
+       "quantity": 50.0,
+       "unit": "pcs",
+       "unit_price": 92.0,
+       "total_price": 4600.0,
+       "hs_code_on_document": null,
+       "country_of_origin": null,
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "Silicone protective phone case for model EX-200",
+       "quantity": 500.0,
+       "unit": "pcs",
+       "unit_price": 0.8,
+       "total_price": 400.0,
+       "hs_code_on_document": null,
+       "country_of_origin": null,
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "Lithium-ion power bank 10000mAh with USB-C",
+       "quantity": 100.0,
+       "unit": "pcs",
+       "unit_price": 6.5,
+       "total_price": 650.0,
+       "hs_code_on_document": null,
+       "country_of_origin": null,
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "Monocrystalline solar panel 400W, 1722x1134mm",
+       "quantity": 20.0,
+       "unit": "pcs",
+       "unit_price": 58.0,
+       "total_price": 1160.0,
+       "hs_code_on_document": null,
+       "country_of_origin": null,
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      }
+     ],
+     "warnings": [
+      "Document contains fictional company names and sample text indicators."
+     ]
+    }
+   },
+   "classifications": [
+    {
+     "item_index": 0,
+     "hs_code": "85171390",
+     "model": "gemini-3.5-flash-lite",
+     "data": {
+      "description": "Smartphone 6.5in, 128GB, dual SIM, model EX-200",
+      "hs_code": "85171390",
+      "tariff_description": "---Other",
+      "confidence": "high",
+      "reasoning": "The product is a smartphone (cellular telephone for wireless networks), which is classifiable under heading 85.17, specifically under subheading 8517.13 (\"Telephones for cellular networks or for other wireless networks\"). Since the smartphone is imported as a finished unit (CBU) rather than in CKD/SKD form for an assembly industry, the correct current official tariff line is 85171390 ('---Other'). Application of GRI 1 and GRI 6.",
+      "alternatives": [
+       {
+        "hs_code": "85171290",
+        "reason_rejected": "This was the HS 2017/2021 code for cellular phones under heading 8517, but under the current HS 2022 tariff structure in Ethiopia, cellular phones are classified under heading 8517.13."
+       }
+      ],
+      "questions": [
+       "Is the smartphone imported completely built-up (CBU) or is it imported in CKD/SKD form for local assembly?"
+      ],
+      "duty_rate": 15.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 0.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.5-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "smartphone"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "telephone sets"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8517"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "85"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "questions": [
+          "Is the smartphone imported completely built-up (CBU) or is it imported in CKD/SKD form for local assembly?"
+         ],
+         "alternatives": [
+          {
+           "reason_rejected": "This was the HS 2017/2021 code for cellular phones under heading 8517, but under the current HS 2022 tariff structure in Ethiopia, cellular phones are classified under heading 8517.13.",
+           "hs_code": "85171290"
+          }
+         ],
+         "confidence": "high",
+         "reasoning": "The product is a smartphone (cellular telephone for wireless networks), which is classifiable under heading 85.17, specifically under subheading 8517.13 (\"Telephones for cellular networks or for other wireless networks\"). Since the smartphone is imported as a finished unit (CBU) rather than in CKD/SKD form for an assembly industry, the correct current official tariff line is 85171390 ('---Other'). Application of GRI 1 and GRI 6.",
+         "hs_code": "85171390"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 1,
+     "hs_code": "39269090",
+     "model": "gemini-3.1-flash-lite",
+     "data": {
+      "description": "Silicone protective phone case for model EX-200",
+      "hs_code": "39269090",
+      "tariff_description": "--- OTHER",
+      "confidence": "high",
+      "reasoning": "The product is a protective case made of silicone (plastic material). Under the Harmonized System, protective cases for electronic devices that are not specifically enumerated in 42.02 are classified based on their constituent material. Heading 39.26 covers 'Other articles of plastics' and is the appropriate heading for these items. Subheading 3926.90.90 is the catch-all for 'Other' articles not specifically listed.",
+      "alternatives": [
+       {
+        "hs_code": "42029990",
+        "reason_rejected": "Heading 42.02 is generally reserved for carrying cases, containers, and bags; a protective case for a specific electronic device is often considered an accessory classified in the chapter of the material it is made of, if it does not fall specifically into 42.02 or 85.17."
+       },
+       {
+        "hs_code": "85177900",
+        "reason_rejected": "While it is an accessory, phone cases are often excluded from parts/accessories of 85.17 if they are not integral to the device's function. Customs often classifies them under the material they are made of (plastics)."
+       }
+      ],
+      "questions": [],
+      "duty_rate": 30.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 10.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.1-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "phone case"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "silicone case"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "cases for mobile phones"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "parts of telephone sets"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "accessories of telephone"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "4202"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "3926"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "mobile phone cases plastics"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "covers for mobile phones"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "39"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "3924"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "alternatives": [
+          {
+           "reason_rejected": "Heading 42.02 is generally reserved for carrying cases, containers, and bags; a protective case for a specific electronic device is often considered an accessory classified in the chapter of the material it is made of, if it does not fall specifically into 42.02 or 85.17.",
+           "hs_code": "42029990"
+          },
+          {
+           "reason_rejected": "While it is an accessory, phone cases are often excluded from parts/accessories of 85.17 if they are not integral to the device's function. Customs often classifies them under the material they are made of (plastics).",
+           "hs_code": "85177900"
+          }
+         ],
+         "confidence": "high",
+         "hs_code": "39269090",
+         "reasoning": "The product is a protective case made of silicone (plastic material). Under the Harmonized System, protective cases for electronic devices that are not specifically enumerated in 42.02 are classified based on their constituent material. Heading 39.26 covers 'Other articles of plastics' and is the appropriate heading for these items. Subheading 3926.90.90 is the catch-all for 'Other' articles not specifically listed."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 2,
+     "hs_code": "85076030",
+     "model": "gemini-3.1-flash-lite",
+     "data": {
+      "description": "Lithium-ion power bank 10000mAh with USB-C",
+      "hs_code": "85076030",
+      "tariff_description": "--- Completely Built Up (CBU) FORM",
+      "confidence": "high",
+      "reasoning": "The product is a lithium-ion power bank, which is an electric accumulator. According to Chapter 85 Note 3, \"electric accumulators\" include those presented with ancillary components that contribute to the function of storing and supplying energy (like in a power bank). Heading 85.07 specifically covers electric accumulators, including lithium-ion. Based on the provided current tariff lines, 8507.6030 is the most appropriate code for a Lithium-ion accumulator in \"Completely Built Up (CBU) form\" (i.e., a finished power bank).",
+      "alternatives": [],
+      "questions": [],
+      "duty_rate": 30.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 10.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.1-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "lithium-ion power bank"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "power bank"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "storage batteries"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "85"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8507"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "hs_code": "85076030",
+         "reasoning": "The product is a lithium-ion power bank, which is an electric accumulator. According to Chapter 85 Note 3, \"electric accumulators\" include those presented with ancillary components that contribute to the function of storing and supplying energy (like in a power bank). Heading 85.07 specifically covers electric accumulators, including lithium-ion. Based on the provided current tariff lines, 8507.6030 is the most appropriate code for a Lithium-ion accumulator in \"Completely Built Up (CBU) form\" (i.e., a finished power bank).",
+         "confidence": "high"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 3,
+     "hs_code": "85414300",
+     "model": "gemini-3.5-flash-lite",
+     "data": {
+      "description": "Monocrystalline solar panel 400W, 1722x1134mm",
+      "hs_code": "85414300",
+      "tariff_description": "-- Photovoltaic cells assembled in modules or made up into panels",
+      "confidence": "high",
+      "reasoning": "Monocrystalline solar panels are photovoltaic cells assembled into panels, which are classified directly under heading 85.41 (photosensitive semiconductor devices, including photovoltaic cells whether or not assembled in modules or made up into panels). At the 8-digit subheading level, code 85414300 specifically covers photovoltaic cells assembled in modules or made up into panels pursuant to GRI 1 and GRI 6.",
+      "alternatives": [
+       {
+        "hs_code": "85414900",
+        "reason_rejected": "Less specific than 85414300, which specifically covers photovoltaic cells assembled in modules or made up into panels."
+       }
+      ],
+      "questions": [],
+      "duty_rate": 0.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 0.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.5-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "solar panel"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "photovoltaic cells"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8541"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "85"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "hs_code": "85414300",
+         "alternatives": [
+          {
+           "reason_rejected": "Less specific than 85414300, which specifically covers photovoltaic cells assembled in modules or made up into panels.",
+           "hs_code": "85414900"
+          }
+         ],
+         "reasoning": "Monocrystalline solar panels are photovoltaic cells assembled into panels, which are classified directly under heading 85.41 (photosensitive semiconductor devices, including photovoltaic cells whether or not assembled in modules or made up into panels). At the 8-digit subheading level, code 85414300 specifically covers photovoltaic cells assembled in modules or made up into panels pursuant to GRI 1 and GRI 6.",
+         "confidence": "high"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "6cfbbe65e073198977a1d1cc86c112e0877a4b7f6b65bffa21a34b3bf6eae793": {
+   "filename": "sample-invoice-with-errors.pdf",
+   "extraction": {
+    "model": "gemini-3.5-flash-lite",
+    "data": {
+     "document_type": "commercial_invoice",
+     "invoice_number": "IST-0092",
+     "invoice_date": "2026-11-03",
+     "seller": {
+      "name": "Anatolia Example Textiles Ltd. (fictional)",
+      "country": "Turkey"
+     },
+     "buyer": {
+      "name": "Example Garments PLC (fictional)",
+      "country": "Ethiopia"
+     },
+     "currency": "EUR",
+     "incoterm": "EXW",
+     "country_of_origin": "Turkey",
+     "freight_cost": null,
+     "insurance_cost": null,
+     "invoice_total": 6100.0,
+     "line_items": [
+      {
+       "description": "Men's cotton T-shirts, knitted, 100% cotton, sizes S-XL",
+       "quantity": 1000.0,
+       "unit": "pcs",
+       "unit_price": 2.2,
+       "total_price": 2200.0,
+       "hs_code_on_document": null,
+       "country_of_origin": null,
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "Women's denim jeans, woven cotton",
+       "quantity": 400.0,
+       "unit": "pcs",
+       "unit_price": 7.5,
+       "total_price": 3000.0,
+       "hs_code_on_document": null,
+       "country_of_origin": null,
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "Used industrial sewing machine, lockstitch",
+       "quantity": 2.0,
+       "unit": "units",
+       "unit_price": 350.0,
+       "total_price": 700.0,
+       "hs_code_on_document": null,
+       "country_of_origin": null,
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      }
+     ],
+     "warnings": [
+      "Used or refurbished goods present (Item 3: Used industrial sewing machine, lockstitch)",
+      "Line totals add up to 5,900.00, but the invoice total is 6,100.00."
+     ]
+    }
+   },
+   "classifications": [
+    {
+     "item_index": 0,
+     "hs_code": "61091000",
+     "model": "gemini-3.5-flash-lite",
+     "data": {
+      "description": "Men's cotton T-shirts, knitted, 100% cotton, sizes S-XL",
+      "hs_code": "61091000",
+      "tariff_description": "-T-SHIRTS, SINGLETS AND OTHER VESTS, OF COTTON, KNITTED OR CROCHETED",
+      "confidence": "high",
+      "reasoning": "The product is men's T-shirts, knitted, 100% cotton, sizes S-XL. According to GRI 1 and GRI 6, knitted T-shirts of cotton are classified under heading 61.09, specifically subheading 6109.10 (-Of cotton), and correspond directly to the official 8-digit tariff line 61091000.",
+      "alternatives": [
+       {
+        "hs_code": "61099000",
+        "reason_rejected": "Applies to T-shirts of textile materials other than cotton, whereas the product is 100% cotton."
+       }
+      ],
+      "questions": [],
+      "duty_rate": 35.0,
+      "excise_rate": 8.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 10.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.5-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "T-shirts cotton knitted"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "6109"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "61"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "hs_code": "61091000",
+         "confidence": "high",
+         "reasoning": "The product is men's T-shirts, knitted, 100% cotton, sizes S-XL. According to GRI 1 and GRI 6, knitted T-shirts of cotton are classified under heading 61.09, specifically subheading 6109.10 (-Of cotton), and correspond directly to the official 8-digit tariff line 61091000.",
+         "questions": [],
+         "alternatives": [
+          {
+           "reason_rejected": "Applies to T-shirts of textile materials other than cotton, whereas the product is 100% cotton.",
+           "hs_code": "61099000"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 1,
+     "hs_code": "62046200",
+     "model": "gemini-3.5-flash-lite",
+     "data": {
+      "description": "Women's denim jeans, woven cotton",
+      "hs_code": "62046200",
+      "tariff_description": "WOMEN'S OR GIRLS' TROUSERS, BREECHES, ETC, OF COTTON.",
+      "confidence": "high",
+      "reasoning": "The product is women's denim jeans made of woven cotton. According to GRI 1 and GRI 6, woven women's trousers are classified under heading 62.04. Specifically, subheadings for trousers, bib and brace overalls, breeches, and shorts of cotton fall under 6204.62. The exact 8-digit official tariff line for women's or girls' trousers, breeches, etc., of cotton is 62046200.",
+      "alternatives": [
+       {
+        "hs_code": "61046200",
+        "reason_rejected": "Applies to knitted or crocheted garments, whereas these are woven cotton denim jeans."
+       }
+      ],
+      "questions": [],
+      "duty_rate": 35.0,
+      "excise_rate": 8.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 10.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.5-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "trousers denim women"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "6204"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "questions": [],
+         "confidence": "high",
+         "alternatives": [
+          {
+           "reason_rejected": "Applies to knitted or crocheted garments, whereas these are woven cotton denim jeans.",
+           "hs_code": "61046200"
+          }
+         ],
+         "hs_code": "62046200",
+         "reasoning": "The product is women's denim jeans made of woven cotton. According to GRI 1 and GRI 6, woven women's trousers are classified under heading 62.04. Specifically, subheadings for trousers, bib and brace overalls, breeches, and shorts of cotton fall under 6204.62. The exact 8-digit official tariff line for women's or girls' trousers, breeches, etc., of cotton is 62046200."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 2,
+     "hs_code": "84522900",
+     "model": "gemini-3.5-flash-lite",
+     "data": {
+      "description": "Used industrial sewing machine, lockstitch",
+      "hs_code": "84522900",
+      "tariff_description": "--other SEWING MACHINES OF INDUSTRIAL TYPE (EXCL. AUTOMATIC UNITS)",
+      "confidence": "high",
+      "reasoning": "The product is a used industrial sewing machine (lockstitch). According to heading 84.52, sewing machines other than household type are classified under 8452.21 (automatic units) or 8452.29 (other). Standard industrial lockstitch sewing machines that are operator-controlled rather than fully automatic programmable units fall under subheading 8452.29, specifically code 84522900 ('--other SEWING MACHINES OF INDUSTRIAL TYPE (EXCL. AUTOMATIC UNITS)'). GRI 1 and GRI 6 are applied.",
+      "alternatives": [
+       {
+        "hs_code": "84522100",
+        "reason_rejected": "Code 84522100 is for automatic units (e.g. computer-controlled programmable sewing machines), whereas a standard industrial lockstitch machine is typically non-automatic ('other')."
+       }
+      ],
+      "questions": [
+       "Is the industrial lockstitch sewing machine an automatic unit (programmable/computer-controlled) or a standard non-automatic machine?"
+      ],
+      "duty_rate": 5.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 10.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.5-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "sewing machine"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8452"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "84"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "hs_code": "84522900",
+         "reasoning": "The product is a used industrial sewing machine (lockstitch). According to heading 84.52, sewing machines other than household type are classified under 8452.21 (automatic units) or 8452.29 (other). Standard industrial lockstitch sewing machines that are operator-controlled rather than fully automatic programmable units fall under subheading 8452.29, specifically code 84522900 ('--other SEWING MACHINES OF INDUSTRIAL TYPE (EXCL. AUTOMATIC UNITS)'). GRI 1 and GRI 6 are applied.",
+         "alternatives": [
+          {
+           "hs_code": "84522100",
+           "reason_rejected": "Code 84522100 is for automatic units (e.g. computer-controlled programmable sewing machines), whereas a standard industrial lockstitch machine is typically non-automatic ('other')."
+          }
+         ],
+         "questions": [
+          "Is the industrial lockstitch sewing machine an automatic unit (programmable/computer-controlled) or a standard non-automatic machine?"
+         ],
+         "confidence": "high"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

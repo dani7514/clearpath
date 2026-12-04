@@ -1,0 +1,53 @@
+# Render Blueprint: the public ClearPath demo (free plan).
+# Docs: https://render.com/docs/blueprint-spec. Set up: docs/deploy.md.
+#
+# The two web services have fixed names so their public URLs are known in advance:
+#   API  https://clearpath-et-api.onrender.com
+#   Web  https://clearpath-et.onrender.com
+# If Render adds a suffix because a name is taken, update NEXT_PUBLIC_API_URL and CORS_ORIGINS to match.
+
+databases:
+  - name: clearpath-db
+    plan: free
+    region: frankfurt
+    databaseName: clearpath
+    user: clearpath
+    postgresMajorVersion: "17"
+    ipAllowList: []  # internal connections only
+
+services:
+  - type: web
+    name: clearpath-et-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: clearpath-db
+          property: connectionString
+      - key: DEMO_MODE
+        value: "true"
+      - key: EXTRACTION_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false  # asked for in the Render dashboard; never committed
+      - key: CORS_ORIGINS
+        value: '["https://clearpath-et.onrender.com"]'
+
+  - type: web
+    name: clearpath-et
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    envVars:
+      - key: NEXT_PUBLIC_API_URL  # a Docker build argument: built into the browser code
+        value: https://clearpath-et-api.onrender.com

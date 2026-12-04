@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { cx, ErrorNote, Icon, Spinner } from "@/components/ui";
+import { getHealth } from "@/lib/api";
 
 const ACCEPT = "application/pdf,image/jpeg,image/png,image/webp";
 export const MAX_MB = 15;
@@ -24,6 +25,17 @@ export default function UploadStep({ busy, error, onFile }: Props) {
   const [dragging, setDragging] = useState(false);
   const [reference, setReference] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
+  const [demo, setDemo] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    getHealth()
+      .then((health) => !cancelled && setDemo(health.demo_mode))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function accept(file: File | undefined) {
     if (!file) return;
@@ -56,6 +68,17 @@ export default function UploadStep({ busy, error, onFile }: Props) {
           tariff, estimates every tax in birr and lists the documents and permits you need.
         </p>
       </div>
+
+      {demo && (
+        <p className="mx-auto mt-6 flex max-w-2xl items-start gap-2 rounded-xl bg-amber-50 px-4 py-3 text-left text-sm text-amber-900 ring-1 ring-inset ring-amber-200">
+          <Icon.Info className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            <span className="font-medium">Public demo.</span> It works with the three fictional sample invoices below
+            only, so no real business data is sent to the AI. Their AI readings and HS codes were computed once and
+            are replayed; taxes, permits and the process are worked out live.
+          </span>
+        </p>
+      )}
 
       <div
         onDragOver={(e) => {

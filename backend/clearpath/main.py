@@ -1,6 +1,9 @@
+import hashlib
+import json
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
+from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
 
@@ -19,7 +22,7 @@ from clearpath.classification import (
 )
 from clearpath.checklist import Checklist, ChecklistLine, get_checklist_builder
 from clearpath.config import get_settings
-from clearpath.db import get_session, init_db
+from clearpath.db import get_engine, get_session, init_db
 from clearpath.duty import Estimate, EstimateError, EstimateItem, Rates, estimate
 from clearpath.extraction import (
     ClaudeInvoiceExtractor,
@@ -30,8 +33,10 @@ from clearpath.extraction import (
 )
 from clearpath.knowledge import get_knowledge
 from clearpath.process import Process, build_process
+from clearpath.reference import load_if_empty
 from clearpath.models import (
     Document,
+    DocumentFingerprint,
     ExchangeRate,
     Extraction,
     HsHeading,
@@ -109,7 +114,21 @@ ClassifierDep = Annotated[ClaudeClassifier | GeminiClassifier, Depends(get_class
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
+    with Session(get_engine()) as session:  # a fresh deployment starts with an empty database
+        load_if_empty(session)
     yield
+
+
+@lru_cache
+def sample_fingerprints(samples_dir: Path) -> frozenset[str]:
+    """SHA-256 of each fictional sample invoice: the only files a public demo accepts."""
+    return frozenset(hashlib.sha256(path.read_bytes()).hexdigest() for path in samples_dir.glob("*.pdf"))
+
+
+@lru_cache
+def saved_demo_results(path: Path) -> dict[str, dict]:
+    """Saved AI results for the sample invoices, by file SHA-256 (data/demo/results.json)."""
+    return json.loads(path.read_text(encoding="utf-8"))["samples"] if path.exists() else {}
 
 
 def create_app(*, run_startup: bool = True) -> FastAPI:
@@ -124,7 +143,7 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
 
     @app.get("/health")
     def health() -> dict:
-        return {"status": "ok"}
+        return {"status": "ok", "demo_mode": get_settings().demo_mode}
 
     # --- Reference data -------------------------------------------------
 
@@ -204,6 +223,12 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             raise HTTPException(413, f"File is larger than {settings.max_upload_mb} MB")
         if not data:
             raise HTTPException(400, "File is empty")
+        sha256 = hashlib.sha256(data).hexdigest()
+        if settings.demo_mode and sha256 not in sample_fingerprints(settings.samples_dir):
+            raise HTTPException(
+                403, "This public demo only takes the sample invoices, so no real business data is sent to the AI. "
+                     "Pick one of the samples below.",
+            )
 
         document = Document(
             shipment_id=shipment.id,
@@ -221,8 +246,30 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         path = folder / f"{document.id}{Path(document.filename).suffix.lower()}"
         path.write_bytes(data)
         document.storage_path = str(path)
+        session.add(DocumentFingerprint(document_id=document.id, sha256=sha256))
         session.commit()
         return document
+
+    def _saved_result(session: Session, document: Document) -> dict | None:
+        """Demo mode: the saved AI results for this sample file, if any."""
+        settings = get_settings()
+        own = session.get(DocumentFingerprint, document.id) if settings.demo_mode else None
+        return saved_demo_results(settings.demo_results).get(own.sha256) if own else None
+
+    def _earlier_copies(session: Session, document: Document) -> list[str]:
+        """Ids of earlier uploads of the same file, newest first (demo mode only)."""
+        if not get_settings().demo_mode:
+            return []
+        own = session.get(DocumentFingerprint, document.id)
+        if own is None:
+            return []
+        stmt = (
+            select(Document.id)
+            .join(DocumentFingerprint, DocumentFingerprint.document_id == Document.id)
+            .where(DocumentFingerprint.sha256 == own.sha256, Document.id != document.id)
+            .order_by(Document.uploaded_at.desc())
+        )
+        return list(session.scalars(stmt))
 
     # --- Extraction -------------------------------------------------------
 
@@ -236,6 +283,22 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
     def extract_document(shipment_id: str, document_id: str, session: SessionDep, extractor: ExtractorDep):
         """Read the document with Claude and store its line items (replaces any earlier extraction)."""
         document = _get_document(session, shipment_id, document_id)
+        if saved := _saved_result(session, document):
+            extraction = session.get(Extraction, document.id) or Extraction(document_id=document.id)
+            extraction.model, extraction.data = saved["extraction"]["model"], saved["extraction"]["data"]
+            extraction.created_at = datetime.now(timezone.utc)
+            session.add(extraction)
+            session.commit()
+            return extraction
+        for earlier_id in _earlier_copies(session, document):
+            earlier = session.get(Extraction, earlier_id)
+            if earlier is not None:  # same sample read before: reuse it
+                extraction = session.get(Extraction, document.id) or Extraction(document_id=document.id)
+                extraction.model, extraction.data = earlier.model, earlier.data
+                extraction.created_at = datetime.now(timezone.utc)
+                session.add(extraction)
+                session.commit()
+                return extraction
         try:
             result = extractor.extract(Path(document.storage_path), document.content_type)
         except ExtractionError as error:
@@ -283,6 +346,8 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         if extraction is None:
             raise HTTPException(409, "Extract the document's line items first")
         data = InvoiceExtraction.model_validate(extraction.data)
+        if replayed := _replay_classifications(session, document, extraction, len(data.line_items)):
+            return replayed
         shared = {"country_of_origin": data.country_of_origin, "incoterm": data.incoterm}
 
         outputs: list[LineClassificationOut] = []
@@ -314,6 +379,40 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             session.add(row)
             session.commit()
             outputs.append(LineClassificationOut(item_index=index, result=result))
+        return outputs
+
+    def _replay_classifications(
+        session: Session, document: Document, extraction: Extraction, line_count: int
+    ) -> list[LineClassificationOut] | None:
+        """Demo mode: reuse the saved results, or a complete earlier classification of the same sample read the
+        same way."""
+        saved = _saved_result(session, document)
+        if saved and saved["extraction"]["data"] == extraction.data:
+            return _store_classifications(session, document, saved["classifications"])
+        for earlier_id in _earlier_copies(session, document):
+            earlier = session.get(Extraction, earlier_id)
+            if earlier is None or earlier.data != extraction.data:
+                continue
+            rows = list(session.scalars(select(LineClassification).where(LineClassification.document_id == earlier_id)))
+            if len(rows) != line_count:
+                continue
+            return _store_classifications(session, document, [
+                {"item_index": r.item_index, "hs_code": r.hs_code, "model": r.model, "data": r.data} for r in rows
+            ])
+        return None
+
+    def _store_classifications(session: Session, document: Document, rows: list[dict]) -> list[LineClassificationOut]:
+        outputs = []
+        for row in sorted(rows, key=lambda r: r["item_index"]):
+            index = row["item_index"]
+            copy = session.get(LineClassification, (document.id, index)) or LineClassification(
+                document_id=document.id, item_index=index
+            )
+            copy.hs_code, copy.model, copy.data = row["hs_code"], row["model"], row["data"]
+            copy.created_at = datetime.now(timezone.utc)
+            session.add(copy)
+            outputs.append(LineClassificationOut(item_index=index, result=ClassificationResult.model_validate(row["data"])))
+        session.commit()
         return outputs
 
     @app.get(

@@ -2,10 +2,12 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
+SAMPLES_DIR = BACKEND_DIR.parent / "data" / "samples"
+DEMO_RESULTS = BACKEND_DIR.parent / "data" / "demo" / "results.json"
 
 
 class Settings(BaseSettings):
@@ -18,6 +20,12 @@ class Settings(BaseSettings):
     # Any local port, so the dev server works when Next.js moves to 3001, 3002, ...
     cors_origin_regex: str | None = r"http://(localhost|127\.0\.0\.1)(:\d+)?"
 
+    # Public demo: accept only the fictional sample invoices (their files are checked byte for byte), and
+    # reuse the AI results of an earlier upload of the same sample instead of calling the model again.
+    demo_mode: bool = False
+    samples_dir: Path = SAMPLES_DIR
+    demo_results: Path = DEMO_RESULTS  # AI results for the samples, computed once and replayed
+
     # "claude" for real documents; "gemini" (free tier) for testing with sample documents only.
     extraction_provider: Literal["claude", "gemini"] = "claude"
 
@@ -28,6 +36,15 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-3.8-flash"
     gemini_fallback_models: list[str] = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+
+    @field_validator("database_url")
+    @classmethod
+    def use_psycopg_driver(cls, url: str) -> str:
+        """Hosts give postgres:// or postgresql:// URLs; SQLAlchemy needs the driver named."""
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg://" + url[len(prefix):]
+        return url
 
 
 @lru_cache

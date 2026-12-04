@@ -24,6 +24,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://clearpath:clearpath@db:5432/clearpath
       UPLOAD_DIR: /app/uploads
+      DEMO_MODE: ${DEMO_MODE:-false}
     ports:
       - "8000:8000"
     volumes:
