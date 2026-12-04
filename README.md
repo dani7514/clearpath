@@ -1,5 +1,7 @@
 # ClearPath
 
+**Live demo: https://clearpath-et.onrender.com** (fictional sample invoices only; the free server may take a minute to wake up)
+
 AI customs and import assistant for Ethiopia. Upload a commercial invoice and get:
 
 1. Extracted line items
@@ -8,7 +10,7 @@ AI customs and import assistant for Ethiopia. Upload a commercial invoice and ge
 4. A checklist of required documents and permits
 5. The shipping and clearance process, stage by stage, for sea (through Djibouti), air (to Bole) or road, which you tick off as the shipment moves
 
-> Status: **Phase 7: ready to deploy.** Upload an invoice, extract its line items, get suggested HS codes and confirm or correct them, then get the duty and tax estimate, the documents and permits checklist, the shipping process to track, and a PDF report of it all. Deploy: [docs/deploy.md](docs/deploy.md) (Render Blueprint in [render.yaml](render.yaml)). Demo script: [docs/demo.md](docs/demo.md). Tax rules: [docs/tax-formula.md](docs/tax-formula.md).
+> Status: **All phases done; the demo is live.** Upload an invoice, extract its line items, get suggested HS codes and confirm or correct them, then get the duty and tax estimate, the documents and permits checklist, the shipping process to track, and a PDF report of it all. Deploy: [docs/deploy.md](docs/deploy.md) (Render Blueprint in [render.yaml](render.yaml)). Demo script: [docs/demo.md](docs/demo.md). Tax rules: [docs/tax-formula.md](docs/tax-formula.md).
 
 ![ClearPath with the fictional electronics sample: HS codes, the estimated total at customs and progress](docs/screenshot.png)
 
@@ -118,7 +120,7 @@ pytest
 | 5 ✅ | Document and permit checklist |
 | 6 ✅ | Review UI and PDF report |
 | 6b ✅ | Shipping process tracker |
-| 7 🚧 | Deploy and demo: production images, public demo mode, Render Blueprint, demo script |
+| 7 ✅ | Deploy and demo: production images, public demo mode, Render Blueprint, demo script |
 
 ## Disclaimer
 
