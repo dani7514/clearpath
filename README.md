@@ -10,6 +10,8 @@ AI customs and import assistant for Ethiopia. Upload a commercial invoice and ge
 
 > Status: **Phase 7: ready to deploy.** Upload an invoice, extract its line items, get suggested HS codes and confirm or correct them, then get the duty and tax estimate, the documents and permits checklist, the shipping process to track, and a PDF report of it all. Deploy: [docs/deploy.md](docs/deploy.md) (Render Blueprint in [render.yaml](render.yaml)). Demo script: [docs/demo.md](docs/demo.md). Tax rules: [docs/tax-formula.md](docs/tax-formula.md).
 
+![ClearPath with the fictional electronics sample: HS codes, the estimated total at customs and progress](docs/screenshot.png)
+
 ## How classification works
 
 The classification agent (`backend/clearpath/classification.py`) works like a customs officer:
@@ -121,3 +123,7 @@ pytest
 ## Disclaimer
 
 ClearPath produces estimates only. Final classification and duties are decided by the Ethiopian Customs Commission.
+
+## License
+
+[MIT](LICENSE) © 2026 Daniel Misganaw. The reference data in `data/reference/` comes from the Ethiopian Electronic Single Window and the Ethiopian Customs Tariff Book; the sample invoices are fictional.
