@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from "react";
 
+import CostHelp from "@/components/CostHelp";
 import { Button, Card, cx, ErrorNote, formatCode, Icon, money, amount, StepHeader, type StepState } from "@/components/ui";
 import type { Estimate } from "@/lib/api";
 
@@ -77,6 +78,7 @@ export default function TaxesCard({ state, currency, inputs, onInputs, estimate,
             </Button>
           </div>
           {stale && <p className="mt-2 text-xs text-amber-700">Values changed: recalculate to update the estimate.</p>}
+          <CostHelp incoterm={inputs.incoterm} className="mt-3" />
           {error && (
             <div className="mt-3">
               <ErrorNote>{error}</ErrorNote>

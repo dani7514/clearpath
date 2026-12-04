@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import CostHelp from "@/components/CostHelp";
 import HsCodePicker from "@/components/HsCodePicker";
 import { Button, Card, ErrorNote, Icon } from "@/components/ui";
 import { getLatestRates, type ExchangeRate, type ManualInvoice } from "@/lib/api";
@@ -142,6 +143,7 @@ export default function ManualEntry({ busy, error, onSubmit }: Props) {
           Insurance ({currency})
           <input value={insurance} onChange={(e) => setInsurance(e.target.value)} inputMode="decimal" placeholder="0" className={`${input} mt-1`} />
         </label>
+        <CostHelp incoterm={incoterm} className="sm:col-span-5" />
       </div>
 
       <div className="px-5 py-4 sm:px-6">
