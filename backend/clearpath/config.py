@@ -37,6 +37,14 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.8-flash"
     gemini_fallback_models: list[str] = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 
+    # Live shipment tracking through ShipsGo. Registering a number costs one ShipsGo credit; reading it again is free.
+    # Off unless LIVE_TRACKING=true, and capped per day so public visitors cannot spend all the credits.
+    shipsgo_api_token: SecretStr | None = None
+    shipsgo_base_url: str = "https://api.shipsgo.com/v2"  # changed only to test against a fake ShipsGo
+    live_tracking: bool = False
+    live_tracking_daily_limit: int = 5
+    live_tracking_refresh_hours: float = 3.0
+
     @field_validator("database_url")
     @classmethod
     def use_psycopg_driver(cls, url: str) -> str:

@@ -146,6 +146,22 @@ class ShipmentTracking(Base):
     added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
+class LiveTracking(Base):
+    """A tracking number registered with the live tracking provider, and the status last read from it."""
+
+    __tablename__ = "live_tracking"
+
+    shipment_id: Mapped[str] = mapped_column(ForeignKey("shipments.id", ondelete="CASCADE"), primary_key=True)
+    number: Mapped[str] = mapped_column(String(40), primary_key=True)
+    provider: Mapped[str] = mapped_column(String(20))
+    provider_id: Mapped[str | None] = mapped_column(String(40), nullable=True)  # None until registered
+    data: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # the last LiveStatus
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    retry: Mapped[bool] = mapped_column(default=True)  # False: do not try again (e.g. number refused)
+    registered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 class DocumentFingerprint(Base):
     """SHA-256 of an uploaded file, to recognise the same file uploaded again."""
 

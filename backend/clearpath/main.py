@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Annotated
 
 import anthropic
+import httpx
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from google import genai
@@ -36,6 +37,7 @@ from clearpath.knowledge import get_knowledge
 from clearpath.printed_codes import NOTE as PRINTED_NOTE, match_printed_code
 from clearpath.process import Process, TrackedNumber, build_process
 from clearpath.tracking import CARRIERS, KIND_LABELS, TrackingError, identify
+from clearpath.live_tracking import OCEAN_SCAC, PROVIDER, LiveStatus, LiveTrackingError, ShipsGoClient, stages_reached
 from clearpath.reference import load_if_empty
 from clearpath.models import (
     Document,
@@ -45,6 +47,7 @@ from clearpath.models import (
     HsHeading,
     LineClassification,
     LineReview,
+    LiveTracking,
     Shipment,
     ShipmentProcess,
     ShipmentStage,
@@ -121,6 +124,18 @@ def get_classifier() -> ClaudeClassifier | GeminiClassifier:
 
 
 ClassifierDep = Annotated[ClaudeClassifier | GeminiClassifier, Depends(get_classifier)]
+
+
+def get_live_client() -> ShipsGoClient | None:
+    """The live tracking provider, or None when live tracking is off (LIVE_TRACKING) or has no token."""
+    settings = get_settings()
+    if not settings.live_tracking or settings.shipsgo_api_token is None:
+        return None
+    return ShipsGoClient(settings.shipsgo_api_token.get_secret_value(),
+                         http=httpx.Client(base_url=settings.shipsgo_base_url, timeout=20.0))
+
+
+LiveClientDep = Annotated[ShipsGoClient | None, Depends(get_live_client)]
 
 
 @asynccontextmanager
@@ -718,16 +733,92 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         )
         tracked = session.scalars(select(ShipmentTracking).where(ShipmentTracking.shipment_id == document.shipment_id)
                                   .order_by(ShipmentTracking.added_at))
-        process.tracking = [_tracked_number(row) for row in tracked]
+        live = {row.number: row for row in session.scalars(
+            select(LiveTracking).where(LiveTracking.shipment_id == document.shipment_id))}
+        process.tracking = [_tracked_number(row, live.get(row.number)) for row in tracked]
+        process.live_tracking = get_live_client() is not None
         return process
 
-    def _tracked_number(row: ShipmentTracking) -> TrackedNumber:
+    def _tracked_number(row: ShipmentTracking, live: LiveTracking | None = None) -> TrackedNumber:
         carrier = CARRIERS.get(row.carrier_id or "")
+        status = None
+        if live is not None and (live.data or live.error):
+            status = LiveStatus.model_validate(live.data) if live.data else LiveStatus(
+                status="NEW", status_label="Not tracked live yet")
+            status.checked_at, status.error = live.checked_at, live.error
         return TrackedNumber(
             number=row.number, kind=row.kind, kind_label=KIND_LABELS[row.kind],
             carrier_id=carrier and carrier.id, carrier_name=carrier and carrier.name,
-            carrier_mode=carrier and carrier.mode, carrier_url=carrier and carrier.url,
+            carrier_mode=carrier and carrier.mode, carrier_url=carrier and carrier.url, live=status,
         )
+
+    # --- live tracking (ShipsGo) -------------------------------------------------------------
+
+    def _live_trackable(row: ShipmentTracking) -> bool:
+        """Worth a credit: an air waybill or container, or a bill of lading whose shipping line is known."""
+        return row.kind != "bill_of_lading" or row.carrier_id in OCEAN_SCAC
+
+    def _register_live(session: Session, client: ShipsGoClient, row: ShipmentTracking) -> LiveTracking | None:
+        """Register the number with the provider once (one credit), within the daily and per-shipment limits."""
+        live = session.get(LiveTracking, (row.shipment_id, row.number))
+        if live is not None and (live.provider_id or not live.retry):
+            return live
+        if not _live_trackable(row):
+            return live
+        if live is None:
+            per_shipment = session.scalar(select(func.count()).select_from(LiveTracking).where(
+                LiveTracking.shipment_id == row.shipment_id, LiveTracking.provider_id.is_not(None)))
+            if per_shipment >= 3:
+                return None
+            live = LiveTracking(shipment_id=row.shipment_id, number=row.number, provider=PROVIDER)
+            session.add(live)
+        midnight = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+        today = session.scalar(select(func.count()).select_from(LiveTracking).where(
+            LiveTracking.registered_at >= midnight))
+        if today >= get_settings().live_tracking_daily_limit:
+            live.error = "Live tracking has reached today's limit. It will start tomorrow."
+            return live
+        try:
+            live.provider_id = client.register(row.kind, row.number, row.carrier_id)
+            live.registered_at, live.error, live.retry = datetime.now(timezone.utc), None, True
+        except LiveTrackingError as error:
+            live.error, live.retry = error.message, error.retry
+        return live
+
+    def _refresh_live(session: Session, client: ShipsGoClient, row: ShipmentTracking, live: LiveTracking,
+                      *, force: bool = False) -> None:
+        """Read the latest status (free) when the last read is stale, and tick off the stages it shows done."""
+        if not live.provider_id:
+            return
+        stale_after = timedelta(hours=get_settings().live_tracking_refresh_hours)
+        checked = live.checked_at.replace(tzinfo=live.checked_at.tzinfo or timezone.utc) if live.checked_at else None
+        if not force and checked and datetime.now(timezone.utc) - checked < stale_after:
+            return
+        try:
+            status = client.status(row.kind, live.provider_id, row.number)
+        except LiveTrackingError as error:
+            live.error = error.message
+            return
+        live.data, live.error = status.model_dump(mode="json"), None
+        live.checked_at = datetime.now(timezone.utc)
+        for stage_id, (when, note) in stages_reached(row.kind, status).items():
+            if session.get(ShipmentStage, (row.shipment_id, stage_id)) is None:  # never overwrite the user's own
+                session.add(ShipmentStage(shipment_id=row.shipment_id, stage_id=stage_id,
+                                          done_on=when.date(), note=note))
+
+    @app.post("/shipments/{shipment_id}/documents/{document_id}/process/tracking/refresh", response_model=Process)
+    def refresh_live_tracking(shipment_id: str, document_id: str, session: SessionDep, costs: CostsDep,
+                              client: LiveClientDep, force: bool = False):
+        """Update the live status of this shipment's tracking numbers (read again only when stale, unless forced)."""
+        document = _get_document(session, shipment_id, document_id)
+        if client is not None:
+            rows = session.scalars(select(ShipmentTracking).where(ShipmentTracking.shipment_id == shipment_id))
+            for row in rows:
+                live = _register_live(session, client, row)
+                if live is not None:
+                    _refresh_live(session, client, row, live, force=force)
+            session.commit()
+        return _document_process(session, document, costs)
 
     @app.get("/tracking/carriers")
     def tracking_carriers() -> list[dict]:
@@ -736,7 +827,8 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
 
     @app.post("/shipments/{shipment_id}/documents/{document_id}/process/tracking", response_model=Process)
     def add_tracking_number(
-        shipment_id: str, document_id: str, body: TrackingIn, session: SessionDep, costs: CostsDep
+        shipment_id: str, document_id: str, body: TrackingIn, session: SessionDep, costs: CostsDep,
+        client: LiveClientDep,
     ):
         """Save a tracking number from the carrier. It is checked and its carrier recognised where possible;
         adding the same number again updates its carrier."""
@@ -755,6 +847,11 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             session.add(row)
         row.carrier_id = found.carrier.id if found.carrier else None
         session.commit()
+        if client is not None:
+            live = _register_live(session, client, row)
+            if live is not None:
+                _refresh_live(session, client, row, live, force=True)
+            session.commit()
         return _document_process(session, document, costs)
 
     @app.delete("/shipments/{shipment_id}/documents/{document_id}/process/tracking/{number}", response_model=Process)
@@ -763,6 +860,9 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         row = session.get(ShipmentTracking, (shipment_id, number))
         if row is not None:
             session.delete(row)
+            live = session.get(LiveTracking, (shipment_id, number))
+            if live is not None:  # the provider keeps it (the credit is spent); ClearPath stops showing it
+                session.delete(live)
             session.commit()
         return _document_process(session, document, costs)
 

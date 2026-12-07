@@ -50,7 +50,7 @@ def test_tracking_numbers_on_the_process(client):
     assert process["tracking"] == [{
         "number": "071-12345675", "kind": "awb", "kind_label": "Air waybill", "carrier_id": "ethiopian",
         "carrier_name": "Ethiopian Airlines Cargo", "carrier_mode": "air",
-        "carrier_url": "https://cargo.ethiopianairlines.com/",
+        "carrier_url": "https://cargo.ethiopianairlines.com/", "live": None,
     }]
 
     # A bill of lading without a known prefix: no carrier until the user picks one; adding it again sets it.

@@ -17,6 +17,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from clearpath.checklist import FREIGHT_NOT_INCLUDED, Checklist
+from clearpath.live_tracking import LiveStatus
 
 Mode = Literal["sea", "air", "road"]
 Phase = Literal["Before shipping", "In transit", "Clearance", "Delivery"]
@@ -82,6 +83,7 @@ class TrackedNumber(BaseModel):
     carrier_name: str | None = None
     carrier_mode: str | None = None  # sea | air
     carrier_url: str | None = None  # the carrier's own tracking page
+    live: LiveStatus | None = None  # status from the live tracking provider, when it is on
 
 
 class Process(BaseModel):
@@ -95,6 +97,7 @@ class Process(BaseModel):
     blockers: list[str]  # prohibited goods: the process cannot go ahead for these
     sources: list[ProcessSource]
     tracking: list[TrackedNumber] = []
+    live_tracking: bool = False  # whether ClearPath reads live status from the tracking provider
     disclaimer: str = DISCLAIMER
 
 

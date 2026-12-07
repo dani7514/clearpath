@@ -310,6 +310,7 @@ export interface ShippingProcess {
   blockers: string[];
   sources: { title: string; url: string }[];
   tracking: TrackedNumber[];
+  live_tracking: boolean;
   disclaimer: string;
 }
 
@@ -322,6 +323,30 @@ export interface TrackedNumber {
   carrier_name: string | null;
   carrier_mode: "sea" | "air" | null;
   carrier_url: string | null;
+  live: LiveStatus | null;
+}
+
+/** Status read from the live tracking provider (ShipsGo), in ClearPath's own shape (live_tracking.py). */
+export interface LiveStatus {
+  provider: string;
+  status: string;
+  status_label: string;
+  origin: string | null;
+  destination: string | null;
+  eta: string | null;
+  events: LiveEvent[];
+  checked_at: string | null;
+  error: string | null;
+}
+
+export interface LiveEvent {
+  code: string;
+  label: string;
+  place: string | null;
+  country: string | null;
+  at: string | null;
+  actual: boolean;
+  transport: string | null;
 }
 
 export interface TrackingCarrier {
@@ -394,6 +419,18 @@ export function addTrackingNumber(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ number, carrier }),
   });
+}
+
+/** Update the live status of the shipment's numbers; the API reads again only when stale unless forced. */
+export function refreshTracking(
+  shipmentId: string,
+  documentId: string,
+  options: EstimateOptions,
+  force = false,
+): Promise<ShippingProcess> {
+  const query = costQuery(options);
+  const forced = force ? `${query ? "&" : "?"}force=true` : "";
+  return request(processPath(shipmentId, documentId, "/tracking/refresh") + query + forced, { method: "POST" });
 }
 
 export function removeTrackingNumber(

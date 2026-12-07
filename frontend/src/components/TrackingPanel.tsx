@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { Badge, Button, Icon } from "@/components/ui";
+import { Badge, Button, cx, Icon } from "@/components/ui";
 import {
   addTrackingNumber,
   getTrackingCarriers,
+  refreshTracking,
   removeTrackingNumber,
   setProcessMode,
   type EstimateOptions,
+  type LiveStatus,
   type ShippingProcess,
   type TrackedNumber,
   type TrackingCarrier,
@@ -25,6 +27,74 @@ function modeOf(tracked: TrackedNumber): TransportMode | null {
   return tracked.carrier_mode;
 }
 
+const DONE_STATUSES = ["DELIVERED", "DISCHARGED", "LANDED", "ARRIVED"];
+
+function when(value: string | null): string {
+  if (!value) return "";
+  return new Date(value).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function day(value: string | null): string {
+  return value ? new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+}
+
+/** The carrier's status for one number, and its events as a timeline. */
+function LiveDetails({ live, open, onToggle }: { live: LiveStatus; open: boolean; onToggle: () => void }) {
+  const tone = live.status === "UNTRACKED" ? "red" : DONE_STATUSES.includes(live.status) ? "green" : "blue";
+  return (
+    <div className="basis-full rounded-lg bg-slate-50 px-3 py-2 text-xs">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Badge tone={tone}>{live.status_label}</Badge>
+        {(live.origin || live.destination) && (
+          <span className="text-slate-700">
+            {live.origin ?? "?"} → {live.destination ?? "?"}
+          </span>
+        )}
+        {live.eta && <span className="text-slate-700">ETA {day(live.eta)}</span>}
+        {live.events.length > 0 && (
+          <button type="button" onClick={onToggle} className="ml-auto inline-flex items-center gap-1 text-sky-700 hover:underline">
+            {open ? "Hide" : "Show"} {live.events.length} events
+            <Icon.Chevron className={cx("h-3 w-3 transition", open && "rotate-180")} />
+          </button>
+        )}
+      </div>
+      {live.error && <p className="mt-1 text-amber-800">{live.error}</p>}
+      {open && (
+        <ol className="mt-2 space-y-1.5 border-l border-slate-200 pl-3">
+          {live.events.map((event, index) => (
+            <li key={index} className="relative">
+              <span
+                className={cx(
+                  "absolute -left-[17px] top-1 h-2 w-2 rounded-full",
+                  event.actual ? "bg-emerald-600" : "bg-white ring-1 ring-slate-400",
+                )}
+              />
+              <span className={event.actual ? "text-slate-900" : "text-slate-500"}>
+                {event.label}
+                {event.place && ` · ${event.place}`}
+              </span>
+              <span className="block text-slate-500">
+                {when(event.at)}
+                {!event.actual && " (estimated)"}
+                {event.transport && ` · ${event.transport}`}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <p className="mt-1 text-slate-400">
+        From {live.provider}
+        {live.checked_at && `, checked ${when(live.checked_at)}`}
+      </p>
+    </div>
+  );
+}
+
 interface Props {
   shipmentId: string;
   documentId: string;
@@ -39,7 +109,23 @@ export default function TrackingPanel({ shipmentId, documentId, options, process
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [carriers, setCarriers] = useState<TrackingCarrier[]>([]);
+  const [timeline, setTimeline] = useState<string | null>(null);
   const needCarrier = process.tracking.some((tracked) => !tracked.carrier_id);
+
+  // Once per shipment: bring the live status up to date (the API reads again only when it is stale).
+  const refreshed = useRef<string | null>(null);
+  const shouldRefresh = process.live_tracking && process.tracking.length > 0;
+  useEffect(() => {
+    if (!shouldRefresh || refreshed.current === documentId) return;
+    refreshed.current = documentId;
+    let cancelled = false;
+    refreshTracking(shipmentId, documentId, options)
+      .then((next) => !cancelled && onChange(next))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [shouldRefresh, shipmentId, documentId, options, onChange]);
 
   useEffect(() => {
     if (!needCarrier || carriers.length) return;
@@ -79,7 +165,20 @@ export default function TrackingPanel({ shipmentId, documentId, options, process
 
   return (
     <div className="mb-6 rounded-xl bg-slate-50 p-4 ring-1 ring-inset ring-slate-200">
-      <h3 className="text-sm font-medium text-slate-900">Track your shipment</h3>
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="text-sm font-medium text-slate-900">Track your shipment</h3>
+        {process.live_tracking && process.tracking.some((tracked) => tracked.live) && (
+          <Button
+            size="sm"
+            variant="ghost"
+            loading={busy === "refresh"}
+            icon={<Icon.Undo className="h-3.5 w-3.5" />}
+            onClick={() => run("refresh", () => refreshTracking(shipmentId, documentId, options, true))}
+          >
+            Refresh
+          </Button>
+        )}
+      </div>
       <p className="mt-0.5 text-xs text-slate-500">
         Enter the number the carrier or forwarder gave you: air waybill, container or bill of lading number.
       </p>
@@ -171,6 +270,13 @@ export default function TrackingPanel({ shipmentId, documentId, options, process
                   Number copied: paste it into the tracking box on {tracked.carrier_name}&apos;s page.
                 </span>
               )}
+              {tracked.live && (
+                <LiveDetails
+                  live={tracked.live}
+                  open={timeline === tracked.number}
+                  onToggle={() => setTimeline(timeline === tracked.number ? null : tracked.number)}
+                />
+              )}
             </li>
           ))}
         </ul>
@@ -192,8 +298,9 @@ export default function TrackingPanel({ shipmentId, documentId, options, process
       )}
 
       <p className="mt-3 text-xs text-slate-500">
-        ClearPath checks the number and opens the carrier&apos;s own tracking page; it does not fetch the status itself
-        yet.
+        {process.live_tracking
+          ? "Live status comes from ShipsGo and is checked every few hours. A bill of lading is tracked once its carrier is known. Track opens the carrier's own page."
+          : "ClearPath checks the number and opens the carrier's own tracking page; it does not fetch the status itself yet."}
       </p>
     </div>
   );
