@@ -4,7 +4,7 @@ import { Fragment, useState } from "react";
 
 import HsCodeCell from "@/components/HsCodeCell";
 import { amount, Badge, Button, Card, ErrorNote, Field, formatCode, Icon, StepHeader, type StepState } from "@/components/ui";
-import type { Classification, InvoiceData, LineClassification } from "@/lib/api";
+import { PRINTED_NOTE, type Classification, type InvoiceData, type LineClassification } from "@/lib/api";
 
 function Reasoning({ result }: { result: Classification }) {
   return (
@@ -101,7 +101,8 @@ export default function LineItemsCard(props: Props) {
   const [open, setOpen] = useState<number | null>(null);
   const count = data.line_items.length;
   const coded = data.line_items.filter((_, i) => classifications[i]?.review || classifications[i]?.result).length;
-  const reviewed = data.line_items.filter((_, i) => classifications[i]?.review).length;
+  const fromInvoice = data.line_items.filter((_, i) => classifications[i]?.review?.note === PRINTED_NOTE).length;
+  const reviewed = data.line_items.filter((_, i) => classifications[i]?.review).length - fromInvoice;
   const hasSuggestions = Object.values(classifications).some((line) => line.result);
 
   const description = classifying
@@ -110,7 +111,11 @@ export default function LineItemsCard(props: Props) {
       ? coded < count
         ? `${coded} of ${count} items have a code. Pick the rest with the pencil: search by product name or code.`
         : `All ${count} items have a code. Change any with the pencil.`
-      : coded === 0
+      : fromInvoice > 0 && !hasSuggestions
+        ? coded < count
+          ? `${fromInvoice} of ${count} HS codes taken from the invoice. Pick the other ${count - coded} with the pencil: their printed code fits more than one Ethiopian line.`
+          : `All ${count} HS codes taken from the invoice. Check them, or ask the AI for a second opinion.`
+        : coded === 0
         ? `${count} line item${count === 1 ? "" : "s"} read from ${props.filename}. Next: suggest HS codes.`
         : `${coded} of ${count} coded · ${reviewed} reviewed. Confirm each code or correct it.`;
 

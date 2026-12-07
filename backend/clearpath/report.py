@@ -266,6 +266,11 @@ def build_report(
         pdf.heading(f"{number}. Shipping process: {process.mode_label}")
         number += 1
         pdf.paragraph(f"{process.done} of {process.total} stages done.", size=8.5, color=MUTED)
+        if process.tracking:
+            pdf.paragraph("Tracking: " + "; ".join(
+                f"{t.kind_label} {t.number}" + (f" ({t.carrier_name})" if t.carrier_name else "")
+                for t in process.tracking
+            ), size=8.5)
         pdf.ln(1)
         rows = [["#", "Stage", "Who", "Typical time", "Status"]]
         for position, stage in enumerate(process.stages, start=1):

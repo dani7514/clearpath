@@ -134,6 +134,18 @@ class ShipmentStage(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
+class ShipmentTracking(Base):
+    """A tracking number the carrier gave for the shipment (air waybill, container or bill of lading)."""
+
+    __tablename__ = "shipment_tracking"
+
+    shipment_id: Mapped[str] = mapped_column(ForeignKey("shipments.id", ondelete="CASCADE"), primary_key=True)
+    number: Mapped[str] = mapped_column(String(40), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(20))
+    carrier_id: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
 class DocumentFingerprint(Base):
     """SHA-256 of an uploaded file, to recognise the same file uploaded again."""
 

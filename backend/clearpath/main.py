@@ -33,7 +33,9 @@ from clearpath.extraction import (
     ProviderError,
 )
 from clearpath.knowledge import get_knowledge
-from clearpath.process import Process, build_process
+from clearpath.printed_codes import NOTE as PRINTED_NOTE, match_printed_code
+from clearpath.process import Process, TrackedNumber, build_process
+from clearpath.tracking import CARRIERS, KIND_LABELS, TrackingError, identify
 from clearpath.reference import load_if_empty
 from clearpath.models import (
     Document,
@@ -46,6 +48,7 @@ from clearpath.models import (
     Shipment,
     ShipmentProcess,
     ShipmentStage,
+    ShipmentTracking,
     TariffLine,
 )
 from clearpath.report import LineCode, build_report
@@ -62,6 +65,7 @@ from clearpath.schemas import (
     ManualInvoiceOut,
     ProcessModeIn,
     StageDoneIn,
+    TrackingIn,
     DocumentKind,
     DocumentOut,
     ExchangeRateOut,
@@ -346,6 +350,7 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             extraction.model, extraction.data = saved["extraction"]["model"], saved["extraction"]["data"]
             extraction.created_at = datetime.now(timezone.utc)
             session.add(extraction)
+            _adopt_printed_codes(session, document, extraction.data)
             session.commit()
             return extraction
         for earlier_id in _earlier_copies(session, document):
@@ -355,6 +360,7 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
                 extraction.model, extraction.data = earlier.model, earlier.data
                 extraction.created_at = datetime.now(timezone.utc)
                 session.add(extraction)
+                _adopt_printed_codes(session, document, extraction.data)
                 session.commit()
                 return extraction
         try:
@@ -369,8 +375,24 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         extraction.data = result.model_dump(mode="json")
         extraction.created_at = datetime.now(timezone.utc)
         session.add(extraction)
+        _adopt_printed_codes(session, document, extraction.data)
         session.commit()
         return extraction
+
+    def _adopt_printed_codes(session: Session, document: Document, data: dict) -> None:
+        """Store each printed HS code that names exactly one tariff line as the line's code, so the estimate works
+        without the AI. A code the user already chose is kept."""
+        def lines_under(prefix: str) -> list[str]:
+            return list(session.scalars(
+                select(TariffLine.hs_code).where(TariffLine.hs_code.startswith(prefix)).order_by(TariffLine.hs_code)
+            ))
+
+        for index, item in enumerate(data.get("line_items", [])):
+            match = match_printed_code(item.get("hs_code_on_document"), lines_under)
+            if match is None or match.hs_code is None or session.get(LineReview, (document.id, index)) is not None:
+                continue
+            session.add(LineReview(document_id=document.id, item_index=index, hs_code=match.hs_code,
+                                   note=PRINTED_NOTE))
 
     @app.get("/shipments/{shipment_id}/documents/{document_id}/extraction", response_model=ExtractionOut)
     def get_extraction(shipment_id: str, document_id: str, session: SessionDep):
@@ -690,10 +712,59 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         except HTTPException:
             total = None
         stages = session.scalars(select(ShipmentStage).where(ShipmentStage.shipment_id == document.shipment_id))
-        return build_process(
+        process = build_process(
             mode, incoterm=incoterm, checklist=checklist, total_to_pay=total,
             progress={stage.stage_id: (stage.done_on, stage.note) for stage in stages},
         )
+        tracked = session.scalars(select(ShipmentTracking).where(ShipmentTracking.shipment_id == document.shipment_id)
+                                  .order_by(ShipmentTracking.added_at))
+        process.tracking = [_tracked_number(row) for row in tracked]
+        return process
+
+    def _tracked_number(row: ShipmentTracking) -> TrackedNumber:
+        carrier = CARRIERS.get(row.carrier_id or "")
+        return TrackedNumber(
+            number=row.number, kind=row.kind, kind_label=KIND_LABELS[row.kind],
+            carrier_id=carrier and carrier.id, carrier_name=carrier and carrier.name,
+            carrier_mode=carrier and carrier.mode, carrier_url=carrier and carrier.url,
+        )
+
+    @app.get("/tracking/carriers")
+    def tracking_carriers() -> list[dict]:
+        """Carriers ClearPath can link to, for the user to pick when a number does not name its carrier."""
+        return [{"id": c.id, "name": c.name, "mode": c.mode} for c in CARRIERS.values()]
+
+    @app.post("/shipments/{shipment_id}/documents/{document_id}/process/tracking", response_model=Process)
+    def add_tracking_number(
+        shipment_id: str, document_id: str, body: TrackingIn, session: SessionDep, costs: CostsDep
+    ):
+        """Save a tracking number from the carrier. It is checked and its carrier recognised where possible;
+        adding the same number again updates its carrier."""
+        document = _get_document(session, shipment_id, document_id)
+        try:
+            found = identify(body.number, body.carrier or None)
+        except TrackingError as error:
+            raise HTTPException(422, str(error)) from error
+        row = session.get(ShipmentTracking, (shipment_id, found.number))
+        if row is None:
+            count = session.scalar(select(func.count()).select_from(ShipmentTracking)
+                                   .where(ShipmentTracking.shipment_id == shipment_id))
+            if count >= 20:
+                raise HTTPException(409, "A shipment can have at most 20 tracking numbers")
+            row = ShipmentTracking(shipment_id=shipment_id, number=found.number, kind=found.kind)
+            session.add(row)
+        row.carrier_id = found.carrier.id if found.carrier else None
+        session.commit()
+        return _document_process(session, document, costs)
+
+    @app.delete("/shipments/{shipment_id}/documents/{document_id}/process/tracking/{number}", response_model=Process)
+    def remove_tracking_number(shipment_id: str, document_id: str, number: str, session: SessionDep, costs: CostsDep):
+        document = _get_document(session, shipment_id, document_id)
+        row = session.get(ShipmentTracking, (shipment_id, number))
+        if row is not None:
+            session.delete(row)
+            session.commit()
+        return _document_process(session, document, costs)
 
     @app.get("/shipments/{shipment_id}/documents/{document_id}/process", response_model=Process)
     def get_process(shipment_id: str, document_id: str, session: SessionDep, costs: CostsDep):

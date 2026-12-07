@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import HsCodePicker from "@/components/HsCodePicker";
 import { Badge, cx, formatCode, Icon, Spinner } from "@/components/ui";
-import { clearHsCodeReview, reviewHsCode, type LineClassification } from "@/lib/api";
+import { clearHsCodeReview, PRINTED_NOTE, reviewHsCode, type LineClassification } from "@/lib/api";
 
 const CONFIDENCE_TONE = { high: "green", medium: "amber", low: "red" } as const;
 
@@ -28,6 +28,8 @@ export default function HsCodeCell({ shipmentId, documentId, index, line, printe
   const suggestion = line?.result ?? null;
   const review = line?.review ?? null;
   const changed = review && suggestion && suggestion.hs_code !== review.hs_code;
+  const fromInvoice = review?.note === PRINTED_NOTE;
+  const printedDigits = printedCode?.replace(/\D/g, "") ?? "";
 
   async function act(action: () => Promise<unknown>) {
     setBusy(true);
@@ -94,12 +96,22 @@ export default function HsCodeCell({ shipmentId, documentId, index, line, printe
           Not classified
         </Badge>
       ) : (
-        <span className="text-sm text-slate-400" title={printedCode ? "Code printed on the invoice" : undefined}>
-          {printedCode ?? "—"}
+        <span
+          className="text-sm text-slate-400"
+          title={printedCode ? "Printed on the invoice, but it fits more than one Ethiopian tariff line: pick one" : undefined}
+        >
+          {printedCode ? `${printedCode} · pick one` : "—"}
         </span>
       )}
 
-      {review ? (
+      {review && fromInvoice ? (
+        <Badge
+          tone="neutral"
+          title={`Printed on the invoice as ${printedCode ?? "this code"}${changed ? `; AI suggested ${formatCode(suggestion!.hs_code)}` : ""}`}
+        >
+          {changed ? "Invoice ≠ AI" : "From invoice"}
+        </Badge>
+      ) : review ? (
         <Badge tone="blue" title={changed ? `AI suggested ${formatCode(suggestion!.hs_code)}` : "Confirmed by you"}>
           {changed ? "Changed" : "Confirmed"}
         </Badge>
@@ -125,7 +137,8 @@ export default function HsCodeCell({ shipmentId, documentId, index, line, printe
         <button
           type="button"
           onClick={() => {
-            setValue(code ?? printedCode?.replace(/\D/g, "") ?? "");
+            // A printed code that fits several lines: list its 6-digit subheading's lines.
+            setValue(code ?? printedDigits.slice(0, 6));
             setError(null);
             setEditing(true);
           }}

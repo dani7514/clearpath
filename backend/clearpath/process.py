@@ -74,6 +74,16 @@ class Stage(BaseModel):
     note: str | None = None
 
 
+class TrackedNumber(BaseModel):
+    number: str
+    kind: str  # awb | container | bill_of_lading
+    kind_label: str
+    carrier_id: str | None = None
+    carrier_name: str | None = None
+    carrier_mode: str | None = None  # sea | air
+    carrier_url: str | None = None  # the carrier's own tracking page
+
+
 class Process(BaseModel):
     mode: Mode
     mode_label: str
@@ -84,6 +94,7 @@ class Process(BaseModel):
     current: str | None  # id of the first stage not done
     blockers: list[str]  # prohibited goods: the process cannot go ahead for these
     sources: list[ProcessSource]
+    tracking: list[TrackedNumber] = []
     disclaimer: str = DISCLAIMER
 
 

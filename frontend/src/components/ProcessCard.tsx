@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import TrackingPanel from "@/components/TrackingPanel";
 import { Badge, Button, Card, cx, ErrorNote, Icon, StepHeader, type StepState } from "@/components/ui";
 import {
   markStageDone,
@@ -247,6 +248,13 @@ export default function ProcessCard({ shipmentId, documentId, options, process, 
       )}
       {process && (
         <div className="px-5 py-5 sm:px-6">
+          <TrackingPanel
+            shipmentId={shipmentId}
+            documentId={documentId}
+            options={options}
+            process={process}
+            onChange={onChange}
+          />
           <div className="mb-6 h-1.5 overflow-hidden rounded-full bg-slate-100">
             <div
               className="h-full rounded-full bg-emerald-600 transition-all"

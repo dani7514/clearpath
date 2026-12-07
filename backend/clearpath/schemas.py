@@ -134,6 +134,11 @@ class ProcessModeIn(BaseModel):
     mode: Literal["sea", "air", "road"]
 
 
+class TrackingIn(BaseModel):
+    number: str = Field(min_length=6, max_length=40, description="Air waybill, container or bill of lading number")
+    carrier: str | None = Field(default=None, max_length=30, description="Carrier id from GET /tracking/carriers")
+
+
 class StageDoneIn(BaseModel):
     done_on: date | None = Field(default=None, description="Defaults to today (Ethiopian time)")
     note: str | None = Field(default=None, max_length=500)

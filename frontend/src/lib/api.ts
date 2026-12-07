@@ -309,7 +309,25 @@ export interface ShippingProcess {
   current: string | null;
   blockers: string[];
   sources: { title: string; url: string }[];
+  tracking: TrackedNumber[];
   disclaimer: string;
+}
+
+/** A tracking number from the carrier, checked and matched to its carrier by the API (tracking.py). */
+export interface TrackedNumber {
+  number: string;
+  kind: "awb" | "container" | "bill_of_lading";
+  kind_label: string;
+  carrier_id: string | null;
+  carrier_name: string | null;
+  carrier_mode: "sea" | "air" | null;
+  carrier_url: string | null;
+}
+
+export interface TrackingCarrier {
+  id: string;
+  name: string;
+  mode: "sea" | "air";
 }
 
 function processPath(shipmentId: string, documentId: string, suffix = ""): string {
@@ -356,6 +374,36 @@ export function markStageDone(
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ done_on: doneOn || null, note: note || null }),
+  });
+}
+
+export function getTrackingCarriers(): Promise<TrackingCarrier[]> {
+  return request("/tracking/carriers");
+}
+
+/** Save a tracking number; adding the same number again with a carrier sets its carrier. */
+export function addTrackingNumber(
+  shipmentId: string,
+  documentId: string,
+  number: string,
+  carrier: string | null,
+  options: EstimateOptions,
+): Promise<ShippingProcess> {
+  return request(processPath(shipmentId, documentId, "/tracking") + costQuery(options), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ number, carrier }),
+  });
+}
+
+export function removeTrackingNumber(
+  shipmentId: string,
+  documentId: string,
+  number: string,
+  options: EstimateOptions,
+): Promise<ShippingProcess> {
+  return request(processPath(shipmentId, documentId, `/tracking/${encodeURIComponent(number)}`) + costQuery(options), {
+    method: "DELETE",
   });
 }
 
@@ -413,3 +461,6 @@ export interface ExchangeRate {
 export function getLatestRates(): Promise<ExchangeRate[]> {
   return request("/exchange-rates/latest");
 }
+
+/** The note the API stores on an HS code taken from the invoice (backend printed_codes.py). */
+export const PRINTED_NOTE = "printed on the invoice";
