@@ -146,4 +146,4 @@ def test_demo_replays_the_saved_results_for_the_real_samples(client, monkeypatch
         expected = next(entry for entry in saved.values() if entry["filename"] == path.name)
         assert [line["result"]["hs_code"] for line in classified] == [
             c["hs_code"] for c in expected["classifications"]]
-    assert len(saved) == 3
+    assert len(saved) == len(list(Path(SAMPLES_DIR).glob("*.pdf")))  # one saved result per sample, no strays

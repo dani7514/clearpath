@@ -20,3 +20,6 @@ Thumbs.db
 .vscode/
 .idea/
 backend/uploads/
+
+# Progress of scripts/record_demo_results.py
+data/demo/*.partial.json

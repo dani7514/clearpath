@@ -874,6 +874,1660 @@
      }
     }
    ]
+  },
+  "3633751c45a49080526b831b9a52aaa376e8733bed25e045fe2ad41983457290": {
+   "filename": "sample-proforma-security-cameras.pdf",
+   "extraction": {
+    "model": "gemini-3.8-flash",
+    "data": {
+     "document_type": "proforma_invoice",
+     "invoice_number": "EX-ET-20260521",
+     "invoice_date": "2026-05-21",
+     "seller": {
+      "name": "EXAMPLE VISION TECHNOLOGY (HK) LIMITED",
+      "country": "Hong Kong"
+     },
+     "buyer": {
+      "name": "EXAMPLE TRADING PLC (fictional)",
+      "country": "Ethiopia"
+     },
+     "currency": "USD",
+     "incoterm": "FCA",
+     "country_of_origin": "China",
+     "freight_cost": null,
+     "insurance_cost": null,
+     "invoice_total": 20562.0,
+     "line_items": [
+      {
+       "description": "IPC EX-IPC-T1E29-A",
+       "quantity": 24.0,
+       "unit": "PCS",
+       "unit_price": 19.0,
+       "total_price": 456.0,
+       "hs_code_on_document": "8525831000",
+       "country_of_origin": "China",
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "IPC EX-IPC-B1E29-A",
+       "quantity": 60.0,
+       "unit": "PCS",
+       "unit_price": 19.0,
+       "total_price": 1140.0,
+       "hs_code_on_document": "8525831000",
+       "country_of_origin": "China",
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "IPC EX-IPC-HFW1239-A",
+       "quantity": 60.0,
+       "unit": "PCS",
+       "unit_price": 23.0,
+       "total_price": 1380.0,
+       "hs_code_on_document": "8525831000",
+       "country_of_origin": "China",
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "IPC EX-IPC-HFW1439-A",
+       "quantity": 140.0,
+       "unit": "PCS",
+       "unit_price": 32.0,
+       "total_price": 4480.0,
+       "hs_code_on_document": "8525831000",
+       "country_of_origin": "China",
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "IPC EX-IPC-HDW1439V-A",
+       "quantity": 60.0,
+       "unit": "PCS",
+       "unit_price": 32.0,
+       "total_price": 1920.0,
+       "hs_code_on_document": "8525831000",
+       "country_of_origin": "China",
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "IPC EX-IPC-HDBW1239-A",
+       "quantity": 20.0,
+       "unit": "PCS",
+       "unit_price": 23.0,
+       "total_price": 460.0,
+       "hs_code_on_document": "8525831000",
+       "country_of_origin": "China",
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "IPC EX-IPC-HDBW1439-A",
+       "quantity": 40.0,
+       "unit": "PCS",
+       "unit_price": 32.0,
+       "total_price": 1280.0,
+       "hs_code_on_document": "8525831000",
+       "country_of_origin": "China",
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "WIFI CAMERA EX-H4I",
+       "quantity": 40.0,
+       "unit": "PCS",
+       "unit_price": 14.5,
+       "total_price": 580.0,
+       "hs_code_on_document": "8525833000",
+       "country_of_origin": "China",
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "NVR EX-NVR1104-P",
+       "quantity": 40.0,
+       "unit": "PCS",
+       "unit_price": 36.0,
+       "total_price": 1440.0,
+       "hs_code_on_document": "8521909090",
+       "country_of_origin": "China",
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "NVR EX-NVR1108-8P",
+       "quantity": 20.0,
+       "unit": "PCS",
+       "unit_price": 48.0,
+       "total_price": 960.0,
+       "hs_code_on_document": "8521909090",
+       "country_of_origin": "China",
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "NVR EX-NVR2216-16P",
+       "quantity": 5.0,
+       "unit": "PCS",
+       "unit_price": 106.0,
+       "total_price": 530.0,
+       "hs_code_on_document": "8521909090",
+       "country_of_origin": "China",
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "NETWORK CABLE EX-PFM920-6UN",
+       "quantity": 20.0,
+       "unit": "PCS",
+       "unit_price": 82.0,
+       "total_price": 1640.0,
+       "hs_code_on_document": "8544491100",
+       "country_of_origin": "China",
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "NETWORK CABLE EX-PFM922-6UN",
+       "quantity": 30.0,
+       "unit": "PCS",
+       "unit_price": 30.0,
+       "total_price": 900.0,
+       "hs_code_on_document": "8544491100",
+       "country_of_origin": "China",
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "SWITCH EX-CS4006-4ET2GT",
+       "quantity": 12.0,
+       "unit": "PCS",
+       "unit_price": 14.5,
+       "total_price": 174.0,
+       "hs_code_on_document": "8517623200",
+       "country_of_origin": "China",
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "SWITCH EX-CS4010-8ET2GT",
+       "quantity": 10.0,
+       "unit": "PCS",
+       "unit_price": 21.0,
+       "total_price": 210.0,
+       "hs_code_on_document": "8517623200",
+       "country_of_origin": "China",
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "Access Controller EX-ASI3204E-W",
+       "quantity": 24.0,
+       "unit": "PCS",
+       "unit_price": 50.5,
+       "total_price": 1212.0,
+       "hs_code_on_document": "8537101190",
+       "country_of_origin": "China",
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "Access Controller EX-ASI3214A-W",
+       "quantity": 10.0,
+       "unit": "PCS",
+       "unit_price": 116.0,
+       "total_price": 1160.0,
+       "hs_code_on_document": "8537101190",
+       "country_of_origin": "China",
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      },
+      {
+       "description": "Access Controller EX-ASI6214S-PW",
+       "quantity": 4.0,
+       "unit": "PCS",
+       "unit_price": 160.0,
+       "total_price": 640.0,
+       "hs_code_on_document": "8537101190",
+       "country_of_origin": "China",
+       "net_weight_kg": null,
+       "gross_weight_kg": null
+      }
+     ],
+     "warnings": [
+      "Document marked as 'SAMPLE - FOR TESTING ONLY - FICTIONAL COMPANIES, MODELS AND BANK DETAILS'",
+      "Incoterm is FCA; freight and insurance costs are not stated on the invoice"
+     ]
+    }
+   },
+   "classifications": [
+    {
+     "item_index": 0,
+     "hs_code": "85258300",
+     "model": "gemini-3.8-flash",
+     "data": {
+      "description": "IPC EX-IPC-T1E29-A",
+      "hs_code": "85258300",
+      "tariff_description": "-- Other, night vision goods as specified in Subheading Note 3 to this Chapter",
+      "confidence": "high",
+      "reasoning": "The product is an IP Camera (Internet Protocol network camera), model EX-IPC-T1E29-A. In accordance with GRI 1 and Note 1 to Section XVI and Chapter 85, digital cameras, network cameras (IP cameras), and television cameras are classified under heading 85.25. Under the HS 2022 nomenclature (GRI 6), heading 85.25 subdivides television cameras, digital cameras, and video camera recorders into subheadings 8525.81 through 8525.89. The commercial invoice specifies HS code 8525831000, indicating classification under subheading 8525.83 as night vision goods. In the Ethiopian Customs Tariff, subheading 8525.83 is represented by the 8-digit code 85258300 ('-- Other, night vision goods as specified in Subheading Note 3 to this Chapter').",
+      "alternatives": [
+       {
+        "hs_code": "85258900",
+        "reason_rejected": "Applicable if the camera does not meet the specific technical specifications of Subheading Note 3 to Chapter 85 (e.g. if it uses a standard CMOS sensor with basic near-infrared LED illumination rather than an image intensifier or thermal imaging sensor)."
+       },
+       {
+        "hs_code": "85258000",
+        "reason_rejected": "Older HS 2017 subheading code for television cameras, digital cameras and video camera recorders, superseded by the HS 2022 subheadings 8525.81 to 8525.89."
+       }
+      ],
+      "questions": [
+       "Does the IP camera meet the technical criteria of Subheading Note 3 to Chapter 85 (utilizing an image intensifier, photocathode, or thermal imaging sensor such as a microbolometer), or does it rely solely on a standard CMOS sensor with infrared LED illumination?"
+      ],
+      "duty_rate": 15.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 0.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.8-flash",
+      "steps": [
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8525"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "85"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "camera"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "hs_code": "85258300",
+         "reasoning": "The product is an IP Camera (Internet Protocol network camera), model EX-IPC-T1E29-A. In accordance with GRI 1 and Note 1 to Section XVI and Chapter 85, digital cameras, network cameras (IP cameras), and television cameras are classified under heading 85.25. Under the HS 2022 nomenclature (GRI 6), heading 85.25 subdivides television cameras, digital cameras, and video camera recorders into subheadings 8525.81 through 8525.89. The commercial invoice specifies HS code 8525831000, indicating classification under subheading 8525.83 as night vision goods. In the Ethiopian Customs Tariff, subheading 8525.83 is represented by the 8-digit code 85258300 ('-- Other, night vision goods as specified in Subheading Note 3 to this Chapter').",
+         "questions": [
+          "Does the IP camera meet the technical criteria of Subheading Note 3 to Chapter 85 (utilizing an image intensifier, photocathode, or thermal imaging sensor such as a microbolometer), or does it rely solely on a standard CMOS sensor with infrared LED illumination?"
+         ],
+         "confidence": "high",
+         "alternatives": [
+          {
+           "hs_code": "85258900",
+           "reason_rejected": "Applicable if the camera does not meet the specific technical specifications of Subheading Note 3 to Chapter 85 (e.g. if it uses a standard CMOS sensor with basic near-infrared LED illumination rather than an image intensifier or thermal imaging sensor)."
+          },
+          {
+           "hs_code": "85258000",
+           "reason_rejected": "Older HS 2017 subheading code for television cameras, digital cameras and video camera recorders, superseded by the HS 2022 subheadings 8525.81 to 8525.89."
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 1,
+     "hs_code": "85258300",
+     "model": "gemini-3.8-flash",
+     "data": {
+      "description": "IPC EX-IPC-B1E29-A",
+      "hs_code": "85258300",
+      "tariff_description": "-- Other, night vision goods as specified in Subheading Note 3 to this Chapter",
+      "confidence": "high",
+      "reasoning": "The product is an IP surveillance camera (model EX-IPC-B1E29-A). In accordance with GRI 1 and Note 4 to Section XVI, digital cameras and television cameras (including network/IP cameras) are classified in heading 85.25. Pursuant to HS 2022 and GRI 6, heading 85.25 was restructured into specific subheadings for cameras (8525.81 to 8525.89). Because surveillance IP cameras of this series are equipped with active infrared illuminators for night vision (as also declared under invoice code 8525831000), it fulfills Subheading Note 3 to Chapter 85 and is classified under Ethiopian national tariff line 85258300.",
+      "alternatives": [
+       {
+        "hs_code": "85258900",
+        "reason_rejected": "Applies if the camera does not incorporate night vision capability (such as an active infrared illuminator or thermal imaging) as specified in Subheading Note 3 to Chapter 85."
+       },
+       {
+        "hs_code": "85258000",
+        "reason_rejected": "Legacy HS 2017 code for television cameras and digital cameras, superseded in HS 2022 by subheadings 8525.81 to 8525.89."
+       }
+      ],
+      "questions": [
+       "Does the IP camera incorporate an active infrared illuminator (IR LEDs) or other night vision technology satisfying Subheading Note 3 to Chapter 85? (The invoice code 8525831000 indicates it does)."
+      ],
+      "duty_rate": 15.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 0.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.8-flash",
+      "steps": [
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8525"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "85"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "reasoning": "The product is an IP surveillance camera (model EX-IPC-B1E29-A). In accordance with GRI 1 and Note 4 to Section XVI, digital cameras and television cameras (including network/IP cameras) are classified in heading 85.25. Pursuant to HS 2022 and GRI 6, heading 85.25 was restructured into specific subheadings for cameras (8525.81 to 8525.89). Because surveillance IP cameras of this series are equipped with active infrared illuminators for night vision (as also declared under invoice code 8525831000), it fulfills Subheading Note 3 to Chapter 85 and is classified under Ethiopian national tariff line 85258300.",
+         "questions": [
+          "Does the IP camera incorporate an active infrared illuminator (IR LEDs) or other night vision technology satisfying Subheading Note 3 to Chapter 85? (The invoice code 8525831000 indicates it does)."
+         ],
+         "hs_code": "85258300",
+         "confidence": "high",
+         "alternatives": [
+          {
+           "hs_code": "85258900",
+           "reason_rejected": "Applies if the camera does not incorporate night vision capability (such as an active infrared illuminator or thermal imaging) as specified in Subheading Note 3 to Chapter 85."
+          },
+          {
+           "reason_rejected": "Legacy HS 2017 code for television cameras and digital cameras, superseded in HS 2022 by subheadings 8525.81 to 8525.89.",
+           "hs_code": "85258000"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 2,
+     "hs_code": "85258900",
+     "model": "gemini-3.8-flash",
+     "data": {
+      "description": "IPC EX-IPC-HFW1239-A",
+      "hs_code": "85258900",
+      "tariff_description": "-- Other",
+      "confidence": "high",
+      "reasoning": "The product 'IPC EX-IPC-HFW1239-A' is an IP network security camera (television camera / digital camera for surveillance). In the Ethiopian Customs Tariff (based on HS 2022), cameras of heading 85.25 are subdivided under 8525.81 through 8525.89. Standard commercial IP cameras do not meet the criteria of Subheading Note 1 (high-speed), Subheading Note 2 (radiation-hardened), or Subheading Note 3 (specialized night vision / thermal / image intensifiers), and are therefore classified under 8525.89.00 ('Other') by application of GRI 1 and GRI 6.",
+      "alternatives": [
+       {
+        "hs_code": "85258300",
+        "reason_rejected": "Subheading 8525.83 covers only night vision goods meeting the technical criteria of Subheading Note 3 to Chapter 85 (e.g., using photocathodes, image intensifier tubes, microchannel plates, or infrared focal plane arrays with response >= 1,200 nm). Commercial 2MP IP cameras (priced at $23) utilize standard CMOS sensors and do not satisfy Subheading Note 3."
+       },
+       {
+        "hs_code": "85258000",
+        "reason_rejected": "Old HS 2017 code for television cameras, digital cameras and video camera recorders, replaced in HS 2022 by subheadings 8525.81 through 8525.89."
+       }
+      ],
+      "questions": [
+       "Does the camera incorporate an image intensifier tube, microchannel plate, or thermal/infrared focal plane array with spectral response exceeding 1,200 nm? (If yes, classification would fall under 8525.83.00)."
+      ],
+      "duty_rate": 15.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 0.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.8-flash",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "camera"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8525"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "85"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "questions": [
+          "Does the camera incorporate an image intensifier tube, microchannel plate, or thermal/infrared focal plane array with spectral response exceeding 1,200 nm? (If yes, classification would fall under 8525.83.00)."
+         ],
+         "reasoning": "The product 'IPC EX-IPC-HFW1239-A' is an IP network security camera (television camera / digital camera for surveillance). In the Ethiopian Customs Tariff (based on HS 2022), cameras of heading 85.25 are subdivided under 8525.81 through 8525.89. Standard commercial IP cameras do not meet the criteria of Subheading Note 1 (high-speed), Subheading Note 2 (radiation-hardened), or Subheading Note 3 (specialized night vision / thermal / image intensifiers), and are therefore classified under 8525.89.00 ('Other') by application of GRI 1 and GRI 6.",
+         "alternatives": [
+          {
+           "reason_rejected": "Subheading 8525.83 covers only night vision goods meeting the technical criteria of Subheading Note 3 to Chapter 85 (e.g., using photocathodes, image intensifier tubes, microchannel plates, or infrared focal plane arrays with response >= 1,200 nm). Commercial 2MP IP cameras (priced at $23) utilize standard CMOS sensors and do not satisfy Subheading Note 3.",
+           "hs_code": "85258300"
+          },
+          {
+           "hs_code": "85258000",
+           "reason_rejected": "Old HS 2017 code for television cameras, digital cameras and video camera recorders, replaced in HS 2022 by subheadings 8525.81 through 8525.89."
+          }
+         ],
+         "confidence": "high",
+         "hs_code": "85258900"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 3,
+     "hs_code": "85258300",
+     "model": "gemini-3.5-flash-lite",
+     "data": {
+      "description": "IPC EX-IPC-HFW1439-A",
+      "hs_code": "85258300",
+      "tariff_description": "-- Other, night vision goods as specified in Subheading Note 3 to this Chapter",
+      "confidence": "medium",
+      "reasoning": "The product 'IPC EX-IPC-HFW1439-A' is an IP network security/surveillance camera (Dahua model IPC-HFW1439... series typically features Full Color / Starlight / Night Vision IR capabilities). Under the Harmonized System (HS 2022), television cameras are classified under heading 85.25. Specifically, subheading 8525.83 covers night vision goods as specified in Subheading Note 3 to Chapter 85 (or otherwise 8525.89 for other television cameras). Since many modern IP surveillance cameras incorporate infrared night vision capabilities, 85258300 is selected as the primary classification, matching the printed invoice code 8525831000 (abbreviated/extended).",
+      "alternatives": [
+       {
+        "hs_code": "85258900",
+        "reason_rejected": "General other television cameras category if not considered as night vision or other specific category"
+       },
+       {
+        "hs_code": "85258100",
+        "reason_rejected": "High-speed goods subheading note 1 category, not applicable here"
+       }
+      ],
+      "questions": [
+       "Is the IPC EX-IPC-HFW1439-A specifically a night vision camera equipped with infrared illumination or thermal imaging?",
+       "Does the camera fall under radiation-hardened or high-speed specifications?"
+      ],
+      "duty_rate": 15.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 0.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.5-flash-lite",
+      "steps": [
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8525"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "85"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "television cameras"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "surveillance camera"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "cctv"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "digital cameras"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "questions": [
+          "Is the IPC EX-IPC-HFW1439-A specifically a night vision camera equipped with infrared illumination or thermal imaging?",
+          "Does the camera fall under radiation-hardened or high-speed specifications?"
+         ],
+         "hs_code": "85258300",
+         "alternatives": [
+          {
+           "reason_rejected": "General other television cameras category if not considered as night vision or other specific category",
+           "hs_code": "85258900"
+          },
+          {
+           "hs_code": "85258100",
+           "reason_rejected": "High-speed goods subheading note 1 category, not applicable here"
+          }
+         ],
+         "reasoning": "The product 'IPC EX-IPC-HFW1439-A' is an IP network security/surveillance camera (Dahua model IPC-HFW1439... series typically features Full Color / Starlight / Night Vision IR capabilities). Under the Harmonized System (HS 2022), television cameras are classified under heading 85.25. Specifically, subheading 8525.83 covers night vision goods as specified in Subheading Note 3 to Chapter 85 (or otherwise 8525.89 for other television cameras). Since many modern IP surveillance cameras incorporate infrared night vision capabilities, 85258300 is selected as the primary classification, matching the printed invoice code 8525831000 (abbreviated/extended).",
+         "confidence": "medium"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 4,
+     "hs_code": "85258300",
+     "model": "gemini-3.5-flash-lite",
+     "data": {
+      "description": "IPC EX-IPC-HDW1439V-A",
+      "hs_code": "85258300",
+      "tariff_description": "-- Other, night vision goods as specified in Subheading Note 3 to this Chapter",
+      "confidence": "medium",
+      "reasoning": "The product is an IPC (IP Camera) used for video surveillance/CCTV, which falls under heading 85.25 as a television camera. Under HS 2022, television cameras are classified in subheadings 8525.81 through 8525.89 based on specific characteristics such as high-speed, radiation-hardened, or night vision goods. Dahua IPC models ending with designations like 1439V often feature Starlight/night vision capabilities, placing them under subheading 8525.83 ('-- Other, night vision goods as specified in Subheading Note 3 to this Chapter'). GRI 1 and GRI 6 apply.",
+      "alternatives": [
+       {
+        "hs_code": "85258900",
+        "reason_rejected": "General other television cameras category if it does not meet specific night vision criteria"
+       },
+       {
+        "hs_code": "85258000",
+        "reason_rejected": "Outdated 2017/2020 HS code level previously used for TV cameras"
+       }
+      ],
+      "questions": [
+       "Does the IPC EX-IPC-HDW1439V-A camera incorporate night vision technology as defined in Subheading Note 3 to Chapter 85?"
+      ],
+      "duty_rate": 15.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 0.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.5-flash-lite",
+      "steps": [
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8525"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "85"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "CCTV camera"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8525"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "night vision goods"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "reasoning": "The product is an IPC (IP Camera) used for video surveillance/CCTV, which falls under heading 85.25 as a television camera. Under HS 2022, television cameras are classified in subheadings 8525.81 through 8525.89 based on specific characteristics such as high-speed, radiation-hardened, or night vision goods. Dahua IPC models ending with designations like 1439V often feature Starlight/night vision capabilities, placing them under subheading 8525.83 ('-- Other, night vision goods as specified in Subheading Note 3 to this Chapter'). GRI 1 and GRI 6 apply.",
+         "questions": [
+          "Does the IPC EX-IPC-HDW1439V-A camera incorporate night vision technology as defined in Subheading Note 3 to Chapter 85?"
+         ],
+         "alternatives": [
+          {
+           "hs_code": "85258900",
+           "reason_rejected": "General other television cameras category if it does not meet specific night vision criteria"
+          },
+          {
+           "hs_code": "85258000",
+           "reason_rejected": "Outdated 2017/2020 HS code level previously used for TV cameras"
+          }
+         ],
+         "confidence": "medium",
+         "hs_code": "85258300"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 5,
+     "hs_code": "85258300",
+     "model": "gemini-3.5-flash-lite",
+     "data": {
+      "description": "IPC EX-IPC-HDBW1239-A",
+      "hs_code": "85258300",
+      "tariff_description": "-- Other, night vision goods as specified in Subheading Note 3 to this Chapter",
+      "confidence": "medium",
+      "reasoning": "The product is an IPC (IP Camera) model EX-IPC-HDBW1239-A, which is a network surveillance video camera (often equipped with Starlight/infrared night vision capabilities). Under GRI 1 and GRI 6, television cameras and video camera recorders are classified in heading 85.25. Subheading 8525.83 covers night vision goods as specified in Subheading Note 3 to Chapter 85. Assuming standard finished network surveillance cameras with night vision, 85258300 is the appropriate code.",
+      "alternatives": [
+       {
+        "hs_code": "85258900",
+        "reason_rejected": "General other category for television cameras, but 85258300 specifically covers night vision goods as specified in Subheading Note 3 to this Chapter (such as infrared/low-light surveillance cameras)."
+       }
+      ],
+      "questions": [
+       "Does the camera incorporate night vision or low-light sensor features falling under Subheading Note 3 of Chapter 85?",
+       "Is the unit presented as CBU (completely built up) or SKD/CKD?"
+      ],
+      "duty_rate": 15.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 0.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.5-flash-lite",
+      "steps": [
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8525"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "television cameras"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "video camera"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "85"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8528"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8521"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "CCTV camera"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "camera"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "hs_code": "85258300",
+         "reasoning": "The product is an IPC (IP Camera) model EX-IPC-HDBW1239-A, which is a network surveillance video camera (often equipped with Starlight/infrared night vision capabilities). Under GRI 1 and GRI 6, television cameras and video camera recorders are classified in heading 85.25. Subheading 8525.83 covers night vision goods as specified in Subheading Note 3 to Chapter 85. Assuming standard finished network surveillance cameras with night vision, 85258300 is the appropriate code.",
+         "alternatives": [
+          {
+           "reason_rejected": "General other category for television cameras, but 85258300 specifically covers night vision goods as specified in Subheading Note 3 to this Chapter (such as infrared/low-light surveillance cameras).",
+           "hs_code": "85258900"
+          }
+         ],
+         "confidence": "medium",
+         "questions": [
+          "Does the camera incorporate night vision or low-light sensor features falling under Subheading Note 3 of Chapter 85?",
+          "Is the unit presented as CBU (completely built up) or SKD/CKD?"
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 6,
+     "hs_code": "85258900",
+     "model": "gemini-3.1-flash-lite",
+     "data": {
+      "description": "IPC EX-IPC-HDBW1439-A",
+      "hs_code": "85258900",
+      "tariff_description": "-- Other",
+      "confidence": "high",
+      "reasoning": "The product is a network camera (IP camera). Network cameras are classified as television cameras under heading 85.25. Since the 2022 HS update, heading 85.25 has been restructured to specifically include various types of cameras under subheadings 8525.81 to 8525.89. Network cameras do not meet the criteria for 'high-speed' (8525.81), 'radiation-hardened' (8525.82), or 'night vision' (8525.83) goods, thus they fall under the 'Other' category of 8525.8900.",
+      "alternatives": [
+       {
+        "hs_code": "85258900",
+        "reason_rejected": "85258000 is often reserved for traditional TV/digital cameras; 85258900 is the residual category for other cameras including network/IP cameras."
+       }
+      ],
+      "questions": [],
+      "duty_rate": 15.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 0.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.1-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "IPC-HDBW1439-A"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "network camera"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8525"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "85"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8528"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8525"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "confidence": "high",
+         "reasoning": "The product is a network camera (IP camera). Network cameras are classified as television cameras under heading 85.25. Since the 2022 HS update, heading 85.25 has been restructured to specifically include various types of cameras under subheadings 8525.81 to 8525.89. Network cameras do not meet the criteria for 'high-speed' (8525.81), 'radiation-hardened' (8525.82), or 'night vision' (8525.83) goods, thus they fall under the 'Other' category of 8525.8900.",
+         "hs_code": "85258900",
+         "alternatives": [
+          {
+           "reason_rejected": "85258000 is often reserved for traditional TV/digital cameras; 85258900 is the residual category for other cameras including network/IP cameras.",
+           "hs_code": "85258900"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 7,
+     "hs_code": "85258900",
+     "model": "gemini-3.1-flash-lite",
+     "data": {
+      "description": "WIFI CAMERA EX-H4I",
+      "hs_code": "85258900",
+      "tariff_description": "-- Other",
+      "confidence": "high",
+      "reasoning": "The product is a Wi-Fi camera. According to HS classification rules and the provided Tariff Book, heading 85.25 includes television cameras. Modern Wi-Fi cameras (typically digital/IP cameras) fall under 85.25. Subheading 8525.80 (in the previous tariff) has been broken down in the 2022 tariff. Based on the provided current official tariff lines, 8525.89.00 (\"Other\") is the correct residual category for digital cameras that are not night vision, high-speed, or radiation-hardened.",
+      "alternatives": [],
+      "questions": [],
+      "duty_rate": 15.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 0.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.1-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "WIFI CAMERA"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8525"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "85"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "confidence": "high",
+         "reasoning": "The product is a Wi-Fi camera. According to HS classification rules and the provided Tariff Book, heading 85.25 includes television cameras. Modern Wi-Fi cameras (typically digital/IP cameras) fall under 85.25. Subheading 8525.80 (in the previous tariff) has been broken down in the 2022 tariff. Based on the provided current official tariff lines, 8525.89.00 (\"Other\") is the correct residual category for digital cameras that are not night vision, high-speed, or radiation-hardened.",
+         "hs_code": "85258900"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 8,
+     "hs_code": "85219090",
+     "model": "gemini-3.1-flash-lite",
+     "data": {
+      "description": "NVR EX-NVR1104-P",
+      "hs_code": "85219090",
+      "tariff_description": "--- Other",
+      "confidence": "high",
+      "reasoning": "The product is a Network Video Recorder (NVR), which is used for recording and reproducing video signals from security cameras. Based on the General Rules of Interpretation (GRI 1), it is appropriately classified under heading 85.21, which covers video recording or reproducing apparatus. As it does not use magnetic tape (8521.10) and is not presented for local assembly (8521.9010), the correct subheading is 8521.9090.",
+      "alternatives": [],
+      "questions": [],
+      "duty_rate": 30.0,
+      "excise_rate": 10.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 10.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.1-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "NVR"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8521"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "video recording"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8525"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "85"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "reasoning": "The product is a Network Video Recorder (NVR), which is used for recording and reproducing video signals from security cameras. Based on the General Rules of Interpretation (GRI 1), it is appropriately classified under heading 85.21, which covers video recording or reproducing apparatus. As it does not use magnetic tape (8521.10) and is not presented for local assembly (8521.9010), the correct subheading is 8521.9090.",
+         "confidence": "high",
+         "hs_code": "85219090"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 9,
+     "hs_code": "85219090",
+     "model": "gemini-3.1-flash-lite",
+     "data": {
+      "description": "NVR EX-NVR1108-8P",
+      "hs_code": "85219090",
+      "tariff_description": "--- Other",
+      "confidence": "high",
+      "reasoning": "The NVR (Network Video Recorder) is an apparatus designed for recording video signals from surveillance cameras. According to the WCO HS Explanatory Notes and tariff practice, such video recording apparatus are correctly classified under heading 85.21. Based on the Ethiopian Tariff Book, it falls under the 'Other' category of 85.21.90.90.",
+      "alternatives": [],
+      "questions": [],
+      "duty_rate": 30.0,
+      "excise_rate": 10.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 10.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.1-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "NVR"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "video recording"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "network video recorder"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8521"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "automatic data processing machines"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8471"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "85"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "reasoning": "The NVR (Network Video Recorder) is an apparatus designed for recording video signals from surveillance cameras. According to the WCO HS Explanatory Notes and tariff practice, such video recording apparatus are correctly classified under heading 85.21. Based on the Ethiopian Tariff Book, it falls under the 'Other' category of 85.21.90.90.",
+         "confidence": "high",
+         "hs_code": "85219090"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 10,
+     "hs_code": "85219090",
+     "model": "gemini-3.5-flash-lite",
+     "data": {
+      "description": "NVR EX-NVR2216-16P",
+      "hs_code": "85219090",
+      "tariff_description": "--- Other",
+      "confidence": "high",
+      "reasoning": "The product is an NVR (Network Video Recorder), model EX-NVR2216-16P, which functions as a video recording apparatus designed to record video signals from network cameras. Under the General Rules for the Interpretation (GRI) of the Harmonized System, specifically GRI 1 (terms of the headings and Section/Chapter Notes) and GRI 6 (subheading classification), video recording apparatus fall within Heading 85.21 (Video recording or reproducing apparatus, whether or not incorporating a video tuner). Within heading 85.21, magnetic tape-type apparatus are excluded (subheading 8521.10), leaving subheading 85.21 \"Other\". Furthermore, since the goods are imported as finished units (CBU) rather than in SKD form for assembly, they fall under the residual subheading line for other video recording apparatus, corresponding to the current official Ethiopian tariff line 85219090 (--- Other). This also matches the HS code printed on the invoice.",
+      "alternatives": [
+       {
+        "hs_code": "85258900",
+        "reason_rejected": "Heading 85.25 covers transmission apparatus and television cameras, whereas NVRs are digital recording apparatus rather than cameras or transmission equipment."
+       }
+      ],
+      "questions": [],
+      "duty_rate": 30.0,
+      "excise_rate": 10.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 10.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.5-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "NVR"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "Network Video Recorder"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "video recording apparatus"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "apparatus for video recording"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8521"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "85"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "reasoning": "The product is an NVR (Network Video Recorder), model EX-NVR2216-16P, which functions as a video recording apparatus designed to record video signals from network cameras. Under the General Rules for the Interpretation (GRI) of the Harmonized System, specifically GRI 1 (terms of the headings and Section/Chapter Notes) and GRI 6 (subheading classification), video recording apparatus fall within Heading 85.21 (Video recording or reproducing apparatus, whether or not incorporating a video tuner). Within heading 85.21, magnetic tape-type apparatus are excluded (subheading 8521.10), leaving subheading 85.21 \"Other\". Furthermore, since the goods are imported as finished units (CBU) rather than in SKD form for assembly, they fall under the residual subheading line for other video recording apparatus, corresponding to the current official Ethiopian tariff line 85219090 (--- Other). This also matches the HS code printed on the invoice.",
+         "hs_code": "85219090",
+         "confidence": "high",
+         "alternatives": [
+          {
+           "hs_code": "85258900",
+           "reason_rejected": "Heading 85.25 covers transmission apparatus and television cameras, whereas NVRs are digital recording apparatus rather than cameras or transmission equipment."
+          },
+          {
+           "reason_rejected": "Heading 84.71 covers automatic data processing machines, but dedicated video recording apparatus (NVRs) are more specifically provided for under video recording apparatus of heading 85.21.",
+           "hs_code": "84715000"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 11,
+     "hs_code": "85444290",
+     "model": "gemini-3.5-flash-lite",
+     "data": {
+      "description": "NETWORK CABLE EX-PFM920-6UN",
+      "hs_code": "85444290",
+      "tariff_description": "--- Other",
+      "confidence": "high",
+      "reasoning": "The product is a network cable (specifically an unshielded twisted pair / UTP network patch cable, Dahua model EX-PFM920-6UN, fitted with RJ45 connectors). Heading 85.44 covers insulated electric conductors, including those fitted with connectors. Under heading 85.44, electric conductors for a voltage not exceeding 1,000V fitted with connectors fall into subheading 8544.42. Among the current official tariff lines under 8544.42, line 85444290 (\"Other\") is the correct CBU (Completely Built Unit) classification for finished network cables imported for use, as opposed to SKD assembly lines or other specific categories. Application of GRI 1 and GRI 6.",
+      "alternatives": [
+       {
+        "hs_code": "85444200",
+        "reason_rejected": "Heading 8544 subheading 8544.42 covers electric conductors fitted with connectors for a voltage not exceeding 1,000V, but the 8-digit official line 85444290 is the appropriate CBU 'Other' line rather than 85444200."
+       },
+       {
+        "hs_code": "85444900",
+        "reason_rejected": "Refers to conductors not fitted with connectors, whereas network patch cables typically come fitted with connectors (RJ45)."
+       }
+      ],
+      "questions": [],
+      "duty_rate": 25.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 10.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.5-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "cable"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "insulated wire cable"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8544"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "EX-PFM920-6UN"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "85"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "reasoning": "The product is a network cable (specifically an unshielded twisted pair / UTP network patch cable, Dahua model EX-PFM920-6UN, fitted with RJ45 connectors). Heading 85.44 covers insulated electric conductors, including those fitted with connectors. Under heading 85.44, electric conductors for a voltage not exceeding 1,000V fitted with connectors fall into subheading 8544.42. Among the current official tariff lines under 8544.42, line 85444290 (\"Other\") is the correct CBU (Completely Built Unit) classification for finished network cables imported for use, as opposed to SKD assembly lines or other specific categories. Application of GRI 1 and GRI 6.",
+         "confidence": "high",
+         "hs_code": "85444290",
+         "alternatives": [
+          {
+           "reason_rejected": "Heading 8544 subheading 8544.42 covers electric conductors fitted with connectors for a voltage not exceeding 1,000V, but the 8-digit official line 85444290 is the appropriate CBU 'Other' line rather than 85444200.",
+           "hs_code": "85444200"
+          },
+          {
+           "reason_rejected": "Refers to conductors not fitted with connectors, whereas network patch cables typically come fitted with connectors (RJ45).",
+           "hs_code": "85444900"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 12,
+     "hs_code": "85444290",
+     "model": "gemini-3.5-flash-lite",
+     "data": {
+      "description": "NETWORK CABLE EX-PFM922-6UN",
+      "hs_code": "85444290",
+      "tariff_description": "--- Other",
+      "confidence": "high",
+      "reasoning": "The product is a network cable (EX-PFM922-6UN, typically a UTP/LAN cable used for networking). Insulated electric conductors/cables are classified under heading 85.44 (GRI 1). Specifically, under subheading 8544.42 for electric conductors for a voltage not exceeding 1,000 V fitted with connectors, or 8544.49 if not fitted with connectors. Assuming standard finished network patch cables fitted with connectors (RJ45), it falls under 8544.42 and specifically under code 85444290 ('Other' finished goods, non-SKD).",
+      "alternatives": [
+       {
+        "hs_code": "85444200",
+        "reason_rejected": "If fitted with connectors (e.g., RJ45 plugs), but 85444290 is the specific CBU line under 8544.42"
+       },
+       {
+        "hs_code": "85444900",
+        "reason_rejected": "Applies if not fitted with connectors and for voltage <= 80V"
+       }
+      ],
+      "questions": [
+       "Is the network cable fitted with connectors (e.g., RJ45 plugs) on either end?"
+      ],
+      "duty_rate": 25.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 10.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.5-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "network cable"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "insulated electric wire cable"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8544"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "85"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8517"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "co-axial cable"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8544"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "confidence": "high",
+         "hs_code": "85444290",
+         "alternatives": [
+          {
+           "reason_rejected": "If fitted with connectors (e.g., RJ45 plugs), but 85444290 is the specific CBU line under 8544.42",
+           "hs_code": "85444200"
+          },
+          {
+           "hs_code": "85444900",
+           "reason_rejected": "Applies if not fitted with connectors and for voltage <= 80V"
+          }
+         ],
+         "questions": [
+          "Is the network cable fitted with connectors (e.g., RJ45 plugs) on either end?"
+         ],
+         "reasoning": "The product is a network cable (EX-PFM922-6UN, typically a UTP/LAN cable used for networking). Insulated electric conductors/cables are classified under heading 85.44 (GRI 1). Specifically, under subheading 8544.42 for electric conductors for a voltage not exceeding 1,000 V fitted with connectors, or 8544.49 if not fitted with connectors. Assuming standard finished network patch cables fitted with connectors (RJ45), it falls under 8544.42 and specifically under code 85444290 ('Other' finished goods, non-SKD)."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 13,
+     "hs_code": "85176230",
+     "model": "gemini-3.1-flash-lite",
+     "data": {
+      "description": "SWITCH EX-CS4006-4ET2GT",
+      "hs_code": "85176230",
+      "tariff_description": "Other",
+      "confidence": "high",
+      "reasoning": "The product \"SWITCH EX-CS4006-4ET2GT\" is a network switch used for communication in a local area network (LAN). Under the Harmonized System (HS), switches, routers, and hubs are classified under heading 85.17 as machines for the reception, conversion and transmission or regeneration of voice, images or other data. Specifically, subheading 8517.62 covers these apparatus. Given the current official tariff lines in Ethiopia, the code 85176230 corresponds to \"Other\" machines for this category (often used for finished network switches), which is more appropriate than 85176200 (which is a general heading) or 85176290. The code on the invoice was 8517623200 (which appears to be an incorrect 10-digit format; 85176230 is the valid 8-digit code).",
+      "alternatives": [],
+      "questions": [],
+      "duty_rate": 15.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 0.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.1-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "switch"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8517"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "85176230"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8536"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8517"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "confidence": "high",
+         "reasoning": "The product \"SWITCH EX-CS4006-4ET2GT\" is a network switch used for communication in a local area network (LAN). Under the Harmonized System (HS), switches, routers, and hubs are classified under heading 85.17 as machines for the reception, conversion and transmission or regeneration of voice, images or other data. Specifically, subheading 8517.62 covers these apparatus. Given the current official tariff lines in Ethiopia, the code 85176230 corresponds to \"Other\" machines for this category (often used for finished network switches), which is more appropriate than 85176200 (which is a general heading) or 85176290. The code on the invoice was 8517623200 (which appears to be an incorrect 10-digit format; 85176230 is the valid 8-digit code).",
+         "hs_code": "85176230"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 14,
+     "hs_code": "85176230",
+     "model": "gemini-3.1-flash-lite",
+     "data": {
+      "description": "SWITCH EX-CS4010-8ET2GT",
+      "hs_code": "85176230",
+      "tariff_description": "Other",
+      "confidence": "high",
+      "reasoning": "The product is an Ethernet Switch (EX-CS4010-8ET2GT), which is apparatus for communication in a network. Heading 85.17 specifically covers such apparatus. Under subheading 8517.62 (machines for reception, conversion and transmission...), the most appropriate current official tariff line for a finished unit (CBU) is 85176230 (\"Other\"). The code printed on the invoice (8517623200) does not exist in the current official tariff list.",
+      "alternatives": [],
+      "questions": [],
+      "duty_rate": 15.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 0.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.1-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "switch"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8517"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8535"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8536"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "EX-CS4010-8ET2GT"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "Ethernet Switch"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "851762"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "85176230"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "85176232"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "hs_code": "85176230",
+         "reasoning": "The product is an Ethernet Switch (EX-CS4010-8ET2GT), which is apparatus for communication in a network. Heading 85.17 specifically covers such apparatus. Under subheading 8517.62 (machines for reception, conversion and transmission...), the most appropriate current official tariff line for a finished unit (CBU) is 85176230 (\"Other\"). The code printed on the invoice (8517623200) does not exist in the current official tariff list.",
+         "confidence": "high"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 15,
+     "hs_code": "85176290",
+     "model": "gemini-3.1-flash-lite",
+     "data": {
+      "description": "Access Controller EX-ASI3204E-W",
+      "hs_code": "85176290",
+      "tariff_description": "--- Other",
+      "confidence": "medium",
+      "reasoning": "Access controllers (such as the EX-ASI3204E-W) are electronic control units used in security/access systems. Under the HS, electronic units that manage networks (LAN/data) for controlling devices fall under heading 85.17 as machines for the reception/transmission of data, particularly when they operate within a communication network architecture. 85.17 is the most appropriate classification for modern, network-based access controllers.",
+      "alternatives": [
+       {
+        "hs_code": "85311000",
+        "reason_rejected": "Access controllers are generally more than just an alarm; they are control units managing access systems."
+       },
+       {
+        "hs_code": "85371090",
+        "reason_rejected": "85.37 is usually for larger electrical power control panels, whereas this is likely a specialized electronic controller."
+       }
+      ],
+      "questions": [
+       "Is the device used for local area network (LAN) communication as part of an access control system?",
+       "Does it act as a switching/routing apparatus for door control data?"
+      ],
+      "duty_rate": 15.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 0.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.1-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "access controller"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "control panel electric automatic data processing"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8537"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8531"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8517"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "hs_code": "85176290",
+         "confidence": "medium",
+         "alternatives": [
+          {
+           "hs_code": "85311000",
+           "reason_rejected": "Access controllers are generally more than just an alarm; they are control units managing access systems."
+          },
+          {
+           "reason_rejected": "85.37 is usually for larger electrical power control panels, whereas this is likely a specialized electronic controller.",
+           "hs_code": "85371090"
+          }
+         ],
+         "questions": [
+          "Is the device used for local area network (LAN) communication as part of an access control system?",
+          "Does it act as a switching/routing apparatus for door control data?"
+         ],
+         "reasoning": "Access controllers (such as the EX-ASI3204E-W) are electronic control units used in security/access systems. Under the HS, electronic units that manage networks (LAN/data) for controlling devices fall under heading 85.17 as machines for the reception/transmission of data, particularly when they operate within a communication network architecture. 85.17 is the most appropriate classification for modern, network-based access controllers."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 16,
+     "hs_code": "85371090",
+     "model": "gemini-3.5-flash-lite",
+     "data": {
+      "description": "Access Controller EX-ASI3214A-W",
+      "hs_code": "85371090",
+      "tariff_description": "--- Other",
+      "confidence": "high",
+      "reasoning": "The product is an electronic Access Controller (such as the Dahua EX-ASI3214A-W or similar biometric/card-based access control terminal). Such devices consist of control electronics, relays, and switching apparatus mounted on a base/panel designed for electric control of doors, gates, or security systems. Under GRI 1 and GRI 6, they are classified under heading 85.37 (Boards, panels, consoles, desks, cabinets and other bases, equipped with two or more apparatus of heading 85.35 or 85.36, for electric control or the distribution of electricity). Specifically, for a voltage not exceeding 1,000 V, it falls under subheading 8537.10 and the residual line 'Other' (85371090), matching the classification commonly applied to such control panels.",
+      "alternatives": [
+       {
+        "hs_code": "85437090",
+        "reason_rejected": "Heading 85.43 is for electrical machines and apparatus having individual functions not specified elsewhere, but access control panels with multiple switching/controlling components operate as electrical control panels of heading 85.37."
+       }
+      ],
+      "questions": [
+       "Does the access controller operate at a voltage exceeding 1000V? (Assumed <= 1000V based on standard electronic access control equipment)."
+      ],
+      "duty_rate": 15.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 0.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.5-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "access controller"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "85"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8537"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "access control system"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8543"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "hs_code": "85371090",
+         "reasoning": "The product is an electronic Access Controller (such as the Dahua EX-ASI3214A-W or similar biometric/card-based access control terminal). Such devices consist of control electronics, relays, and switching apparatus mounted on a base/panel designed for electric control of doors, gates, or security systems. Under GRI 1 and GRI 6, they are classified under heading 85.37 (Boards, panels, consoles, desks, cabinets and other bases, equipped with two or more apparatus of heading 85.35 or 85.36, for electric control or the distribution of electricity). Specifically, for a voltage not exceeding 1,000 V, it falls under subheading 8537.10 and the residual line 'Other' (85371090), matching the classification commonly applied to such control panels.",
+         "confidence": "high",
+         "alternatives": [
+          {
+           "hs_code": "85437090",
+           "reason_rejected": "Heading 85.43 is for electrical machines and apparatus having individual functions not specified elsewhere, but access control panels with multiple switching/controlling components operate as electrical control panels of heading 85.37."
+          }
+         ],
+         "questions": [
+          "Does the access controller operate at a voltage exceeding 1000V? (Assumed <= 1000V based on standard electronic access control equipment)."
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "item_index": 17,
+     "hs_code": "85371090",
+     "model": "gemini-3.5-flash-lite",
+     "data": {
+      "description": "Access Controller EX-ASI6214S-PW",
+      "hs_code": "85371090",
+      "tariff_description": "--- Other",
+      "confidence": "high",
+      "reasoning": "The product is an Access Controller (model EX-ASI6214S-PW), which is an electronic control device/panel used in security and access control systems for managing doors, readers, and electrical locking devices. Under GRI 1 and GRI 6, it is classified under heading 85.37 as a control panel/board equipped with electrical control apparatus for a voltage not exceeding 1,000 V. Since it does not fall under specific solar or distribution board lines, it defaults to subheading 8537.10 and the national line for other controllers, 85371090, which matches the code printed on the invoice.",
+      "alternatives": [
+       {
+        "hs_code": "85311000",
+        "reason_rejected": "Less specific as an alarm system component, whereas the controller acts as an electric control/switching and distribution board/panel under 85.37."
+       },
+       {
+        "hs_code": "85437090",
+        "reason_rejected": "Heading 85.43 is a general basket heading for electrical machines and apparatus with individual functions, but heading 85.37 more specifically covers control panels/boards equipped with control apparatus."
+       }
+      ],
+      "questions": [
+       "What is the specific operating voltage of the access controller (e.g. not exceeding 1000V)?",
+       "Is the controller equipped with two or more apparatus of heading 85.35 or 85.36 (such as switches, relays, etc.)?"
+      ],
+      "duty_rate": 15.0,
+      "excise_rate": 0.0,
+      "vat_rate": 15.0,
+      "surtax_rate": 0.0,
+      "withholding_rate": 3.0,
+      "model": "gemini-3.5-flash-lite",
+      "steps": [
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "access controller"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "control panel electrical apparatus"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "smart lock access control"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "EX-ASI6214S-PW"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "ASI6214S"
+        }
+       },
+       {
+        "tool": "search_tariff",
+        "input": {
+         "query": "access controller fingerprint"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8537"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8543"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8301"
+        }
+       },
+       {
+        "tool": "get_chapter",
+        "input": {
+         "chapter": "85"
+        }
+       },
+       {
+        "tool": "get_heading",
+        "input": {
+         "heading": "8531"
+        }
+       },
+       {
+        "tool": "submit_classification",
+        "input": {
+         "questions": [
+          "What is the specific operating voltage of the access controller (e.g. not exceeding 1000V)?",
+          "Is the controller equipped with two or more apparatus of heading 85.35 or 85.36 (such as switches, relays, etc.)?"
+         ],
+         "reasoning": "The product is an Access Controller (model EX-ASI6214S-PW), which is an electronic control device/panel used in security and access control systems for managing doors, readers, and electrical locking devices. Under GRI 1 and GRI 6, it is classified under heading 85.37 as a control panel/board equipped with electrical control apparatus for a voltage not exceeding 1,000 V. Since it does not fall under specific solar or distribution board lines, it defaults to subheading 8537.10 and the national line for other controllers, 85371090, which matches the code printed on the invoice.",
+         "alternatives": [
+          {
+           "reason_rejected": "Less specific as an alarm system component, whereas the controller acts as an electric control/switching and distribution board/panel under 85.37.",
+           "hs_code": "85311000"
+          },
+          {
+           "hs_code": "85437090",
+           "reason_rejected": "Heading 85.43 is a general basket heading for electrical machines and apparatus with individual functions, but heading 85.37 more specifically covers control panels/boards equipped with control apparatus."
+          }
+         ],
+         "hs_code": "85371090",
+         "confidence": "high"
+        }
+       }
+      ]
+     }
+    }
+   ]
   }
  }
 }

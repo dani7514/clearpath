@@ -125,12 +125,154 @@ def build(sample: dict) -> FPDF:
     return pdf
 
 
+# A proforma invoice laid out like a real one from a camera maker in Hong Kong: the goods, quantities, prices and the
+# seller's 10-digit Chinese HS codes are kept; the companies, model numbers, bank details and signature are made up.
+PROFORMA = {
+    "file": "sample-proforma-security-cameras.pdf",
+    "seller": "EXAMPLE VISION TECHNOLOGY (HK) LIMITED",
+    "seller_address": "Unit 1, Example Tower, 1 Example Road, Central, Hong Kong (fictional)",
+    "buyer": "EXAMPLE TRADING PLC (fictional)",
+    "buyer_address": "Addis Ababa, Ethiopia",
+    "number": "EX-ET-20260521",
+    "date": "2026/5/21",
+    "items": [
+        ("IPC", "EX-IPC-T1E29-A", "8525831000", 24, 19),
+        ("IPC", "EX-IPC-B1E29-A", "8525831000", 60, 19),
+        ("IPC", "EX-IPC-HFW1239-A", "8525831000", 60, 23),
+        ("IPC", "EX-IPC-HFW1439-A", "8525831000", 140, 32),
+        ("IPC", "EX-IPC-HDW1439V-A", "8525831000", 60, 32),
+        ("IPC", "EX-IPC-HDBW1239-A", "8525831000", 20, 23),
+        ("IPC", "EX-IPC-HDBW1439-A", "8525831000", 40, 32),
+        ("WIFI CAMERA", "EX-H4I", "8525833000", 40, 14.5),
+        ("NVR", "EX-NVR1104-P", "8521909090", 40, 36),
+        ("NVR", "EX-NVR1108-8P", "8521909090", 20, 48),
+        ("NVR", "EX-NVR2216-16P", "8521909090", 5, 106),
+        ("NETWORK CABLE", "EX-PFM920-6UN", "8544491100", 20, 82),
+        ("NETWORK CABLE", "EX-PFM922-6UN", "8544491100", 30, 30),
+        ("SWITCH", "EX-CS4006-4ET2GT", "8517623200", 12, 14.5),
+        ("SWITCH", "EX-CS4010-8ET2GT", "8517623200", 10, 21),
+        ("Access Controller", "EX-ASI3204E-W", "8537101190", 24, 50.5),
+        ("Access Controller", "EX-ASI3214A-W", "8537101190", 10, 116),
+        ("Access Controller", "EX-ASI6214S-PW", "8537101190", 4, 160),
+    ],
+    "terms": [
+        ("1.Terms of Trade", "FCA Any airport in China"),
+        ("2.Payment Terms", "TT"),
+        ("3.Port of loading", "Any airport in China"),
+        ("4.Port of Destination", "Addis Ababa International Airport"),
+        ("5.Time of Shipment", "When the product is ready"),
+        ("6.Consignee", "EXAMPLE TRADING PLC (fictional)"),
+        ("7.Shipping address", "Addis Ababa, Ethiopia"),
+        ("8.Partial Shipment", "Allowed"),
+        ("9.Country of Origin", "China"),
+    ],
+    "bank": [
+        "Account Name: EXAMPLE VISION TECHNOLOGY (HK) LIMITED",
+        "Account NO.: 000-000000-000 (fictional)",
+        "SWIFT CODE: EXAMPLEXXX",
+        "Bank Name: EXAMPLE BANK, HONG KONG BRANCH (fictional)",
+    ],
+}
+
+
+def number(value: float) -> str:
+    return f"{value:g}"
+
+
+def build_proforma(sample: dict) -> FPDF:
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_margins(15, 12, 15)
+    pdf.set_font("Helvetica", "B", 8)
+    pdf.set_text_color(200, 0, 0)
+    pdf.cell(0, 5, "SAMPLE - FOR TESTING ONLY - FICTIONAL COMPANIES, MODELS AND BANK DETAILS", align="C",
+             new_x="LMARGIN", new_y="NEXT")
+    pdf.set_text_color(0, 0, 0)
+
+    pdf.set_font("Helvetica", "BI", 18)
+    pdf.set_text_color(200, 30, 30)
+    pdf.cell(0, 10, "example vision", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_text_color(0, 0, 0)
+    pdf.ln(2)
+    pdf.set_font("Helvetica", "B", 11)
+    pdf.cell(0, 6, sample["seller"], align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font("Helvetica", "", 10)
+    pdf.cell(0, 5, sample["seller_address"], align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font("Helvetica", "B", 14)
+    pdf.cell(0, 8, "PROFORMA INVOICE", align="C", new_x="LMARGIN", new_y="NEXT")
+
+    pdf.set_font("Helvetica", "B", 9)
+    pdf.cell(32, 5, "Buyer's Name:")
+    pdf.cell(80, 5, sample["buyer"])
+    pdf.cell(20, 5, "No.:")
+    pdf.cell(0, 5, sample["number"], new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(32, 5, "Buyer's Address:")
+    pdf.cell(80, 5, sample["buyer_address"])
+    pdf.cell(20, 5, "Date:")
+    pdf.cell(0, 5, sample["date"], new_x="LMARGIN", new_y="NEXT")
+
+    widths = (10, 30, 42, 24, 18, 22, 24)
+    pdf.set_font("Helvetica", "", 8)
+    heads = (("Item", ""), ("Category", ""), ("Model", ""), ("HS CODE", ""), ("Quantity", "PCS"),
+             ("Unit Price", "USD"), ("Amount", "USD"))
+    for width, (top, _) in zip(widths, heads):
+        pdf.cell(width, 4, top, border="LTR", align="C")
+    pdf.ln()
+    for width, (_, bottom) in zip(widths, heads):
+        pdf.cell(width, 4, bottom, border="LBR", align="C")
+    pdf.ln()
+    total = 0.0
+    for index, (category, model, hs_code, qty, price) in enumerate(sample["items"], start=1):
+        amount = qty * price
+        total += amount
+        row = (str(index), category, model, hs_code, str(qty), number(price), number(amount))
+        for width, value in zip(widths, row):
+            pdf.cell(width, 4.6, value, border=1, align="C")
+        pdf.ln()
+    pdf.set_font("Helvetica", "B", 8)
+    pdf.cell(widths[0], 4.6, "", border=1)
+    pdf.cell(sum(widths[1:4]), 4.6, "TOTAL", border=1, align="C")
+    pdf.cell(widths[4], 4.6, "", border=1)
+    pdf.cell(widths[5], 4.6, "Amount", border=1, align="C")
+    pdf.cell(widths[6], 4.6, f"{total:,.2f}", border=1, align="R")
+    pdf.ln(7)
+
+    top = pdf.get_y()
+    for label, value in sample["terms"]:
+        pdf.set_font("Helvetica", "B", 8)
+        pdf.cell(32, 4.4, label)
+        pdf.set_font("Helvetica", "", 8)
+        pdf.cell(0, 4.4, value, new_x="LMARGIN", new_y="NEXT")
+    bottom = pdf.get_y()
+    pdf.set_xy(125, top + 6)
+    pdf.set_font("Times", "I", 10)
+    pdf.set_text_color(40, 40, 160)
+    pdf.cell(65, 5, "For and on behalf of", align="C", new_x="LEFT", new_y="NEXT")
+    pdf.cell(65, 5, sample["seller"].title().replace("(Hk)", "(HK)"), align="C", new_x="LEFT", new_y="NEXT")
+    pdf.ln(6)
+    pdf.set_x(125)
+    pdf.cell(65, 5, "Authorized Signature(s)", border="T", align="R")
+    pdf.set_text_color(0, 0, 0)
+
+    pdf.set_y(bottom + 3)
+    pdf.set_font("Helvetica", "B", 8)
+    pdf.cell(0, 5, "10. Bank account", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(2)
+    pdf.set_font("Helvetica", "", 8)
+    for line in sample["bank"]:
+        pdf.cell(0, 4.2, line, new_x="LMARGIN", new_y="NEXT")
+    return pdf
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for sample in SAMPLES:
         path = OUT_DIR / sample["file"]
         build(sample).output(str(path))
         print(f"  wrote {path.relative_to(OUT_DIR.parents[1])}")
+    path = OUT_DIR / PROFORMA["file"]
+    build_proforma(PROFORMA).output(str(path))
+    print(f"  wrote {path.relative_to(OUT_DIR.parents[1])}")
 
 
 if __name__ == "__main__":

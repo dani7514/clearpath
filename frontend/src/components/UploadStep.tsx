@@ -13,6 +13,11 @@ const SAMPLES = [
   { file: "sample-invoice-electronics.pdf", label: "Electronics", detail: "Phones, power banks, solar panels · USD, FOB" },
   { file: "sample-invoice-cosmetics.pdf", label: "Cosmetics", detail: "Lipstick, perfume, face cream · USD, CIF" },
   { file: "sample-invoice-with-errors.pdf", label: "Clothing & machinery", detail: "Has a totals mismatch · EUR, EXW" },
+  {
+    file: "sample-proforma-security-cameras.pdf",
+    label: "Security cameras",
+    detail: "Proforma with HS codes printed · USD, FCA, by air",
+  },
 ];
 
 interface Props {
@@ -66,7 +71,7 @@ export default function UploadStep({ busy, error, demo, onFile, onManual }: Prop
         <p className="mx-auto mt-6 flex max-w-2xl items-start gap-2 rounded-xl bg-amber-50 px-4 py-3 text-left text-sm text-amber-900 ring-1 ring-inset ring-amber-200">
           <Icon.Info className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
-            <span className="font-medium">Public demo.</span> Invoice reading works with the three fictional sample
+            <span className="font-medium">Public demo.</span> Invoice reading works with the fictional sample
             invoices only, so no business data is sent to the AI; their AI results were computed once and are
             replayed. For your own goods, choose <span className="font-medium">Type in goods</span>: no AI, free to
             use.
@@ -170,7 +175,7 @@ export default function UploadStep({ busy, error, demo, onFile, onManual }: Prop
       <div className="mt-10">
         <p className="text-center text-sm font-medium text-slate-700">No invoice at hand? Try a sample</p>
         <p className="text-center text-xs text-slate-500">Fictional companies and values, made for testing</p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {SAMPLES.map((sample) => (
             <button
               key={sample.file}
