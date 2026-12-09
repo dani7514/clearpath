@@ -10,6 +10,8 @@ interface Props {
   lineCount: number;
   codedCount: number;
   reviewedCount: number;
+  /** Of those, codes taken from the invoice rather than confirmed by the user. */
+  printedCount: number;
   estimate: Estimate | null;
   checklist: Checklist | null;
   process: ShippingProcess | null;
@@ -39,7 +41,7 @@ function Row({ done, label, detail }: { done: boolean; label: string; detail: st
 }
 
 export default function SummaryPanel(props: Props) {
-  const { estimate, checklist, process, lineCount, codedCount, reviewedCount } = props;
+  const { estimate, checklist, process, lineCount, codedCount, reviewedCount, printedCount } = props;
   const nextStage = process?.stages.find((stage) => stage.status === "current");
   const prohibited = checklist?.goods.filter((item) => item.kind === "prohibited") ?? [];
   const permits = checklist?.goods.filter((item) => item.kind === "permit") ?? [];
@@ -95,7 +97,11 @@ export default function SummaryPanel(props: Props) {
           <Row
             done={reviewedCount === lineCount && lineCount > 0}
             label="Codes reviewed"
-            detail={`${reviewedCount} of ${lineCount} confirmed by you`}
+            detail={
+              printedCount
+                ? `${reviewedCount} of ${lineCount} confirmed (${printedCount} from the invoice)`
+                : `${reviewedCount} of ${lineCount} confirmed by you`
+            }
           />
           <Row done={estimate !== null} label="Duties and taxes" detail={estimate ? `Rate of ${estimate.rate_date ?? "today"}` : "Not yet"} />
           <Row

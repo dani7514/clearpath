@@ -19,6 +19,15 @@ def test_search_tariff_by_code_prefix(client):
     assert codes == ["85171310", "85171390"]
 
 
+def test_search_tariff_by_a_longer_foreign_code_falls_back_to_8_then_6_digits(client):
+    def search(q):
+        return [line["hs_code"] for line in client.get("/tariff/search", params={"q": q}).json()]
+
+    assert search("8517131000") == ["85171310"]
+    assert search("8517.13.99.00") == ["85171310", "85171390"]
+    assert search("85179") == []
+
+
 def test_search_tariff_by_words(client):
     codes = [line["hs_code"] for line in client.get("/tariff/search", params={"q": "lip make-up"}).json()]
     assert "33041000" in codes

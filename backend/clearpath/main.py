@@ -181,9 +181,15 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         limit: Annotated[int, Query(ge=1, le=100)] = 20,
     ):
         q = q.strip()
-        if q.replace(".", "").isdigit():
-            stmt = select(TariffLine).where(TariffLine.hs_code.startswith(q.replace(".", "")))
-            return session.scalars(stmt.order_by(TariffLine.hs_code).limit(limit)).all()
+        digits = q.replace(".", "").replace(" ", "")
+        if digits.isdigit():
+            # A code printed abroad (often 10 digits) may not exist here: fall back to its
+            # first 8, then 6 digits, so the Ethiopian lines under it are listed to pick from.
+            for prefix in dict.fromkeys(p for p in (digits, digits[:8], digits[:6]) if p):
+                stmt = select(TariffLine).where(TariffLine.hs_code.startswith(prefix))
+                lines = session.scalars(stmt.order_by(TariffLine.hs_code).limit(limit)).all()
+                if lines or len(prefix) <= 6:
+                    return lines
         # Words: rank with the tariff index (legal heading texts + line descriptions).
         codes = get_knowledge().search_lines(q, limit)
         rows = {line.hs_code: line for line in session.scalars(select(TariffLine).where(TariffLine.hs_code.in_(codes)))}
@@ -572,7 +578,12 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             raise HTTPException(404, "Line item not found")
         hs_code = "".join(ch for ch in body.hs_code if ch.isdigit())
         if session.get(TariffLine, hs_code) is None:
-            raise HTTPException(422, f"{body.hs_code} is not a current tariff code")
+            under = session.scalars(
+                select(TariffLine.hs_code).where(TariffLine.hs_code.startswith(hs_code[:6])).order_by(TariffLine.hs_code)
+            ).all() if len(hs_code) >= 6 else []
+            hint = f"; under {hs_code[:4]}.{hs_code[4:6]} pick one of: " + ", ".join(
+                f"{c[:4]}.{c[4:6]}.{c[6:]}" for c in under[:8]) if under else ""
+            raise HTTPException(422, f"{body.hs_code} is not a current Ethiopian tariff code{hint}")
         review = session.get(LineReview, (document.id, item_index)) or LineReview(
             document_id=document.id, item_index=item_index
         )

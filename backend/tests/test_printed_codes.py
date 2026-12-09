@@ -58,6 +58,11 @@ def test_printed_codes_feed_the_estimate_without_the_ai(client):
         (2, "85171390", "printed on the invoice"),
     ]
 
+    # Saving the printed 10-digit code itself is refused, naming the lines to pick from.
+    refused = client.put(f"{base}/lines/1/hs-code", json={"hs_code": "8517130000"})
+    assert refused.status_code == 422
+    assert "pick one of: 8517.13.10, 8517.13.90" in refused.json()["detail"]
+
     # The ambiguous line gets the user's pick; reading the invoice again keeps it.
     assert client.put(f"{base}/lines/1/hs-code", json={"hs_code": "85171310"}).status_code == 200
     assert client.post(f"{base}/extract").status_code == 200

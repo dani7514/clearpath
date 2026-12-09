@@ -20,6 +20,7 @@ import {
   getClassifications,
   getHealth,
   getProcess,
+  PRINTED_NOTE,
   uploadDocument,
   type Checklist,
   type Estimate,
@@ -109,6 +110,7 @@ export default function Workspace() {
   const indexes = Array.from({ length: lineCount }, (_, i) => i);
   const codedCount = indexes.filter((i) => codeOf(lines[i])).length;
   const reviewedCount = indexes.filter((i) => lines[i]?.review).length;
+  const printedCount = indexes.filter((i) => lines[i]?.review?.note === PRINTED_NOTE).length;
   const allCoded = lineCount > 0 && codedCount === lineCount;
 
   /** Recompute the estimate and checklist after codes or values change. */
@@ -326,6 +328,7 @@ export default function Workspace() {
           lineCount={lineCount}
           codedCount={codedCount}
           reviewedCount={reviewedCount}
+          printedCount={printedCount}
           estimate={estimate}
           checklist={checklist}
           process={process}
