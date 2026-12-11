@@ -34,7 +34,7 @@ from clearpath.extraction import (
     ProviderError,
 )
 from clearpath.knowledge import get_knowledge
-from clearpath.printed_codes import NOTE as PRINTED_NOTE, match_printed_code
+from clearpath.printed_codes import NOTE as PRINTED_NOTE, OTHER_NOTE, match_printed_code, other_line
 from clearpath.process import Process, TrackedNumber, build_process
 from clearpath.tracking import CARRIERS, KIND_LABELS, TrackingError, identify
 from clearpath.live_tracking import OCEAN_SCAC, PROVIDER, LiveStatus, LiveTrackingError, ShipsGoClient, stages_reached
@@ -410,10 +410,19 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
 
         for index, item in enumerate(data.get("line_items", [])):
             match = match_printed_code(item.get("hs_code_on_document"), lines_under)
-            if match is None or match.hs_code is None or session.get(LineReview, (document.id, index)) is not None:
+            if match is None or session.get(LineReview, (document.id, index)) is not None:
                 continue
-            session.add(LineReview(document_id=document.id, item_index=index, hs_code=match.hs_code,
-                                   note=PRINTED_NOTE))
+            if match.hs_code is not None:
+                code, note = match.hs_code, PRINTED_NOTE
+            else:  # several lines fit: take the subheading's "Other" line, marked to check
+                rows = session.execute(
+                    select(TariffLine.hs_code, TariffLine.description)
+                    .where(TariffLine.hs_code.startswith(match.subheading)).order_by(TariffLine.hs_code)
+                ).all()
+                code, note = other_line(match.printed, [(c, d or "") for c, d in rows]), OTHER_NOTE
+                if code is None:
+                    continue
+            session.add(LineReview(document_id=document.id, item_index=index, hs_code=code, note=note))
 
     @app.get("/shipments/{shipment_id}/documents/{document_id}/extraction", response_model=ExtractionOut)
     def get_extraction(shipment_id: str, document_id: str, session: SessionDep):
@@ -729,7 +738,7 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
     def _document_process(session: Session, document: Document, costs: DocumentEstimateRequest) -> Process:
         data = _extraction_data(session, document)
         stored = session.get(ShipmentProcess, document.shipment_id)
-        mode = stored.mode if stored else "sea"
+        mode = stored.mode if stored else (data.transport_mode or "sea")  # the user's choice, else the invoice's
         incoterm = costs.incoterm or data.incoterm
         checklist = (_document_checklist(session, document, DocumentChecklistRequest(incoterm=incoterm))
                      if _effective_codes(session, document) else None)

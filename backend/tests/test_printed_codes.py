@@ -2,7 +2,7 @@ import pytest
 
 from clearpath.extraction import LineItem
 from clearpath.main import get_extractor
-from clearpath.printed_codes import match_printed_code
+from clearpath.printed_codes import match_printed_code, other_line
 from tests.test_extraction import StubExtractor, sample_extraction, upload_invoice
 
 TARIFF = ["33041000", "85171310", "85171390", "85219010", "85219090"]
@@ -53,8 +53,10 @@ def test_printed_codes_feed_the_estimate_without_the_ai(client):
 
     assert client.post(f"{base}/extract").status_code == 200
     lines = client.get(f"{base}/classifications").json()
+    # 8517.13 fits two lines: the "Other" line is taken and marked to check.
     assert [(l["item_index"], l["review"]["hs_code"], l["review"]["note"]) for l in lines] == [
         (0, "33041000", "printed on the invoice"),
+        (1, "85171390", "printed on the invoice; the subheading's Other line"),
         (2, "85171390", "printed on the invoice"),
     ]
 
@@ -68,3 +70,20 @@ def test_printed_codes_feed_the_estimate_without_the_ai(client):
     assert client.post(f"{base}/extract").status_code == 200
     estimate = client.post(f"{base}/estimate").json()
     assert [line["hs_code"] for line in estimate["lines"]] == ["33041000", "85171310", "85171390"]
+
+
+@pytest.mark.parametrize(
+    ("printed", "lines", "expected"),
+    [
+        # The real 8517.62 lines: two "Other" lines, the one closer to the printed digits wins.
+        ("8517623200", [("85176200", "--Machines for the reception..."), ("85176210", "--- Router and Smart watch, SKD"),
+                        ("85176220", "--- ROUTER, SKD"), ("85176230", "Other"), ("85176290", "--- Other")], "85176230"),
+        ("8517629900", [("85176230", "Other"), ("85176290", "--- Other")], "85176290"),
+        # 8537.10: 8537.10.11 is not a line here; the closest digits (8537.10.10, solar charge controllers) are not used.
+        ("8537101190", [("85371000", "-BOARDS..."), ("85371010", "--- Solar charge coltroller"),
+                        ("85371020", "--- Distribution board"), ("85371090", "--- Other")], "85371090"),
+        ("8517130000", [("85171310", "--- Presented CKD or SKD"), ("85171320", "--- Smartphones")], None),
+    ],
+)
+def test_other_line(printed, lines, expected):
+    assert other_line(printed, lines) == expected

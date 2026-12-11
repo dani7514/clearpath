@@ -110,3 +110,18 @@ def test_process_uses_the_costs_typed_by_the_user(client, knowledge_for_api):
     assert f"{float(expected):,.2f} ETB" in payment["summary"]
     freight = next(s for s in process["stages"] if s["id"] == "freight")
     assert freight["who"] == "The supplier"
+
+
+def test_process_starts_on_the_mode_the_invoice_shows(client, knowledge_for_api):
+    from clearpath.main import get_extractor
+    from tests.test_extraction import StubExtractor, sample_extraction, upload_invoice
+
+    extraction = sample_extraction().model_copy(update={"transport_mode": "air"})
+    client.app.dependency_overrides[get_extractor] = lambda: StubExtractor(result=extraction)
+    shipment_id, document_id = upload_invoice(client)
+    base = f"/shipments/{shipment_id}/documents/{document_id}"
+    client.post(f"{base}/extract")
+
+    assert client.get(f"{base}/process").json()["mode"] == "air"
+    # The user's choice wins over the invoice.
+    assert client.put(f"{base}/process", json={"mode": "sea"}).json()["mode"] == "sea"

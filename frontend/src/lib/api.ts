@@ -92,6 +92,7 @@ export interface InvoiceData {
   freight_cost: number | null;
   insurance_cost: number | null;
   invoice_total: number | null;
+  transport_mode?: "sea" | "air" | "road" | null;
   line_items: LineItem[];
   warnings: string[];
 }
@@ -501,3 +502,10 @@ export function getLatestRates(): Promise<ExchangeRate[]> {
 
 /** The note the API stores on an HS code taken from the invoice (backend printed_codes.py). */
 export const PRINTED_NOTE = "printed on the invoice";
+/** A printed code that fits several lines: the subheading's "Other" line was taken, for the user to check. */
+export const PRINTED_OTHER_NOTE = "printed on the invoice; the subheading's Other line";
+
+/** True when the line's code came from the invoice (exactly, or as the subheading's "Other" line). */
+export function fromInvoice(note: string | null | undefined): boolean {
+  return note === PRINTED_NOTE || note === PRINTED_OTHER_NOTE;
+}

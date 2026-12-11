@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import HsCodePicker from "@/components/HsCodePicker";
 import { Badge, cx, formatCode, Icon, Spinner } from "@/components/ui";
-import { clearHsCodeReview, PRINTED_NOTE, reviewHsCode, type LineClassification } from "@/lib/api";
+import { clearHsCodeReview, fromInvoice as isFromInvoice, PRINTED_OTHER_NOTE, reviewHsCode, type LineClassification } from "@/lib/api";
 
 const CONFIDENCE_TONE = { high: "green", medium: "amber", low: "red" } as const;
 
@@ -28,7 +28,8 @@ export default function HsCodeCell({ shipmentId, documentId, index, line, printe
   const suggestion = line?.result ?? null;
   const review = line?.review ?? null;
   const changed = review && suggestion && suggestion.hs_code !== review.hs_code;
-  const fromInvoice = review?.note === PRINTED_NOTE;
+  const fromInvoice = isFromInvoice(review?.note);
+  const otherLine = review?.note === PRINTED_OTHER_NOTE;
   const printedDigits = printedCode?.replace(/\D/g, "") ?? "";
 
   async function act(action: () => Promise<unknown>) {
@@ -106,10 +107,16 @@ export default function HsCodeCell({ shipmentId, documentId, index, line, printe
 
       {review && fromInvoice ? (
         <Badge
-          tone="neutral"
-          title={`Printed on the invoice as ${printedCode ?? "this code"}${changed ? `; AI suggested ${formatCode(suggestion!.hs_code)}` : ""}`}
+          tone={otherLine ? "amber" : "neutral"}
+          title={
+            (otherLine
+              ? `Printed on the invoice as ${printedCode ?? "this code"}, which fits more than one Ethiopian line. ` +
+                `The "Other" line was taken because the narrower lines name specific goods: check it with the pencil`
+              : `Printed on the invoice as ${printedCode ?? "this code"}`) +
+            (changed ? `; AI suggested ${formatCode(suggestion!.hs_code)}` : "")
+          }
         >
-          {changed ? "Invoice ≠ AI" : "From invoice"}
+          {changed ? "Invoice ≠ AI" : otherLine ? "From invoice · check" : "From invoice"}
         </Badge>
       ) : review ? (
         <Badge tone="blue" title={changed ? `AI suggested ${formatCode(suggestion!.hs_code)}` : "Confirmed by you"}>

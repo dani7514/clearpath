@@ -4,7 +4,7 @@ import { Fragment, useState } from "react";
 
 import HsCodeCell from "@/components/HsCodeCell";
 import { amount, Badge, Button, Card, ErrorNote, Field, formatCode, Icon, StepHeader, type StepState } from "@/components/ui";
-import { PRINTED_NOTE, type Classification, type InvoiceData, type LineClassification } from "@/lib/api";
+import { fromInvoice as isFromInvoice, PRINTED_OTHER_NOTE, type Classification, type InvoiceData, type LineClassification } from "@/lib/api";
 
 function Reasoning({ result }: { result: Classification }) {
   return (
@@ -101,7 +101,8 @@ export default function LineItemsCard(props: Props) {
   const [open, setOpen] = useState<number | null>(null);
   const count = data.line_items.length;
   const coded = data.line_items.filter((_, i) => classifications[i]?.review || classifications[i]?.result).length;
-  const fromInvoice = data.line_items.filter((_, i) => classifications[i]?.review?.note === PRINTED_NOTE).length;
+  const fromInvoice = data.line_items.filter((_, i) => isFromInvoice(classifications[i]?.review?.note)).length;
+  const toCheck = data.line_items.filter((_, i) => classifications[i]?.review?.note === PRINTED_OTHER_NOTE).length;
   const reviewed = data.line_items.filter((_, i) => classifications[i]?.review).length - fromInvoice;
   const hasSuggestions = Object.values(classifications).some((line) => line.result);
 
@@ -114,7 +115,9 @@ export default function LineItemsCard(props: Props) {
       : fromInvoice > 0 && !hasSuggestions
         ? coded < count
           ? `${fromInvoice} of ${count} HS codes taken from the invoice. Pick the other ${count - coded} with the pencil: their printed code fits more than one Ethiopian line.`
-          : `All ${count} HS codes taken from the invoice. Check them, or ask the AI for a second opinion.`
+          : toCheck > 0
+            ? `All ${count} HS codes taken from the invoice. ${toCheck} printed code${toCheck === 1 ? " fits" : "s fit"} more than one Ethiopian line, so the "Other" line was used: check the lines marked "check".`
+            : `All ${count} HS codes taken from the invoice. Check them, or ask the AI for a second opinion.`
         : coded === 0
         ? `${count} line item${count === 1 ? "" : "s"} read from ${props.filename}. Next: suggest HS codes.`
         : `${coded} of ${count} coded · ${reviewed} reviewed. Confirm each code or correct it.`;

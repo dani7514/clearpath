@@ -40,6 +40,8 @@ These descriptions are later used to choose HS codes, so detail matters.
 - Numbers are plain numbers without thousands separators or currency symbols.
 - Currency is the ISO 4217 code (USD, EUR, CNY, AED, ...). Incoterm is the 3-letter code (FOB, CIF, EXW, ...).
 - Freight and insurance: fill them only when the document states them separately.
+- Transport mode: air, sea or road only when the document shows it (an airport or seaport of loading or \
+destination, "by air", "by sea", a vessel or flight); otherwise leave it empty.
 - Weights are in kilograms; convert if the document uses another unit and say so in warnings.
 - Add a warning for anything a customs officer would question: unreadable parts, missing currency \
 or incoterm, used or refurbished goods, vague descriptions.
@@ -76,6 +78,8 @@ class InvoiceExtraction(BaseModel):
     freight_cost: float | None = None
     insurance_cost: float | None = None
     invoice_total: float | None = None
+    transport_mode: Literal["sea", "air", "road"] | None = Field(
+        default=None, description="How the goods travel, only when the document shows it (ports, airports, vessel, flight)")
     line_items: list[LineItem] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
 

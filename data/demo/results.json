@@ -878,7 +878,7 @@
   "3633751c45a49080526b831b9a52aaa376e8733bed25e045fe2ad41983457290": {
    "filename": "sample-proforma-security-cameras.pdf",
    "extraction": {
-    "model": "gemini-3.8-flash",
+    "model": "gemini-3.1-flash-lite",
     "data": {
      "document_type": "proforma_invoice",
      "invoice_number": "EX-ET-20260521",
@@ -897,6 +897,7 @@
      "freight_cost": null,
      "insurance_cost": null,
      "invoice_total": 20562.0,
+     "transport_mode": "air",
      "line_items": [
       {
        "description": "IPC EX-IPC-T1E29-A",
@@ -905,7 +906,7 @@
        "unit_price": 19.0,
        "total_price": 456.0,
        "hs_code_on_document": "8525831000",
-       "country_of_origin": "China",
+       "country_of_origin": null,
        "net_weight_kg": null,
        "gross_weight_kg": null
       },
@@ -916,7 +917,7 @@
        "unit_price": 19.0,
        "total_price": 1140.0,
        "hs_code_on_document": "8525831000",
-       "country_of_origin": "China",
+       "country_of_origin": null,
        "net_weight_kg": null,
        "gross_weight_kg": null
       },
@@ -927,7 +928,7 @@
        "unit_price": 23.0,
        "total_price": 1380.0,
        "hs_code_on_document": "8525831000",
-       "country_of_origin": "China",
+       "country_of_origin": null,
        "net_weight_kg": null,
        "gross_weight_kg": null
       },
@@ -938,7 +939,7 @@
        "unit_price": 32.0,
        "total_price": 4480.0,
        "hs_code_on_document": "8525831000",
-       "country_of_origin": "China",
+       "country_of_origin": null,
        "net_weight_kg": null,
        "gross_weight_kg": null
       },
@@ -949,7 +950,7 @@
        "unit_price": 32.0,
        "total_price": 1920.0,
        "hs_code_on_document": "8525831000",
-       "country_of_origin": "China",
+       "country_of_origin": null,
        "net_weight_kg": null,
        "gross_weight_kg": null
       },
@@ -960,7 +961,7 @@
        "unit_price": 23.0,
        "total_price": 460.0,
        "hs_code_on_document": "8525831000",
-       "country_of_origin": "China",
+       "country_of_origin": null,
        "net_weight_kg": null,
        "gross_weight_kg": null
       },
@@ -971,7 +972,7 @@
        "unit_price": 32.0,
        "total_price": 1280.0,
        "hs_code_on_document": "8525831000",
-       "country_of_origin": "China",
+       "country_of_origin": null,
        "net_weight_kg": null,
        "gross_weight_kg": null
       },
@@ -982,7 +983,7 @@
        "unit_price": 14.5,
        "total_price": 580.0,
        "hs_code_on_document": "8525833000",
-       "country_of_origin": "China",
+       "country_of_origin": null,
        "net_weight_kg": null,
        "gross_weight_kg": null
       },
@@ -993,7 +994,7 @@
        "unit_price": 36.0,
        "total_price": 1440.0,
        "hs_code_on_document": "8521909090",
-       "country_of_origin": "China",
+       "country_of_origin": null,
        "net_weight_kg": null,
        "gross_weight_kg": null
       },
@@ -1004,7 +1005,7 @@
        "unit_price": 48.0,
        "total_price": 960.0,
        "hs_code_on_document": "8521909090",
-       "country_of_origin": "China",
+       "country_of_origin": null,
        "net_weight_kg": null,
        "gross_weight_kg": null
       },
@@ -1015,7 +1016,7 @@
        "unit_price": 106.0,
        "total_price": 530.0,
        "hs_code_on_document": "8521909090",
-       "country_of_origin": "China",
+       "country_of_origin": null,
        "net_weight_kg": null,
        "gross_weight_kg": null
       },
@@ -1026,7 +1027,7 @@
        "unit_price": 82.0,
        "total_price": 1640.0,
        "hs_code_on_document": "8544491100",
-       "country_of_origin": "China",
+       "country_of_origin": null,
        "net_weight_kg": null,
        "gross_weight_kg": null
       },
@@ -1037,7 +1038,7 @@
        "unit_price": 30.0,
        "total_price": 900.0,
        "hs_code_on_document": "8544491100",
-       "country_of_origin": "China",
+       "country_of_origin": null,
        "net_weight_kg": null,
        "gross_weight_kg": null
       },
@@ -1048,7 +1049,7 @@
        "unit_price": 14.5,
        "total_price": 174.0,
        "hs_code_on_document": "8517623200",
-       "country_of_origin": "China",
+       "country_of_origin": null,
        "net_weight_kg": null,
        "gross_weight_kg": null
       },
@@ -1059,7 +1060,7 @@
        "unit_price": 21.0,
        "total_price": 210.0,
        "hs_code_on_document": "8517623200",
-       "country_of_origin": "China",
+       "country_of_origin": null,
        "net_weight_kg": null,
        "gross_weight_kg": null
       },
@@ -1070,7 +1071,7 @@
        "unit_price": 50.5,
        "total_price": 1212.0,
        "hs_code_on_document": "8537101190",
-       "country_of_origin": "China",
+       "country_of_origin": null,
        "net_weight_kg": null,
        "gross_weight_kg": null
       },
@@ -1081,7 +1082,7 @@
        "unit_price": 116.0,
        "total_price": 1160.0,
        "hs_code_on_document": "8537101190",
-       "country_of_origin": "China",
+       "country_of_origin": null,
        "net_weight_kg": null,
        "gross_weight_kg": null
       },
@@ -1092,14 +1093,13 @@
        "unit_price": 160.0,
        "total_price": 640.0,
        "hs_code_on_document": "8537101190",
-       "country_of_origin": "China",
+       "country_of_origin": null,
        "net_weight_kg": null,
        "gross_weight_kg": null
       }
      ],
      "warnings": [
-      "Document marked as 'SAMPLE - FOR TESTING ONLY - FICTIONAL COMPANIES, MODELS AND BANK DETAILS'",
-      "Incoterm is FCA; freight and insurance costs are not stated on the invoice"
+      "Document explicitly states it is for testing/fictional purposes."
      ]
     }
    },
