@@ -72,7 +72,7 @@ export default function TaxesCard({ state, currency, inputs, onInputs, estimate,
   const stale =
     estimate !== null &&
     (Number(estimate.freight) !== Number(inputs.freight || 0) ||
-      Number(estimate.insurance) !== Number(inputs.insurance || 0) ||
+      (inputs.insurance.trim() !== "" && Number(estimate.insurance) !== Number(inputs.insurance)) ||
       (estimate.incoterm ?? "") !== inputs.incoterm.toUpperCase());
 
   const input = "w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm tabular-nums focus:border-emerald-600 focus:outline-none";
@@ -97,7 +97,7 @@ export default function TaxesCard({ state, currency, inputs, onInputs, estimate,
                 onChange={(e) => onInputs({ ...inputs, freight: e.target.value })} />
             </label>
             <label className="grid gap-1">
-              <span className="text-xs font-medium text-slate-500">Insurance ({currency})</span>
+              <span className="text-xs font-medium text-slate-500">Insurance (ETB)</span>
               <input className={input} inputMode="decimal" value={inputs.insurance} placeholder="0"
                 onChange={(e) => onInputs({ ...inputs, insurance: e.target.value })} />
             </label>
@@ -128,6 +128,7 @@ export default function TaxesCard({ state, currency, inputs, onInputs, estimate,
               <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900">{money(estimate.cif_etb)} <span className="text-sm font-normal text-slate-500">ETB</span></p>
               <p className="mt-0.5 text-xs text-slate-500">
                 {amount(estimate.cif_foreign)} {estimate.currency} × {Number(estimate.exchange_rate).toFixed(4)}
+                {Number(estimate.insurance) > 0 ? ` + insurance ${money(estimate.insurance)} ETB` : ""}
                 {estimate.rate_date ? ` · rate of ${estimate.rate_date}` : ""}
               </p>
             </div>
@@ -190,8 +191,8 @@ export default function TaxesCard({ state, currency, inputs, onInputs, estimate,
                           <td colSpan={TAX_ORDER.length + 3} className="px-5 pb-4 sm:px-6">
                             <div className="rounded-xl bg-slate-50 p-4 text-xs ring-1 ring-inset ring-slate-200">
                               <p className="text-slate-600">
-                                CIF = {amount(line.value)} + freight {amount(line.freight_share)} + insurance{" "}
-                                {amount(line.insurance_share)} = {amount(line.cif_foreign)} {estimate.currency} →{" "}
+                                CIF = ({amount(line.value)} + freight {amount(line.freight_share)}) {estimate.currency} ×{" "}
+                                {Number(estimate.exchange_rate).toFixed(4)} + insurance {money(line.insurance_share)} ETB ={" "}
                                 <span className="font-medium text-slate-900">{money(line.cif_etb)} ETB</span>
                               </p>
                               <table className="mt-2 w-full">

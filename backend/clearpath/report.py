@@ -199,9 +199,9 @@ def build_report(
     else:
         pdf.paragraph(
             f"Customs value: {amount(estimate.cif_foreign)} {estimate.currency} (goods {amount(estimate.goods_value)}"
-            f" + freight {amount(estimate.freight)} + insurance {amount(estimate.insurance)}) x "
-            f"{estimate.exchange_rate:.4f}" + (f" (rate of {estimate.rate_date})" if estimate.rate_date else "")
-            + f" = {birr(estimate.cif_etb)} ETB.", size=8.5,
+            f" + freight {amount(estimate.freight)}) x {estimate.exchange_rate:.4f}"
+            + (f" (rate of {estimate.rate_date})" if estimate.rate_date else "")
+            + f" + insurance {birr(estimate.insurance)} ETB = {birr(estimate.cif_etb)} ETB.", size=8.5,
         )
         pdf.ln(1)
         note = estimate.valuation

@@ -25,7 +25,7 @@ interface Props {
   error: string | null;
   demo: boolean;
   onFile: (file: File, reference: string) => void;
-  onManual: (invoice: ManualInvoice) => void;
+  onManual: (invoice: ManualInvoice, insuranceEtb: string) => void;
 }
 
 export default function UploadStep({ busy, error, demo, onFile, onManual }: Props) {

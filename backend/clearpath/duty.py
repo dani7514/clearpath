@@ -78,9 +78,9 @@ class LineEstimate(BaseModel):
     hs_code: str
     value: Decimal
     freight_share: Decimal
-    insurance_share: Decimal
-    cif_foreign: Decimal
-    cif_etb: Decimal
+    insurance_share: Decimal = Field(description="Birr")
+    cif_foreign: Decimal = Field(description="Value + freight, in the invoice currency (insurance is in birr)")
+    cif_etb: Decimal = Field(description="cif_foreign converted to birr, plus the insurance share")
     taxes: list[Tax]
     final_taxes: Decimal = Field(description="All taxes except withholding")
     withholding: Decimal
@@ -130,7 +130,7 @@ class EstimateError(ValueError):
 
 
 ASSUMPTIONS = [
-    "Customs value (CIF) = invoice value + freight + insurance, converted at the customs exchange rate.",
+    "Customs value (CIF) = (invoice value + freight) converted at the customs exchange rate, plus insurance in birr.",
     "Freight and insurance are shared between lines in proportion to their value.",
     "Excise base = CIF + duty; VAT base = CIF + duty + excise; surtax base = CIF + duty + excise + VAT.",
     "Withholding tax is 3% of CIF and can be credited against the importer's income tax.",
@@ -200,16 +200,21 @@ def estimate(
     *,
     freight: Decimal = Decimal(0),
     insurance: Decimal = Decimal(0),
+    insurance_foreign: Decimal = Decimal(0),
     incoterm: str | None = None,
     rate_date: str | None = None,
 ) -> Estimate:
-    """Estimate duties and taxes. `rates_for(hs_code)` returns the tariff rates, or None if unknown."""
+    """Estimate duties and taxes. `rates_for(hs_code)` returns the tariff rates, or None if unknown.
+
+    Freight is in the invoice currency. Insurance is in birr, as Ethiopian insurers charge it;
+    `insurance_foreign` (an amount printed on the invoice, in its currency) is converted and added to it."""
     if not items:
         raise EstimateError("There are no line items to estimate.")
     if exchange_rate <= 0:
         raise EstimateError("The exchange rate must be positive.")
-    if freight < 0 or insurance < 0:
+    if freight < 0 or insurance < 0 or insurance_foreign < 0:
         raise EstimateError("Freight and insurance cannot be negative.")
+    insurance = money(insurance + insurance_foreign * exchange_rate)
 
     resolved: list[tuple[EstimateItem, Rates]] = []
     problems = []
@@ -233,8 +238,8 @@ def estimate(
     for index, ((item, rates), freight_share, insurance_share) in enumerate(
         zip(resolved, freight_shares, insurance_shares)
     ):
-        cif_foreign = item.value + freight_share + insurance_share
-        cif_etb = money(cif_foreign * exchange_rate)
+        cif_foreign = item.value + freight_share
+        cif_etb = money(cif_foreign * exchange_rate) + insurance_share
         taxes = line_taxes(cif_etb, rates)
         withholding = sum((t.amount for t in taxes if t.code == "withholding"), Decimal(0))
         final = sum((t.amount for t in taxes if t.code != "withholding"), Decimal(0))
@@ -265,11 +270,11 @@ def estimate(
         goods_value=goods_value,
         freight=freight,
         insurance=insurance,
-        cif_foreign=goods_value + freight + insurance,
+        cif_foreign=goods_value + freight,
         cif_etb=cif_etb,
         valuation=ValuationNote(
             invoice_value=money(goods_value), external_freight=money(freight), internal_freight=money(Decimal(0)),
-            insurance=money(insurance * exchange_rate), other_costs=money(Decimal(0)), customs_value=cif_etb,
+            insurance=insurance, other_costs=money(Decimal(0)), customs_value=cif_etb,
         ),
         lines=lines,
         totals=totals,

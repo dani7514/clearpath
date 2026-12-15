@@ -78,13 +78,31 @@ def test_full_estimate_converts_allocates_and_totals():
 
 def test_valuation_note_shows_insurance_in_birr_with_two_decimals():
     items = [EstimateItem(description="Smartphone", hs_code="85171390", value=D("20"))]
-    note = estimate(items, TARIFF.get, "usd", D("100"), freight=D("3"), insurance=D("0.5"), incoterm="FOB").valuation
+    note = estimate(items, TARIFF.get, "usd", D("100"), freight=D("3"), insurance=D("50"), incoterm="FOB").valuation
     assert note.invoice_value == D("20.00") and note.external_freight == D("3.00")
-    assert note.insurance == D("50.00")  # 0.5 USD x 100
+    assert note.insurance == D("50.00")
     assert note.internal_freight == D("0.00") and note.other_costs == D("0.00")
     assert note.customs_value == D("2350.00")
     assert [str(v) for v in (note.external_freight, note.internal_freight, note.insurance, note.other_costs)] == [
         "3.00", "0.00", "50.00", "0.00"]
+
+
+def test_insurance_is_in_birr_and_added_after_conversion():
+    items = [
+        EstimateItem(description="Lipstick", hs_code="33041000", value=D("10")),
+        EstimateItem(description="Smartphone", hs_code="85171390", value=D("30")),
+    ]
+    result = estimate(items, TARIFF.get, "USD", D("100"), freight=D("4"), insurance=D("200"), incoterm="FOB")
+    lipstick, phone = result.lines
+    # 200 birr of insurance shared 1 : 3, added to (value + freight) x 100.
+    assert (lipstick.insurance_share, phone.insurance_share) == (D("50.00"), D("150.00"))
+    assert (lipstick.cif_foreign, lipstick.cif_etb) == (D("11.00"), D("1150.00"))
+    assert (phone.cif_foreign, phone.cif_etb) == (D("33.00"), D("3450.00"))
+    assert result.cif_foreign == D("44") and result.cif_etb == D("4600.00") and result.insurance == D("200.00")
+
+    # Insurance printed on the invoice is in its currency: converted, then added the same way.
+    printed = estimate(items, TARIFF.get, "USD", D("100"), freight=D("4"), insurance_foreign=D("2"), incoterm="FOB")
+    assert printed.insurance == D("200.00") and printed.cif_etb == D("4600.00")
 
 
 @pytest.mark.parametrize(

@@ -693,7 +693,9 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         return _estimate(
             session, data.currency, items,
             freight=body.freight if body.freight is not None else decimal_or_zero(data.freight_cost),
-            insurance=body.insurance if body.insurance is not None else decimal_or_zero(data.insurance_cost),
+            # Typed insurance is in birr; an amount printed on the invoice is in its currency.
+            **({"insurance": body.insurance} if body.insurance is not None
+               else {"insurance_foreign": decimal_or_zero(data.insurance_cost)}),
             incoterm=body.incoterm or data.incoterm,
         )
 

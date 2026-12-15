@@ -48,10 +48,11 @@ function codeOf(line: LineClassification | undefined): string | null {
   return line?.review?.hs_code ?? line?.result?.hs_code ?? null;
 }
 
-function toInputs(data: InvoiceData): CostInputs {
+function toInputs(data: InvoiceData, insuranceEtb = ""): CostInputs {
   return {
     freight: data.freight_cost?.toString() ?? "",
-    insurance: data.insurance_cost?.toString() ?? "",
+    // Insurance is typed in birr. Left empty, the estimate uses any amount printed on the invoice, converted.
+    insurance: insuranceEtb,
     incoterm: data.incoterm ?? "",
   };
 }
@@ -59,7 +60,7 @@ function toInputs(data: InvoiceData): CostInputs {
 function toOptions(inputs: CostInputs) {
   return {
     freight: inputs.freight.trim() || "0",
-    insurance: inputs.insurance.trim() || "0",
+    insurance: inputs.insurance.trim() || undefined,
     incoterm: inputs.incoterm.trim() || undefined,
   };
 }
@@ -164,8 +165,8 @@ export default function Workspace() {
   }
 
   /** Show a freshly read or typed-in invoice and work out what can be worked out. */
-  async function open(current: Loaded) {
-    const startInputs = toInputs(current.data);
+  async function open(current: Loaded, insuranceEtb = "") {
+    const startInputs = toInputs(current.data, insuranceEtb);
     setInputs(startInputs);
     setLines({});
     setEstimate(null);
@@ -193,13 +194,13 @@ export default function Workspace() {
     }
   }
 
-  async function handleManual(invoice: ManualInvoice) {
+  async function handleManual(invoice: ManualInvoice, insuranceEtb: string) {
     setUploadError(null);
     try {
       setUploadBusy("Saving your goods…");
       const shipment = await createShipment();
       const { document, extraction } = await createManualInvoice(shipment.id, invoice);
-      await open({ shipmentId: shipment.id, reference: shipment.reference, document, data: extraction.data });
+      await open({ shipmentId: shipment.id, reference: shipment.reference, document, data: extraction.data }, insuranceEtb);
     } catch (err) {
       setUploadError(message(err, "Could not save the goods."));
     } finally {
