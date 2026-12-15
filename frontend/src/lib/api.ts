@@ -161,6 +161,15 @@ export interface LineEstimate {
   total_payable: string;
 }
 
+export interface ValuationNote {
+  invoice_value: string; // invoice currency
+  external_freight: string; // invoice currency
+  internal_freight: string; // birr
+  insurance: string; // birr
+  other_costs: string; // birr
+  customs_value: string; // birr
+}
+
 export interface Estimate {
   currency: string;
   exchange_rate: string;
@@ -171,6 +180,8 @@ export interface Estimate {
   insurance: string;
   cif_foreign: string;
   cif_etb: string;
+  /** The costs that make up the customs value, as on the eCMS valuation note. */
+  valuation: ValuationNote;
   lines: LineEstimate[];
   totals: { code: string; name: string; amount: string }[];
   final_taxes: string;

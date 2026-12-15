@@ -76,6 +76,17 @@ def test_full_estimate_converts_allocates_and_totals():
     assert any("insurance" in w for w in result.warnings)
 
 
+def test_valuation_note_shows_insurance_in_birr_with_two_decimals():
+    items = [EstimateItem(description="Smartphone", hs_code="85171390", value=D("20"))]
+    note = estimate(items, TARIFF.get, "usd", D("100"), freight=D("3"), insurance=D("0.5"), incoterm="FOB").valuation
+    assert note.invoice_value == D("20.00") and note.external_freight == D("3.00")
+    assert note.insurance == D("50.00")  # 0.5 USD x 100
+    assert note.internal_freight == D("0.00") and note.other_costs == D("0.00")
+    assert note.customs_value == D("2350.00")
+    assert [str(v) for v in (note.external_freight, note.internal_freight, note.insurance, note.other_costs)] == [
+        "3.00", "0.00", "50.00", "0.00"]
+
+
 @pytest.mark.parametrize(
     "incoterm, freight, insurance, expected",
     [

@@ -34,6 +34,39 @@ interface Props {
   onRecalculate: () => void;
 }
 
+/** The eCMS valuation note: freight in the invoice currency, local costs in birr, all with two decimals. */
+function ValuationNoteTable({ estimate }: { estimate: Estimate }) {
+  const note = estimate.valuation;
+  const rows: [string, string, string][] = [
+    ["Invoice value", note.invoice_value, estimate.currency],
+    ["External freight", note.external_freight, estimate.currency],
+    ["Internal freight", note.internal_freight, "ETB"],
+    ["Insurance", note.insurance, "ETB"],
+    ["Other costs", note.other_costs, "ETB"],
+  ];
+  return (
+    <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
+      <p className="text-xs font-medium text-slate-500">Valuation note</p>
+      <dl className="mt-2 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2">
+        {rows.map(([label, value, currency]) => (
+          <div key={label} className="flex items-baseline justify-between gap-4">
+            <dt className="text-slate-600">{label}</dt>
+            <dd className="tabular-nums text-slate-900">
+              {money(value)} <span className="text-xs text-slate-500">{currency}</span>
+            </dd>
+          </div>
+        ))}
+        <div className="flex items-baseline justify-between gap-4 font-medium">
+          <dt className="text-slate-900">Customs value (CIF)</dt>
+          <dd className="tabular-nums text-slate-900">
+            {money(note.customs_value)} <span className="text-xs font-normal text-slate-500">ETB</span>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
 export default function TaxesCard({ state, currency, inputs, onInputs, estimate, busy, error, blocked, onRecalculate }: Props) {
   const [open, setOpen] = useState<number | null>(null);
   const stale =
@@ -113,6 +146,8 @@ export default function TaxesCard({ state, currency, inputs, onInputs, estimate,
               </p>
             </div>
           </div>
+
+          <ValuationNoteTable estimate={estimate} />
 
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

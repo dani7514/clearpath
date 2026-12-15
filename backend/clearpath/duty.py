@@ -93,6 +93,18 @@ class TaxTotal(BaseModel):
     amount: Decimal
 
 
+class ValuationNote(BaseModel):
+    """The costs that make up the customs value, as on the eCMS valuation note. Insurance is bought from an
+    insurer in Ethiopia, so it is shown in Birr; internal freight and other costs are not entered yet (zero)."""
+
+    invoice_value: Decimal = Field(description="In the invoice currency")
+    external_freight: Decimal = Field(description="In the invoice currency")
+    internal_freight: Decimal = Field(description="Birr")
+    insurance: Decimal = Field(description="Birr")
+    other_costs: Decimal = Field(description="Birr")
+    customs_value: Decimal = Field(description="Birr")
+
+
 class Estimate(BaseModel):
     currency: str
     exchange_rate: Decimal = Field(description="Birr per 1 unit of the currency")
@@ -103,6 +115,7 @@ class Estimate(BaseModel):
     insurance: Decimal
     cif_foreign: Decimal
     cif_etb: Decimal
+    valuation: ValuationNote
     lines: list[LineEstimate]
     totals: list[TaxTotal]
     final_taxes: Decimal
@@ -243,6 +256,7 @@ def estimate(
     goods_value = sum(values, Decimal(0))
     final_taxes = sum((line.final_taxes for line in lines), Decimal(0))
     withholding = sum((line.withholding for line in lines), Decimal(0))
+    cif_etb = sum((line.cif_etb for line in lines), Decimal(0))
     return Estimate(
         currency=currency.upper(),
         exchange_rate=exchange_rate,
@@ -252,7 +266,11 @@ def estimate(
         freight=freight,
         insurance=insurance,
         cif_foreign=goods_value + freight + insurance,
-        cif_etb=sum((line.cif_etb for line in lines), Decimal(0)),
+        cif_etb=cif_etb,
+        valuation=ValuationNote(
+            invoice_value=money(goods_value), external_freight=money(freight), internal_freight=money(Decimal(0)),
+            insurance=money(insurance * exchange_rate), other_costs=money(Decimal(0)), customs_value=cif_etb,
+        ),
         lines=lines,
         totals=totals,
         final_taxes=final_taxes,

@@ -204,6 +204,21 @@ def build_report(
             + f" = {birr(estimate.cif_etb)} ETB.", size=8.5,
         )
         pdf.ln(1)
+        note = estimate.valuation
+        pdf.paragraph("Valuation note", size=8.5, style="B")
+        pdf.grid(
+            [
+                ["Item", "Amount"],
+                ["Invoice value", f"{birr(note.invoice_value)} {estimate.currency}"],
+                ["External freight", f"{birr(note.external_freight)} {estimate.currency}"],
+                ["Internal freight", f"{birr(note.internal_freight)} ETB"],
+                ["Insurance", f"{birr(note.insurance)} ETB"],
+                ["Other costs", f"{birr(note.other_costs)} ETB"],
+                ["Customs value (CIF)", f"{birr(note.customs_value)} ETB"],
+            ],
+            widths=(130, 50), right_columns=(1,),
+        )
+        pdf.ln(1)
         total_rows = [["Tax", "Amount"]] + [[t.name, birr(t.amount)] for t in estimate.totals]
         total_rows += [["Taxes (excluding withholding)", birr(estimate.final_taxes)],
                        ["Total to pay", birr(estimate.total_payable)]]
