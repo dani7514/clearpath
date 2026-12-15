@@ -38,6 +38,12 @@ CARRIERS: dict[str, Carrier] = {c.id: c for c in [
     Carrier("one", "Ocean Network Express (ONE)", "sea", "https://www.one-line.com/"),
     Carrier("evergreen", "Evergreen", "sea", "https://www.evergreen-line.com/"),
     Carrier("oocl", "OOCL", "sea", "https://www.oocl.com/"),
+    Carrier("pil", "PIL (Pacific International Lines)", "sea", "https://www.pilship.com/"),
+    Carrier("yang-ming", "Yang Ming", "sea", "https://www.yangming.com/"),
+    Carrier("zim", "ZIM", "sea", "https://www.zim.com/"),
+    Carrier("hmm", "HMM", "sea", "https://www.hmm21.com/"),
+    Carrier("gold-star", "Gold Star Line", "sea", "https://www.goldstarline.com/"),
+    Carrier("wan-hai", "Wan Hai Lines", "sea", "https://www.wanhai.com/"),
     Carrier("ethiopian", "Ethiopian Airlines Cargo", "air", "https://cargo.ethiopianairlines.com/"),
     Carrier("emirates", "Emirates SkyCargo", "air", "https://www.skycargo.com/"),
     Carrier("qatar", "Qatar Airways Cargo", "air", "https://www.qrcargo.com/"),
@@ -65,11 +71,18 @@ CONTAINER_OWNERS = {
     "ONEU": "one",
     "EGLV": "evergreen", "EMCU": "evergreen", "EISU": "evergreen",
     "OOLU": "oocl", "OOCU": "oocl",
+    "PCIU": "pil",
+    "YMLU": "yang-ming", "YMMU": "yang-ming",
+    "ZIMU": "zim", "ZCSU": "zim",
+    "HDMU": "hmm", "HMMU": "hmm",
+    "GSLU": "gold-star",
+    "WHLU": "wan-hai", "WHSU": "wan-hai",
 }
 
 # Bills of lading of the big lines usually start with the line's SCAC code.
 BL_PREFIXES = {"MAEU": "maersk", "MEDU": "msc", "CMDU": "cma-cgm", "COSU": "cosco", "HLCU": "hapag-lloyd",
-               "ONEY": "one", "EGLV": "evergreen", "OOLU": "oocl"}
+               "ONEY": "one", "EGLV": "evergreen", "OOLU": "oocl", "PCIU": "pil", "YMLU": "yang-ming",
+               "ZIMU": "zim", "HDMU": "hmm", "GSLU": "gold-star"}
 
 
 class TrackingError(ValueError):

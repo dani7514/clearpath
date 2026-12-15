@@ -14,6 +14,7 @@ def test_container_check_digit_matches_iso_6346():
         ("17612345675", "176-12345675", "awb", "emirates"),
         ("999-00000000", "999-00000000", "awb", "air-china"),
         ("csqu 305438-3", "CSQU3054383", "container", None),  # a leasing company's container: no line
+        ("PCIU9576208", "PCIU9576208", "container", "pil"),  # PIL, a line common on the Djibouti route
         ("MSCU1234566", "MSCU1234566", "container", "msc"),
         ("MEDUAB123456", "MEDUAB123456", "bill_of_lading", "msc"),
         ("ESL/ADD/2026/0042", "ESLADD20260042", "bill_of_lading", None),

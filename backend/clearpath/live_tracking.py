@@ -18,7 +18,9 @@ PROVIDER = "ShipsGo"
 
 # ClearPath carrier id -> ShipsGo SCAC (checked against GET /ocean/carriers: all ACTIVE).
 OCEAN_SCAC = {"eslse": "ESLU", "maersk": "MAEU", "msc": "MSCU", "cma-cgm": "CMDU", "cosco": "COSU",
-              "hapag-lloyd": "HLCU", "one": "ONEY", "evergreen": "EGLV", "oocl": "OOLU"}
+              "hapag-lloyd": "HLCU", "one": "ONEY", "evergreen": "EGLV", "oocl": "OOLU",
+              # Checked against ShipsGo's carrier list (GET /ocean/carriers), all ACTIVE on 2026-12-15.
+              "pil": "PCIU", "yang-ming": "YMLU", "zim": "ZIMU", "hmm": "HDMU", "gold-star": "GSLU", "wan-hai": "22AA"}
 
 STATUS_LABELS = {
     "NEW": "Waiting for the first check", "INPROGRESS": "Waiting for the carrier's data",
