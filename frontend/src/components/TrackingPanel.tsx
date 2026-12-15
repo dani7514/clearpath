@@ -44,7 +44,8 @@ function day(value: string | null): string {
 }
 
 /** The carrier's status for one number, and its events as a timeline. */
-function LiveDetails({ live, open, onToggle }: { live: LiveStatus; open: boolean; onToggle: () => void }) {
+function LiveDetails({ live, carrier, open, onToggle }: { live: LiveStatus; carrier: string | null; open: boolean; onToggle: () => void }) {
+  const waiting = (live.status === "NEW" || live.status === "INPROGRESS") && live.events.length === 0 && !live.error;
   const tone = live.status === "UNTRACKED" ? "red" : DONE_STATUSES.includes(live.status) ? "green" : "blue";
   return (
     <div className="basis-full rounded-lg bg-slate-50 px-3 py-2 text-xs">
@@ -64,6 +65,12 @@ function LiveDetails({ live, open, onToggle }: { live: LiveStatus; open: boolean
         )}
       </div>
       {live.error && <p className="mt-1 text-amber-800">{live.error}</p>}
+      {waiting && (
+        <p className="mt-1 text-slate-600">
+          {live.provider} is getting the data from {carrier ?? "the carrier"}. The route, arrival date and events appear
+          here once it has them, usually within a few hours; press Refresh to check again.
+        </p>
+      )}
       {open && (
         <ol className="mt-2 space-y-1.5 border-l border-slate-200 pl-3">
           {live.events.map((event, index) => (
@@ -237,7 +244,7 @@ export default function TrackingPanel({ shipmentId, documentId, options, process
                   </select>
                 )}
               </span>
-              {tracked.carrier_url && (
+              {tracked.carrier_url && !process.live_tracking && (
                 <a
                   href={tracked.carrier_url}
                   target="_blank"
@@ -270,12 +277,21 @@ export default function TrackingPanel({ shipmentId, documentId, options, process
                   Number copied: paste it into the tracking box on {tracked.carrier_name}&apos;s page.
                 </span>
               )}
-              {tracked.live && (
+              {tracked.live ? (
                 <LiveDetails
                   live={tracked.live}
+                  carrier={tracked.carrier_name}
                   open={timeline === tracked.number}
                   onToggle={() => setTimeline(timeline === tracked.number ? null : tracked.number)}
                 />
+              ) : (
+                process.live_tracking && (
+                  <p className="basis-full text-xs text-slate-500">
+                    {tracked.kind === "bill_of_lading" && !tracked.carrier_id
+                      ? "Pick the carrier to see this bill of lading's status here."
+                      : "No live status for this number: a shipment can follow at most 3 numbers live."}
+                  </p>
+                )
               )}
             </li>
           ))}
@@ -299,7 +315,7 @@ export default function TrackingPanel({ shipmentId, documentId, options, process
 
       <p className="mt-3 text-xs text-slate-500">
         {process.live_tracking
-          ? "Live status comes from ShipsGo and is checked every few hours. A bill of lading is tracked once its carrier is known. Track opens the carrier's own page."
+          ? "The status is shown here, from ShipsGo, and checked again every few hours. A bill of lading is followed once its carrier is known."
           : "ClearPath checks the number and opens the carrier's own tracking page; it does not fetch the status itself yet."}
       </p>
     </div>
