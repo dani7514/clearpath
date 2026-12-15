@@ -4,7 +4,7 @@ import { Fragment, useState } from "react";
 
 import CostHelp from "@/components/CostHelp";
 import { Button, Card, cx, ErrorNote, formatCode, Icon, money, amount, StepHeader, type StepState } from "@/components/ui";
-import type { Estimate } from "@/lib/api";
+import { cleanAmount, type Estimate } from "@/lib/api";
 
 export interface CostInputs {
   freight: string;
@@ -71,8 +71,8 @@ export default function TaxesCard({ state, currency, inputs, onInputs, estimate,
   const [open, setOpen] = useState<number | null>(null);
   const stale =
     estimate !== null &&
-    (Number(estimate.freight) !== Number(inputs.freight || 0) ||
-      (inputs.insurance.trim() !== "" && Number(estimate.insurance) !== Number(inputs.insurance)) ||
+    (Number(estimate.freight) !== Number(cleanAmount(inputs.freight) ?? 0) ||
+      (cleanAmount(inputs.insurance) !== undefined && Number(estimate.insurance) !== Number(cleanAmount(inputs.insurance))) ||
       (estimate.incoterm ?? "") !== inputs.incoterm.toUpperCase());
 
   const input = "w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm tabular-nums focus:border-emerald-600 focus:outline-none";

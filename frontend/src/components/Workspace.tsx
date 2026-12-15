@@ -11,6 +11,7 @@ import UploadStep from "@/components/UploadStep";
 import type { StepState } from "@/components/ui";
 import {
   classifyDocument,
+  cleanAmount,
   createManualInvoice,
   createShipment,
   downloadReport,
@@ -59,8 +60,8 @@ function toInputs(data: InvoiceData, insuranceEtb = ""): CostInputs {
 
 function toOptions(inputs: CostInputs) {
   return {
-    freight: inputs.freight.trim() || "0",
-    insurance: inputs.insurance.trim() || undefined,
+    freight: cleanAmount(inputs.freight) ?? "0",
+    insurance: cleanAmount(inputs.insurance),
     incoterm: inputs.incoterm.trim() || undefined,
   };
 }

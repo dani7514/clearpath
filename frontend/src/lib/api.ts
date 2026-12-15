@@ -30,13 +30,30 @@ export interface Shipment {
   documents: UploadedDocument[];
 }
 
+/** An amount as typed ("50,000.00", "1 200") as the API wants it ("50000.00"); undefined when empty. */
+export function cleanAmount(text: string): string | undefined {
+  const cleaned = text.replace(/[,\s]/g, "");
+  return cleaned === "" ? undefined : cleaned;
+}
+
+/** The API's error text; for validation errors, each field and why, e.g. "insurance: Input should be a valid decimal". */
+function errorDetail(detail: unknown): string | null {
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail) && detail.length) {
+    return detail
+      .map((e: { loc?: unknown[]; msg?: string }) => `${String(e.loc?.[e.loc.length - 1] ?? "value")}: ${e.msg ?? "invalid"}`)
+      .join("; ");
+  }
+  return null;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, init);
   if (!response.ok) {
     let message = `Request failed (${response.status})`;
     try {
       const body = await response.json();
-      if (typeof body.detail === "string") message = body.detail;
+      message = errorDetail(body.detail) ?? message;
     } catch {
       // keep the generic message
     }
@@ -276,7 +293,7 @@ export async function downloadReport(shipmentId: string, documentId: string, opt
     let message = `Report failed (${response.status})`;
     try {
       const body = await response.json();
-      if (typeof body.detail === "string") message = body.detail;
+      message = errorDetail(body.detail) ?? message;
     } catch {
       // keep the generic message
     }
