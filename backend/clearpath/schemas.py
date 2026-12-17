@@ -42,6 +42,11 @@ class ExchangeRateOut(ORMModel):
 
 class ShipmentCreate(BaseModel):
     reference: str | None = None
+    destination: str = Field(default="ET", min_length=2, max_length=2, description="ISO code of the importing country")
+
+
+class DestinationIn(BaseModel):
+    country: str = Field(min_length=2, max_length=2, description="ISO code of the importing country")
 
 
 class DocumentOut(ORMModel):
@@ -58,6 +63,7 @@ class ShipmentOut(ORMModel):
     reference: str | None
     status: str
     created_at: datetime
+    destination: str = "ET"
     documents: list[DocumentOut] = []
 
 

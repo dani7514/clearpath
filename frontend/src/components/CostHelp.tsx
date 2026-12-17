@@ -7,7 +7,8 @@ const INCLUDES_FREIGHT = ["CFR", "CPT"];
 const INCLUDES_NEITHER = ["EXW", "FCA", "FAS", "FOB"];
 
 const WHERE_FREIGHT = "the freight forwarder's or shipping line's quote or invoice";
-const WHERE_INSURANCE = "your insurance certificate or quote from an Ethiopian insurer";
+const whereInsurance = (country: string) =>
+  country === "Ethiopia" ? "your insurance certificate or quote from an Ethiopian insurer" : "your insurance certificate or quote";
 
 interface Hint {
   needed: boolean;
@@ -15,8 +16,9 @@ interface Hint {
 }
 
 /** What to enter for freight and insurance on a given Incoterm. */
-export function costHints(incoterm: string): { freight: Hint; insurance: Hint } {
+export function costHints(incoterm: string, country = "Ethiopia"): { freight: Hint; insurance: Hint } {
   const term = incoterm.trim().toUpperCase();
+  const WHERE_INSURANCE = whereInsurance(country);
   const included = (what: string): Hint => ({ needed: false, text: `already included in ${term} prices, leave ${what} empty` });
   if (INCLUDES_BOTH.includes(term) || DELIVERED.includes(term)) {
     return { freight: included("it"), insurance: included("it") };
@@ -37,8 +39,17 @@ export function costHints(incoterm: string): { freight: Hint; insurance: Hint } 
 }
 
 /** A short note under the freight and insurance fields, following the Incoterm. */
-export default function CostHelp({ incoterm, className }: { incoterm: string; className?: string }) {
-  const hints = costHints(incoterm);
+export default function CostHelp({
+  incoterm,
+  className,
+  country = "Ethiopia",
+}: {
+  incoterm: string;
+  className?: string;
+  /** The country the goods are imported into. */
+  country?: string;
+}) {
+  const hints = costHints(incoterm, country);
   const rows: [string, Hint][] = [
     ["Freight", hints.freight],
     ["Insurance", hints.insurance],
@@ -65,7 +76,7 @@ export default function CostHelp({ incoterm, className }: { incoterm: string; cl
       )}
       {DELIVERED.includes(incoterm.trim().toUpperCase()) && (
         <p className="pl-5 text-slate-500">
-          {incoterm.trim().toUpperCase()} prices may also include delivery inside Ethiopia, so the real customs value
+          {incoterm.trim().toUpperCase()} prices may also include delivery inside {country}, so the real customs value
           can be lower than this estimate.
         </p>
       )}

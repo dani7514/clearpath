@@ -95,22 +95,30 @@ interface Props {
   checklist: Checklist | null;
   error: string | null;
   blocked: string | null;
+  /** False for other countries: only the general list, no goods rules. */
+  ethiopia?: boolean;
 }
 
-export default function ChecklistCard({ state, data, checklist, error, blocked }: Props) {
+export default function ChecklistCard({ state, data, checklist, error, blocked, ethiopia = true }: Props) {
   return (
     <Card>
       <StepHeader
         number={3}
         state={state}
         title="Documents and permits"
-        description={blocked ?? "What the agencies and your bank will ask for, based on the HS codes."}
+        description={
+          blocked ??
+          (ethiopia
+            ? "What the agencies and your bank will ask for, based on the HS codes."
+            : "The documents customs usually asks for. Local permits are known for Ethiopia only.")
+        }
       />
       {(error || (checklist && !blocked)) && (
       <div className="space-y-6 px-5 py-5 sm:px-6">
         {error && <ErrorNote>{error}</ErrorNote>}
         {checklist && !blocked && (
           <>
+            {ethiopia && (
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">For these goods</h3>
               {checklist.goods.length === 0 ? (
@@ -131,6 +139,7 @@ export default function ChecklistCard({ state, data, checklist, error, blocked }
                 </p>
               )}
             </div>
+            )}
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">For every import</h3>
               <ul className="mt-3 space-y-3">

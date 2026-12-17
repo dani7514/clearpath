@@ -8,10 +8,14 @@ import ProcessCard from "@/components/ProcessCard";
 import SummaryPanel from "@/components/SummaryPanel";
 import TaxesCard, { type CostInputs } from "@/components/TaxesCard";
 import UploadStep from "@/components/UploadStep";
+import WorldDutyCard from "@/components/WorldDutyCard";
 import type { StepState } from "@/components/ui";
 import {
   classifyDocument,
   cleanAmount,
+  ETHIOPIA,
+  setDestination,
+  worldEstimateDocument,
   createManualInvoice,
   createShipment,
   downloadReport,
@@ -24,7 +28,9 @@ import {
   fromInvoice,
   uploadDocument,
   type Checklist,
+  type Country,
   type Estimate,
+  type WorldEstimate,
   type InvoiceData,
   type LineClassification,
   type ManualInvoice,
@@ -39,6 +45,8 @@ interface Loaded {
   reference: string | null;
   document: UploadedDocument;
   data: InvoiceData;
+  /** The country the goods are imported into. */
+  destination: Country;
 }
 
 function message(err: unknown, fallback: string): string {
@@ -89,6 +97,7 @@ export default function Workspace() {
 
   const [inputs, setInputs] = useState<CostInputs>({ freight: "", insurance: "", incoterm: "" });
   const [estimate, setEstimate] = useState<Estimate | null>(null);
+  const [world, setWorld] = useState<WorldEstimate | null>(null);
   const [estimating, setEstimating] = useState(false);
   const [estimateError, setEstimateError] = useState<string | null>(null);
 
@@ -138,19 +147,30 @@ export default function Workspace() {
       setChecklist(null);
     }
 
-    if (coded === current.data.line_items.length && coded > 0) {
+    const ethiopia = current.destination.code === ETHIOPIA;
+    if (coded === current.data.line_items.length && coded > 0 && (ethiopia || current.destination.duty_data)) {
       setEstimating(true);
       try {
-        setEstimate(await estimateDocument(shipmentId, document.id, toOptions(currentInputs)));
+        if (ethiopia) {
+          setEstimate(await estimateDocument(shipmentId, document.id, toOptions(currentInputs)));
+          setWorld(null);
+        } else {
+          setWorld(await worldEstimateDocument(shipmentId, document.id, toOptions(currentInputs)));
+          setEstimate(null);
+          // the process shows the duty once the tariff is downloaded
+          getProcess(shipmentId, document.id, toOptions(currentInputs)).then(setProcess).catch(() => undefined);
+        }
         setEstimateError(null);
       } catch (err) {
         setEstimate(null);
+        setWorld(null);
         setEstimateError(message(err, "Estimate failed."));
       } finally {
         setEstimating(false);
       }
     } else {
       setEstimate(null);
+      setWorld(null);
     }
   }
 
@@ -171,6 +191,8 @@ export default function Workspace() {
     setInputs(startInputs);
     setLines({});
     setEstimate(null);
+    setWorld(null);
+    setEstimateError(null);
     setChecklist(null);
     setProcess(null);
     setLoaded(current);
@@ -179,15 +201,15 @@ export default function Workspace() {
     await refresh(current, stored, startInputs);
   }
 
-  async function handleFile(file: File, reference: string) {
+  async function handleFile(file: File, reference: string, destination: Country) {
     setUploadError(null);
     try {
       setUploadBusy("Uploading…");
-      const shipment = await createShipment(reference.trim() || undefined);
+      const shipment = await createShipment(reference.trim() || undefined, destination.code);
       const document = await uploadDocument(shipment.id, file, "invoice");
       setUploadBusy("Reading the invoice…");
       const extraction = await extractDocument(shipment.id, document.id);
-      await open({ shipmentId: shipment.id, reference: shipment.reference, document, data: extraction.data });
+      await open({ shipmentId: shipment.id, reference: shipment.reference, document, data: extraction.data, destination });
     } catch (err) {
       setUploadError(message(err, "Upload failed."));
     } finally {
@@ -195,13 +217,17 @@ export default function Workspace() {
     }
   }
 
-  async function handleManual(invoice: ManualInvoice, insuranceEtb: string) {
+  async function handleManual(invoice: ManualInvoice, insuranceEtb: string, destination: Country) {
     setUploadError(null);
     try {
       setUploadBusy("Saving your goods…");
-      const shipment = await createShipment();
+      const shipment = await createShipment(undefined, destination.code);
       const { document, extraction } = await createManualInvoice(shipment.id, invoice);
-      await open({ shipmentId: shipment.id, reference: shipment.reference, document, data: extraction.data }, insuranceEtb);
+      const data = extraction.data;
+      await open(
+        { shipmentId: shipment.id, reference: shipment.reference, document, data, destination },
+        destination.code === ETHIOPIA ? insuranceEtb : (data.insurance_cost?.toString() ?? ""),
+      );
     } catch (err) {
       setUploadError(message(err, "Could not save the goods."));
     } finally {
@@ -232,6 +258,26 @@ export default function Workspace() {
     await refresh(loaded, next, inputs);
   }
 
+  async function handleDestination(destination: Country) {
+    if (!loaded || destination.code === loaded.destination.code) return;
+    try {
+      await setDestination(loaded.shipmentId, destination.code);
+    } catch (err) {
+      setEstimateError(message(err, "Could not change the country."));
+      return;
+    }
+    const next = { ...loaded, destination };
+    // Insurance is in birr for Ethiopia and in the invoice currency elsewhere: start again from the invoice.
+    const nextInputs = { ...inputs, insurance: destination.code === ETHIOPIA ? "" : (loaded.data.insurance_cost?.toString() ?? "") };
+    setLoaded(next);
+    setInputs(nextInputs);
+    setEstimate(null);
+    setWorld(null);
+    setEstimateError(null);
+    setChecklist(null);
+    await refresh(next, lines, nextInputs);
+  }
+
   async function handleRecalculate() {
     if (!loaded) return;
     await refresh(loaded, lines, inputs);
@@ -254,6 +300,7 @@ export default function Workspace() {
     setLoaded(null);
     setLines({});
     setEstimate(null);
+    setWorld(null);
     setChecklist(null);
     setProcess(null);
     setProcessError(null);
@@ -274,7 +321,8 @@ export default function Workspace() {
   const { data } = loaded;
   const typedIn = loaded.document.kind === "manual";
   const step1: StepState = reviewedCount === lineCount ? "done" : "active";
-  const step2: StepState = estimate ? "done" : allCoded ? "active" : "todo";
+  const ethiopia = loaded.destination.code === ETHIOPIA;
+  const step2: StepState = estimate || world ? "done" : allCoded ? "active" : "todo";
   const step3: StepState = checklist ? "done" : codedCount > 0 ? "active" : "todo";
 
   return (
@@ -292,24 +340,47 @@ export default function Workspace() {
           error={classifyError}
           onClassify={handleClassify}
           typedIn={typedIn}
+          destination={loaded.destination.name}
           aiAllowed={!(demo && typedIn)}
           onCodesChanged={handleCodesChanged}
         />
-        <TaxesCard
-          state={step2}
-          currency={data.currency ?? ""}
-          inputs={inputs}
-          onInputs={setInputs}
-          estimate={estimate}
-          busy={estimating}
-          error={estimateError}
-          blocked={allCoded ? null : `Needs an HS code on every line (${codedCount} of ${lineCount} so far).`}
-          onRecalculate={handleRecalculate}
-        />
+        {ethiopia ? (
+          <TaxesCard
+            state={step2}
+            currency={data.currency ?? ""}
+            inputs={inputs}
+            onInputs={setInputs}
+            estimate={estimate}
+            busy={estimating}
+            error={estimateError}
+            blocked={allCoded ? null : `Needs an HS code on every line (${codedCount} of ${lineCount} so far).`}
+            onRecalculate={handleRecalculate}
+          />
+        ) : (
+          <WorldDutyCard
+            state={step2}
+            country={loaded.destination.name}
+            currency={data.currency ?? ""}
+            inputs={inputs}
+            onInputs={setInputs}
+            estimate={world}
+            busy={estimating}
+            error={estimateError}
+            blocked={
+              !loaded.destination.duty_data
+                ? `No duty data for ${loaded.destination.name}: ask its customs or a customs broker for the rates.`
+                : allCoded
+                  ? null
+                  : `Needs an HS code on every line (${codedCount} of ${lineCount} so far).`
+            }
+            onRecalculate={handleRecalculate}
+          />
+        )}
         <ChecklistCard
           state={step3}
           data={data}
           checklist={checklist}
+          ethiopia={ethiopia}
           error={checklistError}
           blocked={codedCount > 0 ? null : "Appears once lines have HS codes."}
         />
@@ -332,6 +403,9 @@ export default function Workspace() {
           reviewedCount={reviewedCount}
           printedCount={printedCount}
           estimate={estimate}
+          world={world}
+          destination={loaded.destination}
+          onDestination={handleDestination}
           checklist={checklist}
           process={process}
           reporting={reporting}

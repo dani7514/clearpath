@@ -59,6 +59,12 @@ class Shipment(Base):
     documents: Mapped[list["Document"]] = relationship(
         back_populates="shipment", cascade="all, delete-orphan", order_by="Document.uploaded_at"
     )
+    destination_row: Mapped["ShipmentDestination | None"] = relationship(cascade="all, delete-orphan", lazy="joined")
+
+    @property
+    def destination(self) -> str:
+        """ISO country code of the country the goods are imported into (Ethiopia unless chosen)."""
+        return self.destination_row.country if self.destination_row else "ET"
 
 
 class Document(Base):
@@ -169,3 +175,38 @@ class DocumentFingerprint(Base):
 
     document_id: Mapped[str] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"), primary_key=True)
     sha256: Mapped[str] = mapped_column(String(64), index=True)
+
+
+class ShipmentDestination(Base):
+    """The country a shipment is imported into, when it is not Ethiopia (kept apart from shipments so existing
+    databases get it without a migration)."""
+
+    __tablename__ = "shipment_destinations"
+
+    shipment_id: Mapped[str] = mapped_column(ForeignKey("shipments.id", ondelete="CASCADE"), primary_key=True)
+    country: Mapped[str] = mapped_column(String(2))
+
+
+class WorldTariffRate(Base):
+    """A country's MFN duty rate for one 6-digit HS subheading, from WITS."""
+
+    __tablename__ = "world_tariff_rates"
+
+    reporter: Mapped[str] = mapped_column(String(3), primary_key=True)  # WITS reporter code
+    hs6: Mapped[str] = mapped_column(String(6), primary_key=True)
+    rate: Mapped[float] = mapped_column(Float)  # simple average, percent
+    min_rate: Mapped[float] = mapped_column(Float)
+    max_rate: Mapped[float] = mapped_column(Float)
+    lines: Mapped[int] = mapped_column(Integer)
+    non_ad_valorem: Mapped[int] = mapped_column(Integer)
+
+
+class WorldTariffLoad(Base):
+    """When a country's WITS tariff was downloaded, and for which year."""
+
+    __tablename__ = "world_tariff_loads"
+
+    reporter: Mapped[str] = mapped_column(String(3), primary_key=True)
+    year: Mapped[int] = mapped_column(Integer)
+    lines: Mapped[int] = mapped_column(Integer)
+    loaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

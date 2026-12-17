@@ -2,9 +2,10 @@
 
 import { useRef, useState } from "react";
 
+import CountrySelect from "@/components/CountrySelect";
 import ManualEntry from "@/components/ManualEntry";
 import { cx, ErrorNote, Icon, Spinner } from "@/components/ui";
-import type { ManualInvoice } from "@/lib/api";
+import { ETHIOPIA, type Country, type ManualInvoice } from "@/lib/api";
 
 const ACCEPT = "application/pdf,image/jpeg,image/png,image/webp";
 export const MAX_MB = 15;
@@ -24,15 +25,19 @@ interface Props {
   busy: string | null; // what is happening, e.g. "Uploading…", or null
   error: string | null;
   demo: boolean;
-  onFile: (file: File, reference: string) => void;
-  onManual: (invoice: ManualInvoice, insuranceEtb: string) => void;
+  onFile: (file: File, reference: string, destination: Country) => void;
+  onManual: (invoice: ManualInvoice, insuranceEtb: string, destination: Country) => void;
 }
+
+const ETHIOPIA_COUNTRY: Country = { code: ETHIOPIA, name: "Ethiopia", full: true, duty_data: true };
 
 export default function UploadStep({ busy, error, demo, onFile, onManual }: Props) {
   const [mode, setMode] = useState<"upload" | "manual">("upload");
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [reference, setReference] = useState("");
+  const [destination, setDestination] = useState<Country>(ETHIOPIA_COUNTRY);
+  const ethiopia = destination.code === ETHIOPIA;
   const [localError, setLocalError] = useState<string | null>(null);
 
   function accept(file: File | undefined) {
@@ -46,7 +51,7 @@ export default function UploadStep({ busy, error, demo, onFile, onManual }: Prop
       return;
     }
     setLocalError(null);
-    onFile(file, reference);
+    onFile(file, reference, destination);
   }
 
   async function loadSample(name: string) {
@@ -62,9 +67,23 @@ export default function UploadStep({ busy, error, demo, onFile, onManual }: Prop
           From invoice to customs estimate in minutes
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-base text-slate-600">
-          Upload a commercial invoice. ClearPath reads the line items, suggests HS codes from the official Ethiopian
-          tariff, estimates every tax in birr and lists the documents and permits you need.
+          {ethiopia
+            ? "Upload a commercial invoice. ClearPath reads the line items, suggests HS codes from the official Ethiopian tariff, estimates every tax in birr and lists the documents and permits you need."
+            : `Upload a commercial invoice. ClearPath reads the line items, suggests HS codes and estimates the customs duty in ${destination.name}.`}
         </p>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm">
+          <label htmlFor="destination" className="text-slate-600">
+            Importing into
+          </label>
+          <CountrySelect id="destination" value={destination.code} onChange={setDestination} disabled={busy !== null} />
+        </div>
+        {!ethiopia && (
+          <p className="mx-auto mt-2 max-w-xl text-xs text-slate-500">
+            {destination.duty_data
+              ? `For ${destination.name}: invoice reading, HS codes (the 6 digits every country shares), customs duty from the World Bank's tariff data, and the general steps. VAT, other taxes and local permits are covered for Ethiopia only.`
+              : `No duty data for ${destination.name}: invoice reading, HS codes (the 6 digits every country shares) and the general steps only.`}
+          </p>
+        )}
       </div>
 
       {demo && (
@@ -104,7 +123,12 @@ export default function UploadStep({ busy, error, demo, onFile, onManual }: Prop
       </div>
 
       {mode === "manual" ? (
-        <ManualEntry busy={busy !== null} error={error} onSubmit={onManual} />
+        <ManualEntry
+          busy={busy !== null}
+          error={error}
+          country={destination.name}
+          onSubmit={(invoice, insuranceEtb) => onManual(invoice, insuranceEtb, destination)}
+        />
       ) : (
       <>
       <div
@@ -200,8 +224,12 @@ export default function UploadStep({ busy, error, demo, onFile, onManual }: Prop
         {[
           ["Read", "Line items, values and Incoterm are read from the invoice."],
           ["Classify", "An agent picks 8-digit HS codes using the tariff's legal notes."],
-          ["Estimate", "Duty, excise, VAT, surtax and levies in birr, computed exactly."],
-          ["Prepare", "Permits and documents per agency, plus a PDF report."],
+          ethiopia
+            ? ["Estimate", "Duty, excise, VAT, surtax and levies in birr, computed exactly."]
+            : ["Estimate", "Customs duty from the country's tariff, computed exactly."],
+          ethiopia
+            ? ["Prepare", "Permits and documents per agency, plus a PDF report."]
+            : ["Prepare", "Documents and the clearance steps, plus a PDF report."],
         ].map(([title, text], index) => (
           <li key={title} className="rounded-xl bg-white/60 p-4 ring-1 ring-slate-200">
             <span className="text-xs font-semibold text-emerald-700">0{index + 1}</span>

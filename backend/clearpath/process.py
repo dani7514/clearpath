@@ -29,6 +29,12 @@ MODES: dict[Mode, str] = {
     "road": "Road, across a land border",
 }
 
+WORLD_MODES: dict[Mode, str] = {
+    "sea": "Sea, to the port of entry",
+    "air": "Air, to the airport of entry",
+    "road": "Road, across a land border",
+}
+
 TRANSPORT_DOCUMENT: dict[Mode, str] = {
     "sea": "Bill of lading (a multimodal or through bill of lading when the carrier delivers inland)",
     "air": "Air waybill, with you as consignee",
@@ -101,8 +107,8 @@ class Process(BaseModel):
     disclaimer: str = DISCLAIMER
 
 
-def _etb(value: Decimal) -> str:
-    return f"{value:,.2f} ETB"
+def _amount(value: Decimal, currency: str = "ETB") -> str:
+    return f"{value:,.2f} {currency}"
 
 
 def build_process(
@@ -112,11 +118,17 @@ def build_process(
     checklist: Checklist | None,
     total_to_pay: Decimal | None,
     progress: dict[str, tuple[date | None, str | None]] | None = None,
+    currency: str = "ETB",
+    destination: str | None = None,
 ) -> Process:
     """All stages for the shipment, with the user's progress applied.
 
-    progress maps a stage id to (date done, note) for the stages ticked off.
+    progress maps a stage id to (date done, note) for the stages ticked off. destination None is Ethiopia;
+    otherwise the name of the importing country, for a general process (total_to_pay is then the duty).
     """
+    if destination is not None:
+        stages = _world_stages(mode, (incoterm or "").strip().upper(), destination, total_to_pay, currency)
+        return _with_progress(stages, progress, mode, WORLD_MODES, blockers=[], sources=[])
     term = (incoterm or "").strip().upper()
     goods = checklist.goods if checklist else []
     permits = [r for r in goods if r.kind in ("permit", "conformity")]
@@ -211,7 +223,7 @@ def build_process(
         ),
         Stage(
             id="payment", phase="Clearance", title="Pay the duties and taxes", who="You, through your agent",
-            summary=(f"About {_etb(total_to_pay)} by this estimate; customs assesses the final amount."
+            summary=(f"About {_amount(total_to_pay)} by this estimate; customs assesses the final amount."
                      if total_to_pay is not None else
                      "Customs assesses the amount; the estimate here appears once every line has an HS code."),
             actions=[
@@ -224,6 +236,11 @@ def build_process(
         _release_stage(mode),
     ]
 
+    return _with_progress(stages, progress, mode, MODES, blockers=blockers, sources=SOURCES)
+
+
+def _with_progress(stages: list[Stage], progress: dict[str, tuple[date | None, str | None]] | None, mode: Mode,
+                   modes: dict[Mode, str], *, blockers: list[str], sources: list[ProcessSource]) -> Process:
     progress = progress or {}
     current = None
     for stage in stages:
@@ -235,9 +252,106 @@ def build_process(
             stage.status = "current"
     done = sum(stage.status == "done" for stage in stages)
     return Process(
-        mode=mode, mode_label=MODES[mode], modes=dict(MODES), stages=stages, done=done, total=len(stages),
-        current=current, blockers=blockers, sources=SOURCES,
+        mode=mode, mode_label=modes[mode], modes=dict(modes), stages=stages, done=done, total=len(stages),
+        current=current, blockers=blockers, sources=sources,
     )
+
+
+def _world_stages(mode: Mode, term: str, country: str, duty: Decimal | None, currency: str) -> list[Stage]:
+    """The usual sequence for an import into any country, without Ethiopian specifics."""
+    supplier_books = term and term not in FREIGHT_NOT_INCLUDED
+    return [
+        Stage(
+            id="deal", phase="Before shipping", title="Agree the deal with the supplier", who="You and the supplier",
+            summary="Fix what is bought, at what price, on which Incoterm, and how it is paid.",
+            actions=[
+                "Get a pro forma invoice with full product descriptions, quantities, unit prices and the Incoterm",
+                "Agree the payment method: letter of credit, documentary collection or advance payment",
+                "Check the HS codes and the duty here before you commit",
+            ],
+            documents=["Pro forma invoice"],
+        ),
+        Stage(
+            id="permits", phase="Before shipping", title="Check permits and standards",
+            who=f"{country} customs, or a licensed customs broker",
+            summary=f"Regulated goods may need a permit, registration or conformity certificate in {country} "
+                    "before they ship.",
+            actions=["Ask which permits apply to these HS codes", "Apply for them before the goods ship"],
+            typical="Days to weeks",
+        ),
+        Stage(
+            id="insurance", phase="Before shipping", title="Insure the cargo", who="An insurer",
+            summary="Insure the goods for the journey, unless the supplier does (CIF and CIP).",
+            actions=["Get a quote on the invoice value", "Keep the insurance certificate"],
+            documents=["Insurance certificate"], typical="1 to 2 days",
+        ),
+        Stage(
+            id="pay-supplier", phase="Before shipping", title="Pay the supplier", who="You and your bank",
+            summary="Pay, open the letter of credit or arrange the documentary collection, as agreed.",
+            actions=["Check any foreign currency or import registration rules at your bank"],
+            documents=["Payment confirmation or letter of credit"], typical="Days, depending on the bank",
+        ),
+        Stage(
+            id="freight", phase="Before shipping", title="Book the transport",
+            who="The supplier" if supplier_books else "You, or your freight forwarder",
+            summary=(f"On {term} the supplier books the main freight." if supplier_books else
+                     (f"On {term} you" if term else "Unless the supplier delivers, you") + " book the main freight."),
+            actions=(["Ask the supplier which carrier and routing they booked",
+                      f"Make sure the transport document names you as consignee and {country} as destination"]
+                     if supplier_books else
+                     ["Book with a carrier or freight forwarder to the port or airport of entry",
+                      "Tell the supplier the carrier and the pickup or loading details",
+                      "Keep the freight invoice: freight is usually part of the customs value"]),
+            documents=["Booking confirmation" if supplier_books else "Freight invoice"],
+        ),
+        Stage(
+            id="dispatch", phase="In transit", title="The supplier ships and sends the documents",
+            who="The supplier",
+            summary="The goods leave; the original documents come to you directly, or through the banks.",
+            actions=[
+                "Get the shipping details: vessel or flight, container or tracking numbers, expected arrival",
+                "Check every document against the pro forma: names, quantities, values and descriptions",
+                "Send copies to your customs broker straight away",
+            ],
+            documents=["Commercial invoice", "Packing list", TRANSPORT_DOCUMENT[mode].split(",")[0].split(" (")[0],
+                       "Certificate of origin"],
+            typical={"sea": "Weeks, by route", "air": "1 to 5 days", "road": "Days, by distance"}[mode],
+        ),
+        Stage(
+            id="declaration", phase="In transit", title="Lodge the goods declaration", who="Your customs broker",
+            summary=f"The broker lodges the declaration with {country}'s customs, often before the goods arrive.",
+            actions=["Give the broker the documents and the HS codes you confirmed here",
+                     "Check the declared values, HS codes and origin before it is submitted"],
+            documents=["Goods declaration"], typical="1 to 2 days with complete documents",
+        ),
+        Stage(
+            id="arrival", phase="In transit", title="Arrival at the port of entry",
+            who={"sea": "The shipping line", "air": "The airline", "road": "The trucking company"}[mode],
+            summary="The goods are unloaded and held under customs control until they are cleared.",
+            actions=["Get the arrival notice", "Move quickly: storage charges start after the free period"],
+        ),
+        Stage(
+            id="inspection", phase="Clearance", title="Customs checks the declaration", who=f"{country} customs",
+            summary="Customs may release the goods on the documents, check the documents, or inspect the goods.",
+            actions=["Be ready to answer questions on values and product specifications"],
+        ),
+        Stage(
+            id="payment", phase="Clearance", title="Pay the duties and taxes", who="You, through your broker",
+            summary=(f"Customs duty of about {_amount(duty, currency)} by this estimate, plus VAT and other taxes "
+                     "at import; customs assesses the final amount." if duty is not None else
+                     "Customs assesses the duty and taxes; the duty estimate here appears once every line has an "
+                     "HS code."),
+            actions=["Pay the assessed amount", "Keep the receipt"],
+            documents=["Customs assessment and payment receipt"], typical="Same day",
+        ),
+        Stage(
+            id="release", phase="Delivery", title="Release and collection", who="You and your broker",
+            summary="With the duties paid and any inspection done, customs releases the goods.",
+            actions=["Get the release note from customs", "Pay the port, warehouse and handling charges",
+                     "Collect the goods"],
+            documents=["Release note"], typical="1 to 2 days",
+        ),
+    ]
 
 
 def _freight_stage(mode: Mode, term: str) -> Stage:

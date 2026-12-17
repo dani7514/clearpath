@@ -1,7 +1,8 @@
 "use client";
 
+import CountrySelect from "@/components/CountrySelect";
 import { Button, Card, cx, ErrorNote, Icon, money } from "@/components/ui";
-import type { Checklist, Estimate, ShippingProcess } from "@/lib/api";
+import { ETHIOPIA, type Checklist, type Country, type Estimate, type ShippingProcess, type WorldEstimate } from "@/lib/api";
 
 interface Props {
   filename: string;
@@ -13,6 +14,10 @@ interface Props {
   /** Of those, codes taken from the invoice rather than confirmed by the user. */
   printedCount: number;
   estimate: Estimate | null;
+  /** Duty-only estimate, for a country other than Ethiopia. */
+  world: WorldEstimate | null;
+  destination: Country;
+  onDestination: (country: Country) => void;
   checklist: Checklist | null;
   process: ShippingProcess | null;
   reporting: boolean;
@@ -41,7 +46,8 @@ function Row({ done, label, detail }: { done: boolean; label: string; detail: st
 }
 
 export default function SummaryPanel(props: Props) {
-  const { estimate, checklist, process, lineCount, codedCount, reviewedCount, printedCount } = props;
+  const { estimate, world, destination, checklist, process, lineCount, codedCount, reviewedCount, printedCount } = props;
+  const ethiopia = destination.code === ETHIOPIA;
   const nextStage = process?.stages.find((stage) => stage.status === "current");
   const prohibited = checklist?.goods.filter((item) => item.kind === "prohibited") ?? [];
   const permits = checklist?.goods.filter((item) => item.kind === "permit") ?? [];
@@ -59,9 +65,41 @@ export default function SummaryPanel(props: Props) {
           </div>
         </div>
 
+        <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-3">
+          <label htmlFor="summary-destination" className="text-xs text-slate-500">
+            Importing into
+          </label>
+          <CountrySelect
+            id="summary-destination"
+            value={destination.code}
+            onChange={props.onDestination}
+            className="max-w-44 rounded-md border border-slate-200 bg-white px-2 py-1 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+          />
+        </div>
+
         <div className="border-b border-slate-100 bg-gradient-to-b from-emerald-50 to-white px-5 py-5">
-          <p className="text-xs font-medium text-emerald-800">Estimated total at customs</p>
-          {estimate ? (
+          <p className="text-xs font-medium text-emerald-800">
+            {ethiopia ? "Estimated total at customs" : `Estimated customs duty in ${destination.name}`}
+          </p>
+          {!ethiopia ? (
+            world ? (
+              <>
+                <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-slate-900">
+                  {money(world.duty, 0)}
+                  <span className="ml-1 text-base font-medium text-slate-500">{world.currency}</span>
+                </p>
+                <p className="mt-1 text-xs text-slate-500">Duty only: VAT and other taxes at import not included</p>
+              </>
+            ) : (
+              <p className="mt-1 text-sm text-slate-500">
+                {!destination.duty_data
+                  ? "No duty data for this country."
+                  : codedCount < lineCount
+                    ? "Appears once every line has an HS code."
+                    : "Calculating…"}
+              </p>
+            )
+          ) : estimate ? (
             <>
               <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-slate-900">
                 {money(estimate.total_payable, 0)}
@@ -103,11 +141,25 @@ export default function SummaryPanel(props: Props) {
                 : `${reviewedCount} of ${lineCount} confirmed by you`
             }
           />
-          <Row done={estimate !== null} label="Duties and taxes" detail={estimate ? `Rate of ${estimate.rate_date ?? "today"}` : "Not yet"} />
+          {ethiopia ? (
+            <Row done={estimate !== null} label="Duties and taxes" detail={estimate ? `Rate of ${estimate.rate_date ?? "today"}` : "Not yet"} />
+          ) : (
+            <Row
+              done={world !== null}
+              label="Customs duty"
+              detail={world ? `Rates of ${world.tariff_year ?? "WITS"}` : destination.duty_data ? "Not yet" : "No data"}
+            />
+          )}
           <Row
             done={checklist !== null}
             label="Documents and permits"
-            detail={checklist ? `${permits.length} agency permit${permits.length === 1 ? "" : "s"}` : "Not yet"}
+            detail={
+              checklist
+                ? ethiopia
+                  ? `${permits.length} agency permit${permits.length === 1 ? "" : "s"}`
+                  : "General list"
+                : "Not yet"
+            }
           />
           <Row
             done={process !== null && process.done === process.total}
@@ -138,8 +190,9 @@ export default function SummaryPanel(props: Props) {
         </div>
       </Card>
       <p className="px-1 text-xs leading-relaxed text-slate-500">
-        Estimates only. HS codes must be confirmed by a licensed customs agent; the Ethiopian Customs Commission makes
-        the final assessment.
+        {ethiopia
+          ? "Estimates only. HS codes must be confirmed by a licensed customs agent; the Ethiopian Customs Commission makes the final assessment."
+          : `Estimates only. HS codes must be confirmed by a licensed customs broker; ${destination.name}'s customs makes the final assessment.`}
       </p>
     </div>
   );

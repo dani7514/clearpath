@@ -27,7 +27,41 @@ export interface Shipment {
   reference: string | null;
   status: string;
   created_at: string;
+  /** ISO code of the country the goods are imported into. */
+  destination: string;
   documents: UploadedDocument[];
+}
+
+export const ETHIOPIA = "ET";
+
+export interface Country {
+  code: string;
+  name: string;
+  /** Full treatment (every tax, permits, process); otherwise duty only. */
+  full: boolean;
+  /** Whether duty rates exist for the country. */
+  duty_data: boolean;
+}
+
+let countriesPromise: Promise<Country[]> | null = null;
+
+/** Every country, Ethiopia first; loaded once. */
+export function getCountries(): Promise<Country[]> {
+  countriesPromise ??= request<Country[]>("/countries")
+    .then((list) => [...list.filter((c) => c.code === ETHIOPIA), ...list.filter((c) => c.code !== ETHIOPIA)])
+    .catch((err) => {
+      countriesPromise = null;
+      throw err;
+    });
+  return countriesPromise;
+}
+
+export function setDestination(shipmentId: string, country: string): Promise<Shipment> {
+  return request(`/shipments/${shipmentId}/destination`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ country }),
+  });
 }
 
 /** An amount as typed ("50,000.00", "1 200") as the API wants it ("50000.00"); undefined when empty. */
@@ -62,11 +96,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export function createShipment(reference?: string): Promise<Shipment> {
+export function createShipment(reference?: string, destination: string = ETHIOPIA): Promise<Shipment> {
   return request("/shipments", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ reference: reference || null }),
+    body: JSON.stringify({ reference: reference || null, destination }),
   });
 }
 
@@ -217,6 +251,53 @@ export interface EstimateOptions {
 
 export function estimateDocument(shipmentId: string, documentId: string, options: EstimateOptions): Promise<Estimate> {
   return request(`/shipments/${shipmentId}/documents/${documentId}/estimate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(options),
+  });
+}
+
+export interface WorldLine {
+  index: number;
+  description: string;
+  hs_code: string; // 6 digits
+  value: string;
+  freight_share: string;
+  insurance_share: string;
+  customs_value: string;
+  rate: string | null; // percent; null when the tariff has no rate
+  rate_min: string | null;
+  rate_max: string | null;
+  duty: string;
+  note: string | null;
+}
+
+/** Customs duty only, for a country other than Ethiopia (WITS rates), in the invoice currency. */
+export interface WorldEstimate {
+  country: string;
+  country_name: string;
+  currency: string;
+  incoterm: string | null;
+  valuation_basis: "CIF" | "FOB";
+  tariff_year: number | null;
+  goods_value: string;
+  freight: string;
+  insurance: string;
+  customs_value: string;
+  lines: WorldLine[];
+  duty: string;
+  warnings: string[];
+  assumptions: string[];
+  source_title: string;
+  source_url: string;
+}
+
+export function worldEstimateDocument(
+  shipmentId: string,
+  documentId: string,
+  options: EstimateOptions,
+): Promise<WorldEstimate> {
+  return request(`/shipments/${shipmentId}/documents/${documentId}/world-estimate`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(options),

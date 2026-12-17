@@ -36,7 +36,7 @@ export default function Header() {
           ))}
         </nav>
         <span className="ml-auto hidden text-xs text-slate-500 sm:block">
-          Import assistant for Ethiopia · estimates, not official assessments
+          Import assistant · estimates, not official assessments
         </span>
       </div>
     </header>

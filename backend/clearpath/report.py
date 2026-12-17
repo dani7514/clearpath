@@ -14,6 +14,7 @@ from clearpath.checklist import Checklist, Requirement
 from clearpath.duty import Estimate
 from clearpath.extraction import InvoiceExtraction
 from clearpath.process import Process
+from clearpath.world import WorldEstimate
 
 INK = (15, 23, 42)
 MUTED = (100, 116, 139)
@@ -125,7 +126,10 @@ def build_report(
     generated_at: datetime,
     process: Process | None = None,
     typed_in: bool = False,
+    world: WorldEstimate | None = None,
+    destination: str | None = None,
 ) -> bytes:
+    """destination None: an import into Ethiopia (estimate); otherwise the country's name (world estimate)."""
     pdf = Report(f"Import estimate - {filename}")
     pdf.alias_nb_pages()
     pdf.add_page()
@@ -139,6 +143,17 @@ def build_report(
         size=9, color=MUTED,
     )
 
+    if world is not None:
+        pdf.ln(3)
+        pdf.set_font("Helvetica", "B", 14)
+        pdf.set_text_color(*ACCENT)
+        pdf.cell(0, 8, text(f"Estimated customs duty in {world.country_name}: {birr(world.duty)} {world.currency}"),
+                 new_x="LMARGIN", new_y="NEXT")
+        pdf.paragraph(f"Duty only: VAT and other taxes at import are not included. Customs value "
+                      f"{birr(world.customs_value)} {world.currency} ({world.valuation_basis}).", size=9, color=MUTED)
+    elif destination is not None:
+        pdf.ln(2)
+        pdf.paragraph(f"Imported into {destination}.", size=9, color=MUTED)
     if estimate is not None:
         pdf.ln(3)
         pdf.set_font("Helvetica", "B", 14)
@@ -193,6 +208,34 @@ def build_report(
         pdf.bullets([f"#{i + 1}: {q}" for i, q in questions], size=8)
 
     # --- duties and taxes -----------------------------------------------------------
+    if destination is not None:
+        pdf.heading(f"3. Customs duty in {destination} ({world.currency if world else 'invoice currency'})")
+        if world is None:
+            pdf.paragraph(f"No estimate: {estimate_error or 'missing data'}.", color=DANGER)
+        else:
+            pdf.paragraph(
+                f"Customs value ({world.valuation_basis}): {birr(world.customs_value)} {world.currency} (goods "
+                f"{birr(world.goods_value)}" + ("" if world.valuation_basis == "FOB" else
+                f" + freight {birr(world.freight)} + insurance {birr(world.insurance)}") + ").", size=8.5,
+            )
+            pdf.ln(1)
+            rows = [["#", "HS code", "Customs value", "Rate", "Duty", "Note"]]
+            for line in world.lines:
+                rows.append([str(line.index + 1), code(line.hs_code), birr(line.customs_value),
+                             "-" if line.rate is None else f"{line.rate:g}%", birr(line.duty), line.note or ""])
+            rows.append(["", "", "", "Total", birr(world.duty), ""])
+            pdf.grid(rows, widths=(7, 20, 30, 15, 28, 80), right_columns=(2, 3, 4))
+            if world.warnings:
+                pdf.ln(1)
+                pdf.bullets([f"Warning: {w}" for w in world.warnings], size=8, color=DANGER)
+    else:
+        _ethiopian_estimate(pdf, estimate, estimate_error)
+
+    _rest(pdf, checklist, process, typed_in, estimate, world, destination)
+    return bytes(pdf.output())
+
+
+def _ethiopian_estimate(pdf: Report, estimate: Estimate | None, estimate_error: str | None) -> None:
     pdf.heading("3. Duties and taxes (ETB)")
     if estimate is None:
         pdf.paragraph(f"No estimate: {estimate_error or 'missing data'}.", color=DANGER)
@@ -238,6 +281,10 @@ def build_report(
             pdf.ln(1)
             pdf.bullets([f"Warning: {w}" for w in estimate.warnings], size=8, color=DANGER)
 
+
+
+def _rest(pdf: Report, checklist: Checklist, process: Process | None, typed_in: bool, estimate: Estimate | None,
+          world: WorldEstimate | None, destination: str | None) -> None:
     # --- checklist -------------------------------------------------------------------
     pdf.heading("4. Documents and permits")
 
@@ -264,6 +311,8 @@ def build_report(
     if checklist.goods:
         for requirement in checklist.goods:
             requirement_block(requirement)
+    elif destination is not None:
+        pass  # the permits of other countries are not known: see the general notes
     else:
         pdf.paragraph("No agency permits found for these HS codes.", size=9)
     if checklist.unclassified_lines:
@@ -300,13 +349,17 @@ def build_report(
         "The goods and their HS codes were typed in by the user; no AI was used." if typed_in else
         "Line items were read from the invoice by an AI model; HS codes marked 'AI' are suggestions, codes marked "
         "'reviewed' were confirmed by the user.",
+        f"Duty rates come from {world.source_title} ({world.source_url}); the duty is computed in code."
+        if world is not None else
+        "HS codes are given at the 6-digit level shared by every country; national tariff digits are not checked."
+        if destination is not None else
         "Rates come from the official tariff on the Ethiopian Electronic Single Window; taxes are computed in code.",
     ]
     if estimate is not None:
         notes += estimate.assumptions
+    if world is not None:
+        notes += world.assumptions
     pdf.bullets(notes, size=8, color=MUTED)
     pdf.ln(2)
     pdf.paragraph(checklist.disclaimer + " The HS codes must be confirmed by a licensed customs agent.",
                   size=8, color=MUTED, style="I")
-
-    return bytes(pdf.output())

@@ -184,7 +184,48 @@ class ChecklistBuilder:
             )
         return items
 
-    def build(self, lines: list[ChecklistLine], origin: str | None = None, incoterm: str | None = None) -> Checklist:
+    def world(self, destination: str, origin: str | None, incoterm: str | None) -> list[Requirement]:
+        """Documents for an import into another country. Its own permits are not known here."""
+        term = (incoterm or "").strip().upper()
+        documents = ["Commercial invoice", "Packing list", "Bill of lading, air waybill or truck waybill"]
+        if term in FREIGHT_NOT_INCLUDED:
+            documents.append(f"Freight invoice ({term} prices exclude the main freight)")
+        documents += ["Insurance certificate, if the cargo is insured", "Certificate of origin"]
+        return [
+            Requirement(
+                id="goods-declaration", kind="document", agency=f"{destination} customs",
+                title="Goods declaration", requirements=documents,
+                note=f"Lodged with {destination}'s customs, usually by a licensed customs broker.",
+                confidence="medium", sources=[],
+            ),
+            Requirement(
+                id="world-permits", kind="note", agency=f"{destination} customs and regulators",
+                title="Permits and standards for these goods",
+                requirements=[
+                    "Food, medicines, chemicals, radio and telecom equipment, vehicles and other regulated goods "
+                    f"often need an import permit, registration or certificate of conformity in {destination}",
+                    "Ask its customs or a licensed customs broker which apply, before the goods ship",
+                ],
+                note="ClearPath knows the permits for Ethiopia only.",
+                confidence="low", sources=[],
+            ),
+            Requirement(
+                id="origin-preference", kind="note", agency="Exporter's chamber of commerce",
+                title="Lower duty under a trade agreement",
+                requirements=[f"If {destination} has a trade agreement with the country of origin"
+                              + (f" ({origin})" if origin else "")
+                              + ", a certificate of origin can lower the duty. The estimate uses the general rate."],
+                confidence="low", sources=[],
+            ),
+        ]
+
+    def build(self, lines: list[ChecklistLine], origin: str | None = None, incoterm: str | None = None,
+              destination: str | None = None) -> Checklist:
+        """destination None: Ethiopia (full rules); otherwise the name of the importing country."""
+        if destination is not None:
+            return Checklist(general=self.world(destination, origin, incoterm), goods=[],
+                             unclassified_lines=[line.index for line in lines if not line.hs_code],
+                             disclaimer=DISCLAIMER)
         goods = []
         for rule in self.rules:
             matched = [line.index for line in lines if rule.matches(line)]

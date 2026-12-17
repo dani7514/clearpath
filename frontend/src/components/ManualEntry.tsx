@@ -42,9 +42,12 @@ interface Props {
   error: string | null;
   /** `insuranceEtb`: the insurance typed in birr, for the estimate (not part of the invoice). */
   onSubmit: (invoice: ManualInvoice, insuranceEtb: string) => void;
+  /** The country the goods are imported into. Outside Ethiopia insurance is in the invoice currency. */
+  country?: string;
 }
 
-export default function ManualEntry({ busy, error, onSubmit }: Props) {
+export default function ManualEntry({ busy, error, onSubmit, country = "Ethiopia" }: Props) {
+  const ethiopia = country === "Ethiopia";
   const [rates, setRates] = useState<ExchangeRate[]>([]);
   const [currency, setCurrency] = useState("USD");
   const [incoterm, setIncoterm] = useState("FOB");
@@ -89,7 +92,7 @@ export default function ManualEntry({ busy, error, onSubmit }: Props) {
       incoterm: incoterm || null,
       country_of_origin: origin.trim() || null,
       freight_cost: number(freight),
-      insurance_cost: null,
+      insurance_cost: ethiopia ? null : number(insurance),
       line_items: filled.map((row) => ({
         description: row.description.trim(),
         quantity: number(row.quantity),
@@ -97,7 +100,7 @@ export default function ManualEntry({ busy, error, onSubmit }: Props) {
         total_price: number(row.value)!,
         hs_code: codeOf(row),
       })),
-    }, insurance.trim());
+    }, ethiopia ? insurance.trim() : "");
   }
 
   const total = rows.reduce((sum, row) => sum + (number(row.value) ?? 0), 0);
@@ -141,10 +144,10 @@ export default function ManualEntry({ busy, error, onSubmit }: Props) {
           <input value={freight} onChange={(e) => setFreight(e.target.value)} inputMode="decimal" placeholder="0" className={`${input} mt-1`} />
         </label>
         <label className="text-xs text-slate-500">
-          Insurance (ETB)
+          Insurance ({ethiopia ? "ETB" : currency})
           <input value={insurance} onChange={(e) => setInsurance(e.target.value)} inputMode="decimal" placeholder="0" className={`${input} mt-1`} />
         </label>
-        <CostHelp incoterm={incoterm} className="sm:col-span-5" />
+        <CostHelp incoterm={incoterm} country={country} className="sm:col-span-5" />
       </div>
 
       <div className="px-5 py-4 sm:px-6">

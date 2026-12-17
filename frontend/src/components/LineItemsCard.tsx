@@ -94,6 +94,8 @@ interface Props {
   typedIn: boolean;
   /** False in the public demo for typed-in goods: the AI must not see the visitor's data. */
   aiAllowed: boolean;
+  /** The country the goods are imported into (Ethiopia unless chosen). */
+  destination?: string;
 }
 
 export default function LineItemsCard(props: Props) {
@@ -128,7 +130,11 @@ export default function LineItemsCard(props: Props) {
         number={1}
         state={props.state}
         title={props.typedIn ? "Your goods and HS codes" : "Line items and HS codes"}
-        description={description}
+        description={
+          props.destination && props.destination !== "Ethiopia"
+            ? `${description} For ${props.destination}, the first 6 digits apply; the last 2 are Ethiopia's own tariff lines.`
+            : description
+        }
         actions={
           props.aiAllowed && (
           <Button

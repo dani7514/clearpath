@@ -1,0 +1,1748 @@
+{
+ "source": "ISO 3166 (pycountry); WITS tariff reporters from the WITS data availability list",
+ "countries": [
+  {
+   "code": "AF",
+   "alpha3": "AFG",
+   "name": "Afghanistan",
+   "wits": "004",
+   "eu": false
+  },
+  {
+   "code": "AL",
+   "alpha3": "ALB",
+   "name": "Albania",
+   "wits": "008",
+   "eu": false
+  },
+  {
+   "code": "DZ",
+   "alpha3": "DZA",
+   "name": "Algeria",
+   "wits": "012",
+   "eu": false
+  },
+  {
+   "code": "AS",
+   "alpha3": "ASM",
+   "name": "American Samoa",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "AD",
+   "alpha3": "AND",
+   "name": "Andorra",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "AO",
+   "alpha3": "AGO",
+   "name": "Angola",
+   "wits": "024",
+   "eu": false
+  },
+  {
+   "code": "AI",
+   "alpha3": "AIA",
+   "name": "Anguilla",
+   "wits": "660",
+   "eu": false
+  },
+  {
+   "code": "AQ",
+   "alpha3": "ATA",
+   "name": "Antarctica",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "AG",
+   "alpha3": "ATG",
+   "name": "Antigua and Barbuda",
+   "wits": "028",
+   "eu": false
+  },
+  {
+   "code": "AR",
+   "alpha3": "ARG",
+   "name": "Argentina",
+   "wits": "032",
+   "eu": false
+  },
+  {
+   "code": "AM",
+   "alpha3": "ARM",
+   "name": "Armenia",
+   "wits": "051",
+   "eu": false
+  },
+  {
+   "code": "AW",
+   "alpha3": "ABW",
+   "name": "Aruba",
+   "wits": "533",
+   "eu": false
+  },
+  {
+   "code": "AU",
+   "alpha3": "AUS",
+   "name": "Australia",
+   "wits": "036",
+   "eu": false
+  },
+  {
+   "code": "AT",
+   "alpha3": "AUT",
+   "name": "Austria",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "AZ",
+   "alpha3": "AZE",
+   "name": "Azerbaijan",
+   "wits": "031",
+   "eu": false
+  },
+  {
+   "code": "BS",
+   "alpha3": "BHS",
+   "name": "Bahamas",
+   "wits": "044",
+   "eu": false
+  },
+  {
+   "code": "BH",
+   "alpha3": "BHR",
+   "name": "Bahrain",
+   "wits": "048",
+   "eu": false
+  },
+  {
+   "code": "BD",
+   "alpha3": "BGD",
+   "name": "Bangladesh",
+   "wits": "050",
+   "eu": false
+  },
+  {
+   "code": "BB",
+   "alpha3": "BRB",
+   "name": "Barbados",
+   "wits": "052",
+   "eu": false
+  },
+  {
+   "code": "BY",
+   "alpha3": "BLR",
+   "name": "Belarus",
+   "wits": "112",
+   "eu": false
+  },
+  {
+   "code": "BE",
+   "alpha3": "BEL",
+   "name": "Belgium",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "BZ",
+   "alpha3": "BLZ",
+   "name": "Belize",
+   "wits": "084",
+   "eu": false
+  },
+  {
+   "code": "BJ",
+   "alpha3": "BEN",
+   "name": "Benin",
+   "wits": "204",
+   "eu": false
+  },
+  {
+   "code": "BM",
+   "alpha3": "BMU",
+   "name": "Bermuda",
+   "wits": "060",
+   "eu": false
+  },
+  {
+   "code": "BT",
+   "alpha3": "BTN",
+   "name": "Bhutan",
+   "wits": "064",
+   "eu": false
+  },
+  {
+   "code": "BO",
+   "alpha3": "BOL",
+   "name": "Bolivia",
+   "wits": "068",
+   "eu": false
+  },
+  {
+   "code": "BQ",
+   "alpha3": "BES",
+   "name": "Bonaire, Sint Eustatius and Saba",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "BA",
+   "alpha3": "BIH",
+   "name": "Bosnia and Herzegovina",
+   "wits": "070",
+   "eu": false
+  },
+  {
+   "code": "BW",
+   "alpha3": "BWA",
+   "name": "Botswana",
+   "wits": "072",
+   "eu": false
+  },
+  {
+   "code": "BV",
+   "alpha3": "BVT",
+   "name": "Bouvet Island",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "BR",
+   "alpha3": "BRA",
+   "name": "Brazil",
+   "wits": "076",
+   "eu": false
+  },
+  {
+   "code": "IO",
+   "alpha3": "IOT",
+   "name": "British Indian Ocean Territory",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "BN",
+   "alpha3": "BRN",
+   "name": "Brunei",
+   "wits": "096",
+   "eu": false
+  },
+  {
+   "code": "BG",
+   "alpha3": "BGR",
+   "name": "Bulgaria",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "BF",
+   "alpha3": "BFA",
+   "name": "Burkina Faso",
+   "wits": "854",
+   "eu": false
+  },
+  {
+   "code": "BI",
+   "alpha3": "BDI",
+   "name": "Burundi",
+   "wits": "108",
+   "eu": false
+  },
+  {
+   "code": "CV",
+   "alpha3": "CPV",
+   "name": "Cabo Verde",
+   "wits": "132",
+   "eu": false
+  },
+  {
+   "code": "KH",
+   "alpha3": "KHM",
+   "name": "Cambodia",
+   "wits": "116",
+   "eu": false
+  },
+  {
+   "code": "CM",
+   "alpha3": "CMR",
+   "name": "Cameroon",
+   "wits": "120",
+   "eu": false
+  },
+  {
+   "code": "CA",
+   "alpha3": "CAN",
+   "name": "Canada",
+   "wits": "124",
+   "eu": false
+  },
+  {
+   "code": "KY",
+   "alpha3": "CYM",
+   "name": "Cayman Islands",
+   "wits": "136",
+   "eu": false
+  },
+  {
+   "code": "CF",
+   "alpha3": "CAF",
+   "name": "Central African Republic",
+   "wits": "140",
+   "eu": false
+  },
+  {
+   "code": "TD",
+   "alpha3": "TCD",
+   "name": "Chad",
+   "wits": "148",
+   "eu": false
+  },
+  {
+   "code": "CL",
+   "alpha3": "CHL",
+   "name": "Chile",
+   "wits": "152",
+   "eu": false
+  },
+  {
+   "code": "CN",
+   "alpha3": "CHN",
+   "name": "China",
+   "wits": "156",
+   "eu": false
+  },
+  {
+   "code": "CX",
+   "alpha3": "CXR",
+   "name": "Christmas Island",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "CC",
+   "alpha3": "CCK",
+   "name": "Cocos (Keeling) Islands",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "CO",
+   "alpha3": "COL",
+   "name": "Colombia",
+   "wits": "170",
+   "eu": false
+  },
+  {
+   "code": "KM",
+   "alpha3": "COM",
+   "name": "Comoros",
+   "wits": "174",
+   "eu": false
+  },
+  {
+   "code": "CG",
+   "alpha3": "COG",
+   "name": "Congo",
+   "wits": "178",
+   "eu": false
+  },
+  {
+   "code": "CK",
+   "alpha3": "COK",
+   "name": "Cook Islands",
+   "wits": "184",
+   "eu": false
+  },
+  {
+   "code": "CR",
+   "alpha3": "CRI",
+   "name": "Costa Rica",
+   "wits": "188",
+   "eu": false
+  },
+  {
+   "code": "HR",
+   "alpha3": "HRV",
+   "name": "Croatia",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "CU",
+   "alpha3": "CUB",
+   "name": "Cuba",
+   "wits": "192",
+   "eu": false
+  },
+  {
+   "code": "CW",
+   "alpha3": "CUW",
+   "name": "Curaçao",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "CY",
+   "alpha3": "CYP",
+   "name": "Cyprus",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "CZ",
+   "alpha3": "CZE",
+   "name": "Czechia",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "CI",
+   "alpha3": "CIV",
+   "name": "Côte d'Ivoire",
+   "wits": "384",
+   "eu": false
+  },
+  {
+   "code": "CD",
+   "alpha3": "COD",
+   "name": "DR Congo",
+   "wits": "180",
+   "eu": false
+  },
+  {
+   "code": "DK",
+   "alpha3": "DNK",
+   "name": "Denmark",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "DJ",
+   "alpha3": "DJI",
+   "name": "Djibouti",
+   "wits": "262",
+   "eu": false
+  },
+  {
+   "code": "DM",
+   "alpha3": "DMA",
+   "name": "Dominica",
+   "wits": "212",
+   "eu": false
+  },
+  {
+   "code": "DO",
+   "alpha3": "DOM",
+   "name": "Dominican Republic",
+   "wits": "214",
+   "eu": false
+  },
+  {
+   "code": "EC",
+   "alpha3": "ECU",
+   "name": "Ecuador",
+   "wits": "218",
+   "eu": false
+  },
+  {
+   "code": "EG",
+   "alpha3": "EGY",
+   "name": "Egypt",
+   "wits": "818",
+   "eu": false
+  },
+  {
+   "code": "SV",
+   "alpha3": "SLV",
+   "name": "El Salvador",
+   "wits": "222",
+   "eu": false
+  },
+  {
+   "code": "GQ",
+   "alpha3": "GNQ",
+   "name": "Equatorial Guinea",
+   "wits": "226",
+   "eu": false
+  },
+  {
+   "code": "ER",
+   "alpha3": "ERI",
+   "name": "Eritrea",
+   "wits": "232",
+   "eu": false
+  },
+  {
+   "code": "EE",
+   "alpha3": "EST",
+   "name": "Estonia",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "SZ",
+   "alpha3": "SWZ",
+   "name": "Eswatini",
+   "wits": "748",
+   "eu": false
+  },
+  {
+   "code": "ET",
+   "alpha3": "ETH",
+   "name": "Ethiopia",
+   "wits": "231",
+   "eu": false
+  },
+  {
+   "code": "FK",
+   "alpha3": "FLK",
+   "name": "Falkland Islands (Malvinas)",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "FO",
+   "alpha3": "FRO",
+   "name": "Faroe Islands",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "FJ",
+   "alpha3": "FJI",
+   "name": "Fiji",
+   "wits": "242",
+   "eu": false
+  },
+  {
+   "code": "FI",
+   "alpha3": "FIN",
+   "name": "Finland",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "FR",
+   "alpha3": "FRA",
+   "name": "France",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "GF",
+   "alpha3": "GUF",
+   "name": "French Guiana",
+   "wits": "918",
+   "eu": false
+  },
+  {
+   "code": "PF",
+   "alpha3": "PYF",
+   "name": "French Polynesia",
+   "wits": "258",
+   "eu": false
+  },
+  {
+   "code": "TF",
+   "alpha3": "ATF",
+   "name": "French Southern Territories",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "GA",
+   "alpha3": "GAB",
+   "name": "Gabon",
+   "wits": "266",
+   "eu": false
+  },
+  {
+   "code": "GM",
+   "alpha3": "GMB",
+   "name": "Gambia",
+   "wits": "270",
+   "eu": false
+  },
+  {
+   "code": "GE",
+   "alpha3": "GEO",
+   "name": "Georgia",
+   "wits": "268",
+   "eu": false
+  },
+  {
+   "code": "DE",
+   "alpha3": "DEU",
+   "name": "Germany",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "GH",
+   "alpha3": "GHA",
+   "name": "Ghana",
+   "wits": "288",
+   "eu": false
+  },
+  {
+   "code": "GI",
+   "alpha3": "GIB",
+   "name": "Gibraltar",
+   "wits": "292",
+   "eu": false
+  },
+  {
+   "code": "GR",
+   "alpha3": "GRC",
+   "name": "Greece",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "GL",
+   "alpha3": "GRL",
+   "name": "Greenland",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "GD",
+   "alpha3": "GRD",
+   "name": "Grenada",
+   "wits": "308",
+   "eu": false
+  },
+  {
+   "code": "GP",
+   "alpha3": "GLP",
+   "name": "Guadeloupe",
+   "wits": "918",
+   "eu": false
+  },
+  {
+   "code": "GU",
+   "alpha3": "GUM",
+   "name": "Guam",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "GT",
+   "alpha3": "GTM",
+   "name": "Guatemala",
+   "wits": "320",
+   "eu": false
+  },
+  {
+   "code": "GG",
+   "alpha3": "GGY",
+   "name": "Guernsey",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "GN",
+   "alpha3": "GIN",
+   "name": "Guinea",
+   "wits": "324",
+   "eu": false
+  },
+  {
+   "code": "GW",
+   "alpha3": "GNB",
+   "name": "Guinea-Bissau",
+   "wits": "624",
+   "eu": false
+  },
+  {
+   "code": "GY",
+   "alpha3": "GUY",
+   "name": "Guyana",
+   "wits": "328",
+   "eu": false
+  },
+  {
+   "code": "HT",
+   "alpha3": "HTI",
+   "name": "Haiti",
+   "wits": "332",
+   "eu": false
+  },
+  {
+   "code": "HM",
+   "alpha3": "HMD",
+   "name": "Heard Island and McDonald Islands",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "HN",
+   "alpha3": "HND",
+   "name": "Honduras",
+   "wits": "340",
+   "eu": false
+  },
+  {
+   "code": "HK",
+   "alpha3": "HKG",
+   "name": "Hong Kong",
+   "wits": "344",
+   "eu": false
+  },
+  {
+   "code": "HU",
+   "alpha3": "HUN",
+   "name": "Hungary",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "IS",
+   "alpha3": "ISL",
+   "name": "Iceland",
+   "wits": "352",
+   "eu": false
+  },
+  {
+   "code": "IN",
+   "alpha3": "IND",
+   "name": "India",
+   "wits": "356",
+   "eu": false
+  },
+  {
+   "code": "ID",
+   "alpha3": "IDN",
+   "name": "Indonesia",
+   "wits": "360",
+   "eu": false
+  },
+  {
+   "code": "IR",
+   "alpha3": "IRN",
+   "name": "Iran",
+   "wits": "364",
+   "eu": false
+  },
+  {
+   "code": "IQ",
+   "alpha3": "IRQ",
+   "name": "Iraq",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "IE",
+   "alpha3": "IRL",
+   "name": "Ireland",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "IM",
+   "alpha3": "IMN",
+   "name": "Isle of Man",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "IL",
+   "alpha3": "ISR",
+   "name": "Israel",
+   "wits": "376",
+   "eu": false
+  },
+  {
+   "code": "IT",
+   "alpha3": "ITA",
+   "name": "Italy",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "JM",
+   "alpha3": "JAM",
+   "name": "Jamaica",
+   "wits": "388",
+   "eu": false
+  },
+  {
+   "code": "JP",
+   "alpha3": "JPN",
+   "name": "Japan",
+   "wits": "392",
+   "eu": false
+  },
+  {
+   "code": "JE",
+   "alpha3": "JEY",
+   "name": "Jersey",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "JO",
+   "alpha3": "JOR",
+   "name": "Jordan",
+   "wits": "400",
+   "eu": false
+  },
+  {
+   "code": "KZ",
+   "alpha3": "KAZ",
+   "name": "Kazakhstan",
+   "wits": "398",
+   "eu": false
+  },
+  {
+   "code": "KE",
+   "alpha3": "KEN",
+   "name": "Kenya",
+   "wits": "404",
+   "eu": false
+  },
+  {
+   "code": "KI",
+   "alpha3": "KIR",
+   "name": "Kiribati",
+   "wits": "296",
+   "eu": false
+  },
+  {
+   "code": "KW",
+   "alpha3": "KWT",
+   "name": "Kuwait",
+   "wits": "414",
+   "eu": false
+  },
+  {
+   "code": "KG",
+   "alpha3": "KGZ",
+   "name": "Kyrgyzstan",
+   "wits": "417",
+   "eu": false
+  },
+  {
+   "code": "LA",
+   "alpha3": "LAO",
+   "name": "Laos",
+   "wits": "418",
+   "eu": false
+  },
+  {
+   "code": "LV",
+   "alpha3": "LVA",
+   "name": "Latvia",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "LB",
+   "alpha3": "LBN",
+   "name": "Lebanon",
+   "wits": "422",
+   "eu": false
+  },
+  {
+   "code": "LS",
+   "alpha3": "LSO",
+   "name": "Lesotho",
+   "wits": "426",
+   "eu": false
+  },
+  {
+   "code": "LR",
+   "alpha3": "LBR",
+   "name": "Liberia",
+   "wits": "430",
+   "eu": false
+  },
+  {
+   "code": "LY",
+   "alpha3": "LBY",
+   "name": "Libya",
+   "wits": "434",
+   "eu": false
+  },
+  {
+   "code": "LI",
+   "alpha3": "LIE",
+   "name": "Liechtenstein",
+   "wits": "438",
+   "eu": false
+  },
+  {
+   "code": "LT",
+   "alpha3": "LTU",
+   "name": "Lithuania",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "LU",
+   "alpha3": "LUX",
+   "name": "Luxembourg",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "MO",
+   "alpha3": "MAC",
+   "name": "Macao",
+   "wits": "446",
+   "eu": false
+  },
+  {
+   "code": "MG",
+   "alpha3": "MDG",
+   "name": "Madagascar",
+   "wits": "450",
+   "eu": false
+  },
+  {
+   "code": "MW",
+   "alpha3": "MWI",
+   "name": "Malawi",
+   "wits": "454",
+   "eu": false
+  },
+  {
+   "code": "MY",
+   "alpha3": "MYS",
+   "name": "Malaysia",
+   "wits": "458",
+   "eu": false
+  },
+  {
+   "code": "MV",
+   "alpha3": "MDV",
+   "name": "Maldives",
+   "wits": "462",
+   "eu": false
+  },
+  {
+   "code": "ML",
+   "alpha3": "MLI",
+   "name": "Mali",
+   "wits": "466",
+   "eu": false
+  },
+  {
+   "code": "MT",
+   "alpha3": "MLT",
+   "name": "Malta",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "MH",
+   "alpha3": "MHL",
+   "name": "Marshall Islands",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "MQ",
+   "alpha3": "MTQ",
+   "name": "Martinique",
+   "wits": "918",
+   "eu": false
+  },
+  {
+   "code": "MR",
+   "alpha3": "MRT",
+   "name": "Mauritania",
+   "wits": "478",
+   "eu": false
+  },
+  {
+   "code": "MU",
+   "alpha3": "MUS",
+   "name": "Mauritius",
+   "wits": "480",
+   "eu": false
+  },
+  {
+   "code": "YT",
+   "alpha3": "MYT",
+   "name": "Mayotte",
+   "wits": "918",
+   "eu": false
+  },
+  {
+   "code": "MX",
+   "alpha3": "MEX",
+   "name": "Mexico",
+   "wits": "484",
+   "eu": false
+  },
+  {
+   "code": "FM",
+   "alpha3": "FSM",
+   "name": "Micronesia",
+   "wits": "583",
+   "eu": false
+  },
+  {
+   "code": "MD",
+   "alpha3": "MDA",
+   "name": "Moldova",
+   "wits": "498",
+   "eu": false
+  },
+  {
+   "code": "MC",
+   "alpha3": "MCO",
+   "name": "Monaco",
+   "wits": "918",
+   "eu": false
+  },
+  {
+   "code": "MN",
+   "alpha3": "MNG",
+   "name": "Mongolia",
+   "wits": "496",
+   "eu": false
+  },
+  {
+   "code": "ME",
+   "alpha3": "MNE",
+   "name": "Montenegro",
+   "wits": "499",
+   "eu": false
+  },
+  {
+   "code": "MS",
+   "alpha3": "MSR",
+   "name": "Montserrat",
+   "wits": "500",
+   "eu": false
+  },
+  {
+   "code": "MA",
+   "alpha3": "MAR",
+   "name": "Morocco",
+   "wits": "504",
+   "eu": false
+  },
+  {
+   "code": "MZ",
+   "alpha3": "MOZ",
+   "name": "Mozambique",
+   "wits": "508",
+   "eu": false
+  },
+  {
+   "code": "MM",
+   "alpha3": "MMR",
+   "name": "Myanmar",
+   "wits": "104",
+   "eu": false
+  },
+  {
+   "code": "NA",
+   "alpha3": "NAM",
+   "name": "Namibia",
+   "wits": "516",
+   "eu": false
+  },
+  {
+   "code": "NR",
+   "alpha3": "NRU",
+   "name": "Nauru",
+   "wits": "520",
+   "eu": false
+  },
+  {
+   "code": "NP",
+   "alpha3": "NPL",
+   "name": "Nepal",
+   "wits": "524",
+   "eu": false
+  },
+  {
+   "code": "NL",
+   "alpha3": "NLD",
+   "name": "Netherlands",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "NC",
+   "alpha3": "NCL",
+   "name": "New Caledonia",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "NZ",
+   "alpha3": "NZL",
+   "name": "New Zealand",
+   "wits": "554",
+   "eu": false
+  },
+  {
+   "code": "NI",
+   "alpha3": "NIC",
+   "name": "Nicaragua",
+   "wits": "558",
+   "eu": false
+  },
+  {
+   "code": "NE",
+   "alpha3": "NER",
+   "name": "Niger",
+   "wits": "562",
+   "eu": false
+  },
+  {
+   "code": "NG",
+   "alpha3": "NGA",
+   "name": "Nigeria",
+   "wits": "566",
+   "eu": false
+  },
+  {
+   "code": "NU",
+   "alpha3": "NIU",
+   "name": "Niue",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "NF",
+   "alpha3": "NFK",
+   "name": "Norfolk Island",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "KP",
+   "alpha3": "PRK",
+   "name": "North Korea",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "MK",
+   "alpha3": "MKD",
+   "name": "North Macedonia",
+   "wits": "807",
+   "eu": false
+  },
+  {
+   "code": "MP",
+   "alpha3": "MNP",
+   "name": "Northern Mariana Islands",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "NO",
+   "alpha3": "NOR",
+   "name": "Norway",
+   "wits": "578",
+   "eu": false
+  },
+  {
+   "code": "OM",
+   "alpha3": "OMN",
+   "name": "Oman",
+   "wits": "512",
+   "eu": false
+  },
+  {
+   "code": "PK",
+   "alpha3": "PAK",
+   "name": "Pakistan",
+   "wits": "586",
+   "eu": false
+  },
+  {
+   "code": "PW",
+   "alpha3": "PLW",
+   "name": "Palau",
+   "wits": "585",
+   "eu": false
+  },
+  {
+   "code": "PS",
+   "alpha3": "PSE",
+   "name": "Palestine",
+   "wits": "275",
+   "eu": false
+  },
+  {
+   "code": "PA",
+   "alpha3": "PAN",
+   "name": "Panama",
+   "wits": "591",
+   "eu": false
+  },
+  {
+   "code": "PG",
+   "alpha3": "PNG",
+   "name": "Papua New Guinea",
+   "wits": "598",
+   "eu": false
+  },
+  {
+   "code": "PY",
+   "alpha3": "PRY",
+   "name": "Paraguay",
+   "wits": "600",
+   "eu": false
+  },
+  {
+   "code": "PE",
+   "alpha3": "PER",
+   "name": "Peru",
+   "wits": "604",
+   "eu": false
+  },
+  {
+   "code": "PH",
+   "alpha3": "PHL",
+   "name": "Philippines",
+   "wits": "608",
+   "eu": false
+  },
+  {
+   "code": "PN",
+   "alpha3": "PCN",
+   "name": "Pitcairn",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "PL",
+   "alpha3": "POL",
+   "name": "Poland",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "PT",
+   "alpha3": "PRT",
+   "name": "Portugal",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "PR",
+   "alpha3": "PRI",
+   "name": "Puerto Rico",
+   "wits": "840",
+   "eu": false
+  },
+  {
+   "code": "QA",
+   "alpha3": "QAT",
+   "name": "Qatar",
+   "wits": "634",
+   "eu": false
+  },
+  {
+   "code": "RO",
+   "alpha3": "ROU",
+   "name": "Romania",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "RU",
+   "alpha3": "RUS",
+   "name": "Russia",
+   "wits": "643",
+   "eu": false
+  },
+  {
+   "code": "RW",
+   "alpha3": "RWA",
+   "name": "Rwanda",
+   "wits": "646",
+   "eu": false
+  },
+  {
+   "code": "RE",
+   "alpha3": "REU",
+   "name": "Réunion",
+   "wits": "918",
+   "eu": false
+  },
+  {
+   "code": "BL",
+   "alpha3": "BLM",
+   "name": "Saint Barthélemy",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "SH",
+   "alpha3": "SHN",
+   "name": "Saint Helena, Ascension and Tristan da Cunha",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "KN",
+   "alpha3": "KNA",
+   "name": "Saint Kitts and Nevis",
+   "wits": "659",
+   "eu": false
+  },
+  {
+   "code": "LC",
+   "alpha3": "LCA",
+   "name": "Saint Lucia",
+   "wits": "662",
+   "eu": false
+  },
+  {
+   "code": "MF",
+   "alpha3": "MAF",
+   "name": "Saint Martin (French part)",
+   "wits": "918",
+   "eu": false
+  },
+  {
+   "code": "PM",
+   "alpha3": "SPM",
+   "name": "Saint Pierre and Miquelon",
+   "wits": "666",
+   "eu": false
+  },
+  {
+   "code": "VC",
+   "alpha3": "VCT",
+   "name": "Saint Vincent and the Grenadines",
+   "wits": "670",
+   "eu": false
+  },
+  {
+   "code": "WS",
+   "alpha3": "WSM",
+   "name": "Samoa",
+   "wits": "882",
+   "eu": false
+  },
+  {
+   "code": "SM",
+   "alpha3": "SMR",
+   "name": "San Marino",
+   "wits": "918",
+   "eu": false
+  },
+  {
+   "code": "ST",
+   "alpha3": "STP",
+   "name": "Sao Tome and Principe",
+   "wits": "678",
+   "eu": false
+  },
+  {
+   "code": "SA",
+   "alpha3": "SAU",
+   "name": "Saudi Arabia",
+   "wits": "682",
+   "eu": false
+  },
+  {
+   "code": "SN",
+   "alpha3": "SEN",
+   "name": "Senegal",
+   "wits": "686",
+   "eu": false
+  },
+  {
+   "code": "RS",
+   "alpha3": "SRB",
+   "name": "Serbia",
+   "wits": "891",
+   "eu": false
+  },
+  {
+   "code": "SC",
+   "alpha3": "SYC",
+   "name": "Seychelles",
+   "wits": "690",
+   "eu": false
+  },
+  {
+   "code": "SL",
+   "alpha3": "SLE",
+   "name": "Sierra Leone",
+   "wits": "694",
+   "eu": false
+  },
+  {
+   "code": "SG",
+   "alpha3": "SGP",
+   "name": "Singapore",
+   "wits": "702",
+   "eu": false
+  },
+  {
+   "code": "SX",
+   "alpha3": "SXM",
+   "name": "Sint Maarten (Dutch part)",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "SK",
+   "alpha3": "SVK",
+   "name": "Slovakia",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "SI",
+   "alpha3": "SVN",
+   "name": "Slovenia",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "SB",
+   "alpha3": "SLB",
+   "name": "Solomon Islands",
+   "wits": "090",
+   "eu": false
+  },
+  {
+   "code": "SO",
+   "alpha3": "SOM",
+   "name": "Somalia",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "ZA",
+   "alpha3": "ZAF",
+   "name": "South Africa",
+   "wits": "710",
+   "eu": false
+  },
+  {
+   "code": "GS",
+   "alpha3": "SGS",
+   "name": "South Georgia and the South Sandwich Islands",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "KR",
+   "alpha3": "KOR",
+   "name": "South Korea",
+   "wits": "410",
+   "eu": false
+  },
+  {
+   "code": "SS",
+   "alpha3": "SSD",
+   "name": "South Sudan",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "ES",
+   "alpha3": "ESP",
+   "name": "Spain",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "LK",
+   "alpha3": "LKA",
+   "name": "Sri Lanka",
+   "wits": "144",
+   "eu": false
+  },
+  {
+   "code": "SD",
+   "alpha3": "SDN",
+   "name": "Sudan",
+   "wits": "729",
+   "eu": false
+  },
+  {
+   "code": "SR",
+   "alpha3": "SUR",
+   "name": "Suriname",
+   "wits": "740",
+   "eu": false
+  },
+  {
+   "code": "SJ",
+   "alpha3": "SJM",
+   "name": "Svalbard and Jan Mayen",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "SE",
+   "alpha3": "SWE",
+   "name": "Sweden",
+   "wits": "918",
+   "eu": true
+  },
+  {
+   "code": "CH",
+   "alpha3": "CHE",
+   "name": "Switzerland",
+   "wits": "756",
+   "eu": false
+  },
+  {
+   "code": "SY",
+   "alpha3": "SYR",
+   "name": "Syria",
+   "wits": "760",
+   "eu": false
+  },
+  {
+   "code": "TW",
+   "alpha3": "TWN",
+   "name": "Taiwan",
+   "wits": "158",
+   "eu": false
+  },
+  {
+   "code": "TJ",
+   "alpha3": "TJK",
+   "name": "Tajikistan",
+   "wits": "762",
+   "eu": false
+  },
+  {
+   "code": "TZ",
+   "alpha3": "TZA",
+   "name": "Tanzania",
+   "wits": "834",
+   "eu": false
+  },
+  {
+   "code": "TH",
+   "alpha3": "THA",
+   "name": "Thailand",
+   "wits": "764",
+   "eu": false
+  },
+  {
+   "code": "TL",
+   "alpha3": "TLS",
+   "name": "Timor-Leste",
+   "wits": "626",
+   "eu": false
+  },
+  {
+   "code": "TG",
+   "alpha3": "TGO",
+   "name": "Togo",
+   "wits": "768",
+   "eu": false
+  },
+  {
+   "code": "TK",
+   "alpha3": "TKL",
+   "name": "Tokelau",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "TO",
+   "alpha3": "TON",
+   "name": "Tonga",
+   "wits": "776",
+   "eu": false
+  },
+  {
+   "code": "TT",
+   "alpha3": "TTO",
+   "name": "Trinidad and Tobago",
+   "wits": "780",
+   "eu": false
+  },
+  {
+   "code": "TN",
+   "alpha3": "TUN",
+   "name": "Tunisia",
+   "wits": "788",
+   "eu": false
+  },
+  {
+   "code": "TM",
+   "alpha3": "TKM",
+   "name": "Turkmenistan",
+   "wits": "795",
+   "eu": false
+  },
+  {
+   "code": "TC",
+   "alpha3": "TCA",
+   "name": "Turks and Caicos Islands",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "TV",
+   "alpha3": "TUV",
+   "name": "Tuvalu",
+   "wits": "798",
+   "eu": false
+  },
+  {
+   "code": "TR",
+   "alpha3": "TUR",
+   "name": "Türkiye",
+   "wits": "792",
+   "eu": false
+  },
+  {
+   "code": "UG",
+   "alpha3": "UGA",
+   "name": "Uganda",
+   "wits": "800",
+   "eu": false
+  },
+  {
+   "code": "UA",
+   "alpha3": "UKR",
+   "name": "Ukraine",
+   "wits": "804",
+   "eu": false
+  },
+  {
+   "code": "AE",
+   "alpha3": "ARE",
+   "name": "United Arab Emirates",
+   "wits": "784",
+   "eu": false
+  },
+  {
+   "code": "GB",
+   "alpha3": "GBR",
+   "name": "United Kingdom",
+   "wits": "826",
+   "eu": false
+  },
+  {
+   "code": "US",
+   "alpha3": "USA",
+   "name": "United States",
+   "wits": "840",
+   "eu": false
+  },
+  {
+   "code": "UM",
+   "alpha3": "UMI",
+   "name": "United States Minor Outlying Islands",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "UY",
+   "alpha3": "URY",
+   "name": "Uruguay",
+   "wits": "858",
+   "eu": false
+  },
+  {
+   "code": "UZ",
+   "alpha3": "UZB",
+   "name": "Uzbekistan",
+   "wits": "860",
+   "eu": false
+  },
+  {
+   "code": "VU",
+   "alpha3": "VUT",
+   "name": "Vanuatu",
+   "wits": "548",
+   "eu": false
+  },
+  {
+   "code": "VA",
+   "alpha3": "VAT",
+   "name": "Vatican City",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "VE",
+   "alpha3": "VEN",
+   "name": "Venezuela",
+   "wits": "862",
+   "eu": false
+  },
+  {
+   "code": "VN",
+   "alpha3": "VNM",
+   "name": "Vietnam",
+   "wits": "704",
+   "eu": false
+  },
+  {
+   "code": "VG",
+   "alpha3": "VGB",
+   "name": "Virgin Islands, British",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "VI",
+   "alpha3": "VIR",
+   "name": "Virgin Islands, U.S.",
+   "wits": "840",
+   "eu": false
+  },
+  {
+   "code": "WF",
+   "alpha3": "WLF",
+   "name": "Wallis and Futuna",
+   "wits": "876",
+   "eu": false
+  },
+  {
+   "code": "EH",
+   "alpha3": "ESH",
+   "name": "Western Sahara",
+   "wits": null,
+   "eu": false
+  },
+  {
+   "code": "YE",
+   "alpha3": "YEM",
+   "name": "Yemen",
+   "wits": "887",
+   "eu": false
+  },
+  {
+   "code": "ZM",
+   "alpha3": "ZMB",
+   "name": "Zambia",
+   "wits": "894",
+   "eu": false
+  },
+  {
+   "code": "ZW",
+   "alpha3": "ZWE",
+   "name": "Zimbabwe",
+   "wits": "716",
+   "eu": false
+  },
+  {
+   "code": "AX",
+   "alpha3": "ALA",
+   "name": "Åland Islands",
+   "wits": "918",
+   "eu": false
+  }
+ ]
+}

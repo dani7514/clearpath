@@ -5,11 +5,12 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
+from collections.abc import Callable
 from typing import Annotated
 
 import anthropic
 import httpx
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Response, UploadFile
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, HTTPException, Query, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from google import genai
 from sqlalchemy import func, select
@@ -39,6 +40,20 @@ from clearpath.process import Process, TrackedNumber, build_process
 from clearpath.tracking import CARRIERS, KIND_LABELS, TrackingError, identify
 from clearpath.live_tracking import OCEAN_SCAC, PROVIDER, LiveStatus, LiveTrackingError, ShipsGoClient, stages_reached
 from clearpath.reference import load_if_empty
+from clearpath.world import (
+    ETHIOPIA,
+    Country,
+    CountryOut,
+    WitsClient,
+    WitsError,
+    WitsRate,
+    WorldEstimate,
+    countries,
+    country_out,
+    get_country,
+    reporter_lock,
+    world_estimate,
+)
 from clearpath.models import (
     Document,
     DocumentFingerprint,
@@ -49,10 +64,13 @@ from clearpath.models import (
     LineReview,
     LiveTracking,
     Shipment,
+    ShipmentDestination,
     ShipmentProcess,
     ShipmentStage,
     ShipmentTracking,
     TariffLine,
+    WorldTariffLoad,
+    WorldTariffRate,
 )
 from clearpath.report import LineCode, build_report
 from clearpath.schemas import (
@@ -74,6 +92,7 @@ from clearpath.schemas import (
     ExchangeRateOut,
     ExtractionOut,
     HsHeadingOut,
+    DestinationIn,
     ShipmentCreate,
     ShipmentOut,
     TariffLineOut,
@@ -136,6 +155,84 @@ def get_live_client() -> ShipsGoClient | None:
 
 
 LiveClientDep = Annotated[ShipsGoClient | None, Depends(get_live_client)]
+
+
+def get_wits_client() -> WitsClient:
+    return WitsClient()
+
+
+WitsDep = Annotated[WitsClient, Depends(get_wits_client)]
+
+WORLD_TARIFF_MAX_AGE = timedelta(days=90)
+
+
+def world_rates(session: Session, client: WitsClient | None, country: Country) -> tuple[int, dict[str, WitsRate]]:
+    """The country's WITS tariff from the database, downloaded first when missing or old.
+
+    client None: only what is stored (no download), 409 when nothing is."""
+    reporter = country.wits
+    if reporter is None:
+        raise HTTPException(422, f"No tariff data for {country.name}: duties cannot be estimated.")
+
+    def stored() -> tuple[WorldTariffLoad | None, dict[str, WitsRate]]:
+        load = session.get(WorldTariffLoad, reporter)
+        if load is None:
+            return None, {}
+        rows = session.scalars(select(WorldTariffRate).where(WorldTariffRate.reporter == reporter))
+        return load, {r.hs6: WitsRate(r.rate, r.min_rate, r.max_rate, r.lines, r.non_ad_valorem) for r in rows}
+
+    def fresh(load: WorldTariffLoad | None) -> bool:
+        if load is None:
+            return False
+        loaded = load.loaded_at if load.loaded_at.tzinfo else load.loaded_at.replace(tzinfo=timezone.utc)
+        return datetime.now(timezone.utc) - loaded < WORLD_TARIFF_MAX_AGE
+
+    load, rates = stored()
+    if fresh(load) or (client is None and load is not None):
+        return load.year, rates
+    if client is None:
+        raise HTTPException(409, f"{country.name}'s tariff is not downloaded yet")
+    with reporter_lock(reporter):
+        session.expire_all()
+        load, rates = stored()  # another request may have just downloaded it
+        if fresh(load):
+            return load.year, rates
+        try:
+            year, downloaded = client.fetch(reporter)
+        except WitsError as error:
+            if load is not None:  # an older copy is better than nothing
+                return load.year, rates
+            raise HTTPException(503, f"Could not get {country.name}'s tariff from WITS: {error}. "
+                                     "Try again in a minute.") from error
+        session.query(WorldTariffRate).filter(WorldTariffRate.reporter == reporter).delete()
+        session.add_all(WorldTariffRate(reporter=reporter, hs6=code, rate=r.average, min_rate=r.minimum,
+                                        max_rate=r.maximum, lines=r.lines, non_ad_valorem=r.non_ad_valorem)
+                        for code, r in downloaded.items())
+        if load is None:
+            load = WorldTariffLoad(reporter=reporter, year=year, lines=len(downloaded))
+            session.add(load)
+        load.year, load.lines, load.loaded_at = year, len(downloaded), datetime.now(timezone.utc)
+        session.commit()
+        return year, downloaded
+
+
+def preload_world_rates(client: WitsClient, code: str) -> None:
+    """Download a destination's tariff in the background, so the estimate is ready when the user gets there."""
+    country = get_country(code)
+    if country is None or country.code == ETHIOPIA or country.wits is None:
+        return
+    with Session(get_engine()) as session:
+        try:
+            world_rates(session, client, country)
+        except HTTPException:
+            pass  # the estimate will say so
+
+
+def get_preloader() -> Callable[[WitsClient, str], None]:
+    return preload_world_rates
+
+
+PreloadDep = Annotated[Callable[[WitsClient, str], None], Depends(get_preloader)]
 
 
 @asynccontextmanager
@@ -221,13 +318,59 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
 
     # --- Shipments and documents -----------------------------------------
 
+    @app.get("/countries", response_model=list[CountryOut])
+    def list_countries():
+        """Every country a shipment can be imported into. Ethiopia has the full treatment, the rest duty only."""
+        return [country_out(c) for c in countries().values()]
+
+    def _country_or_422(code: str) -> Country:
+        country = get_country(code)
+        if country is None:
+            raise HTTPException(422, f"Unknown country code {code!r}")
+        return country
+
+    def _set_destination(session: Session, shipment: Shipment, country: Country) -> None:
+        row = session.get(ShipmentDestination, shipment.id)
+        if country.code == ETHIOPIA:
+            if row is not None:
+                session.delete(row)
+        elif row is None:
+            session.add(ShipmentDestination(shipment_id=shipment.id, country=country.code))
+        else:
+            row.country = country.code
+
     @app.post("/shipments", response_model=ShipmentOut, status_code=201)
-    def create_shipment(body: ShipmentCreate, session: SessionDep):
+    def create_shipment(body: ShipmentCreate, session: SessionDep, wits: WitsDep, preload: PreloadDep,
+                        background: BackgroundTasks):
+        country = _country_or_422(body.destination)
         shipment = Shipment(reference=body.reference)
         session.add(shipment)
+        session.flush()
+        _set_destination(session, shipment, country)
         session.commit()
         session.refresh(shipment)
+        if country.code != ETHIOPIA:
+            background.add_task(preload, wits, country.code)
         return shipment
+
+    @app.put("/shipments/{shipment_id}/destination", response_model=ShipmentOut)
+    def set_destination(shipment_id: str, body: DestinationIn, session: SessionDep, wits: WitsDep,
+                        preload: PreloadDep, background: BackgroundTasks):
+        """Change the country the goods are imported into."""
+        shipment = session.get(Shipment, shipment_id)
+        if shipment is None:
+            raise HTTPException(404, "Shipment not found")
+        country = _country_or_422(body.country)
+        _set_destination(session, shipment, country)
+        session.commit()
+        session.expire(shipment)
+        if country.code != ETHIOPIA:
+            background.add_task(preload, wits, country.code)
+        return session.get(Shipment, shipment_id)
+
+    def _destination(session: Session, shipment_id: str) -> Country:
+        row = session.get(ShipmentDestination, shipment_id)
+        return get_country(row.country if row else ETHIOPIA) or get_country(ETHIOPIA)
 
     @app.get("/shipments/{shipment_id}", response_model=ShipmentOut)
     def get_shipment(shipment_id: str, session: SessionDep):
@@ -669,21 +812,13 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         return _document_estimate(session, document, body or DocumentEstimateRequest())
 
     def _document_estimate(session: Session, document: Document, body: DocumentEstimateRequest) -> Estimate:
+        country = _destination(session, document.shipment_id)
+        if country.code != ETHIOPIA:
+            raise HTTPException(409, f"This shipment goes to {country.name}: use the world estimate.")
         data = _extraction_data(session, document)
         if not data.currency:
             raise HTTPException(422, "The invoice currency is unknown")
-        codes = _effective_codes(session, document)
-
-        items, missing = [], []
-        for index, item in enumerate(data.line_items):
-            hs_code = body.hs_codes.get(index) or codes.get(index)
-            value = item.total_price
-            if value is None and item.quantity is not None and item.unit_price is not None:
-                value = item.quantity * item.unit_price
-            if not hs_code or value is None:
-                missing.append(f"line {index + 1} ({'HS code' if not hs_code else 'value'})")
-                continue
-            items.append(EstimateItem(description=item.description, hs_code=hs_code, value=Decimal(str(value))))
+        items, missing = _priced_lines(session, document, data, body)
         if missing:
             raise HTTPException(422, "Missing for the estimate: " + ", ".join(missing))
 
@@ -696,6 +831,57 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             # Typed insurance is in birr; an amount printed on the invoice is in its currency.
             **({"insurance": body.insurance} if body.insurance is not None
                else {"insurance_foreign": decimal_or_zero(data.insurance_cost)}),
+            incoterm=body.incoterm or data.incoterm,
+        )
+
+    def _priced_lines(session: Session, document: Document, data: InvoiceExtraction,
+                      body: DocumentEstimateRequest) -> tuple[list[EstimateItem], list[str]]:
+        codes = _effective_codes(session, document)
+        items, missing = [], []
+        for index, item in enumerate(data.line_items):
+            hs_code = body.hs_codes.get(index) or codes.get(index)
+            value = item.total_price
+            if value is None and item.quantity is not None and item.unit_price is not None:
+                value = item.quantity * item.unit_price
+            if not hs_code or value is None:
+                missing.append(f"line {index + 1} ({'HS code' if not hs_code else 'value'})")
+                continue
+            items.append(EstimateItem(description=item.description, hs_code=hs_code, value=Decimal(str(value))))
+        return items, missing
+
+    @app.post("/shipments/{shipment_id}/documents/{document_id}/world-estimate", response_model=WorldEstimate)
+    def world_estimate_document(
+        shipment_id: str, document_id: str, session: SessionDep, wits: WitsDep,
+        body: DocumentEstimateRequest | None = None,
+    ):
+        """Customs duty for a shipment to a country other than Ethiopia (duty only, from WITS).
+
+        Freight and insurance are in the invoice currency."""
+        document = _get_document(session, shipment_id, document_id)
+        return _document_world_estimate(session, document, body or DocumentEstimateRequest(), wits)
+
+    def _document_world_estimate(session: Session, document: Document, body: DocumentEstimateRequest,
+                                 wits: WitsClient | None) -> WorldEstimate:
+        """wits None: use only a tariff already downloaded (no slow download)."""
+        country = _destination(session, document.shipment_id)
+        if country.code == ETHIOPIA:
+            raise HTTPException(409, "This shipment goes to Ethiopia: use the full estimate.")
+        data = _extraction_data(session, document)
+        if not data.currency:
+            raise HTTPException(422, "The invoice currency is unknown")
+        items, missing = _priced_lines(session, document, data, body)
+        if missing:
+            raise HTTPException(422, "Missing for the estimate: " + ", ".join(missing))
+        year, rates = world_rates(session, wits, country)
+
+        def decimal_or_zero(value) -> Decimal:
+            return Decimal(str(value)) if value is not None else Decimal(0)
+
+        return world_estimate(
+            country, [(item.description, item.hs_code, item.value) for item in items], rates.get, data.currency,
+            tariff_year=year,
+            freight=body.freight if body.freight is not None else decimal_or_zero(data.freight_cost),
+            insurance=body.insurance if body.insurance is not None else decimal_or_zero(data.insurance_cost),
             incoterm=body.incoterm or data.incoterm,
         )
 
@@ -723,7 +909,9 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             for index, item in enumerate(data.line_items)
         ]
         origin = body.origin or data.country_of_origin or data.seller.country
-        return get_checklist_builder().build(lines, origin=origin, incoterm=body.incoterm or data.incoterm)
+        country = _destination(session, document.shipment_id)
+        return get_checklist_builder().build(lines, origin=origin, incoterm=body.incoterm or data.incoterm,
+                                             destination=None if country.code == ETHIOPIA else country.name)
 
     # --- shipping process ----------------------------------------------------
 
@@ -744,13 +932,20 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         incoterm = costs.incoterm or data.incoterm
         checklist = (_document_checklist(session, document, DocumentChecklistRequest(incoterm=incoterm))
                      if _effective_codes(session, document) else None)
+        country = _destination(session, document.shipment_id)
+        total, currency = None, "ETB"
         try:
-            total = _document_estimate(session, document, costs).total_payable
+            if country.code == ETHIOPIA:
+                total = _document_estimate(session, document, costs).total_payable
+            else:  # only from a tariff already downloaded: a page load must not wait for WITS
+                world = _document_world_estimate(session, document, costs, None)
+                total, currency = world.duty, world.currency
         except HTTPException:
             total = None
         stages = session.scalars(select(ShipmentStage).where(ShipmentStage.shipment_id == document.shipment_id))
         process = build_process(
-            mode, incoterm=incoterm, checklist=checklist, total_to_pay=total,
+            mode, incoterm=incoterm, checklist=checklist, total_to_pay=total, currency=currency,
+            destination=None if country.code == ETHIOPIA else country.name,
             progress={stage.stage_id: (stage.done_on, stage.note) for stage in stages},
         )
         tracked = session.scalars(select(ShipmentTracking).where(ShipmentTracking.shipment_id == document.shipment_id)
@@ -943,7 +1138,8 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
 
     @app.post("/shipments/{shipment_id}/documents/{document_id}/report")
     def document_report(
-        shipment_id: str, document_id: str, session: SessionDep, body: DocumentEstimateRequest | None = None
+        shipment_id: str, document_id: str, session: SessionDep, wits: WitsDep,
+        body: DocumentEstimateRequest | None = None,
     ) -> Response:
         """PDF report: invoice, HS codes, duty and tax estimate, documents and permits.
 
@@ -965,9 +1161,13 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             label = "entered by you" if document.kind == "manual" else "reviewed (changed)" if changed else "reviewed"
             codes[index] = LineCode(review.hs_code, label)
 
-        estimate_result, estimate_error = None, None
+        country = _destination(session, document.shipment_id)
+        estimate_result, world_result, estimate_error = None, None, None
         try:
-            estimate_result = _document_estimate(session, document, body)
+            if country.code == ETHIOPIA:
+                estimate_result = _document_estimate(session, document, body)
+            else:
+                world_result = _document_world_estimate(session, document, body, wits)
         except HTTPException as error:
             estimate_error = str(error.detail)
         checklist = _document_checklist(session, document, DocumentChecklistRequest(incoterm=body.incoterm))
@@ -983,6 +1183,8 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             generated_at=datetime.now(timezone.utc),
             process=_document_process(session, document, body),
             typed_in=document.kind == "manual",
+            world=world_result,
+            destination=None if country.code == ETHIOPIA else country.name,
         )
         stem = Path(document.filename).stem or "invoice"
         return Response(
