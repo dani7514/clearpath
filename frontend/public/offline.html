@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#047857" />
+    <title>ClearPath: no connection</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f8fafc; color: #0f172a; }
+      main { max-width: 22rem; padding: 2rem; text-align: center; }
+      img { width: 64px; height: 64px; border-radius: 16px; }
+      h1 { font-size: 1.25rem; margin: 1.25rem 0 0.5rem; }
+      p { color: #475569; font-size: 0.95rem; line-height: 1.5; margin: 0; }
+      button { margin-top: 1.5rem; border: 0; border-radius: 0.5rem; background: #047857; color: #fff;
+        font: inherit; font-weight: 500; padding: 0.6rem 1.2rem; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icons/icon-192.png" alt="" />
+      <h1>No internet connection</h1>
+      <p>ClearPath needs a connection to read invoices and work out duties and taxes. Reconnect and try again.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+  </body>
+</html>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import InstallApp from "@/components/InstallApp";
 import { cx, Icon } from "@/components/ui";
 
 const LINKS = [
@@ -14,7 +15,7 @@ export default function Header() {
   const pathname = usePathname();
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
         <Link href="/" className="flex items-center gap-2 font-semibold text-slate-900">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-700 text-white">
             <Icon.Logo className="h-4 w-4" />
@@ -35,9 +36,12 @@ export default function Header() {
             </Link>
           ))}
         </nav>
-        <span className="ml-auto hidden text-xs text-slate-500 sm:block">
-          Import assistant · estimates, not official assessments
-        </span>
+        <div className="ml-auto flex items-center gap-3">
+          <span className="hidden text-xs text-slate-500 md:block">
+            Import assistant · estimates, not official assessments
+          </span>
+          <InstallApp />
+        </div>
       </div>
     </header>
   );

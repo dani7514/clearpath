@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Header from "@/components/Header";
 
@@ -15,8 +15,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ClearPath — customs and import assistant for Ethiopia",
-  description: "HS codes, duty estimates and permit checklists for imports into Ethiopia",
+  title: "ClearPath — customs and import assistant",
+  description:
+    "HS codes, duty and tax estimates, permit checklists and shipment tracking for imports into Ethiopia and other countries",
+  applicationName: "ClearPath",
+  appleWebApp: { capable: true, title: "ClearPath", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#047857",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -30,8 +41,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex flex-1 flex-col">{children}</main>
         <footer className="border-t border-slate-200 bg-white">
           <div className="mx-auto max-w-7xl px-4 py-4 text-xs text-slate-500 sm:px-6">
-            Tariff, exchange rates and forms from the Ethiopian Electronic Single Window. Estimates only: the
-            Ethiopian Customs Commission makes the final assessment.
+            Ethiopia: tariff, exchange rates and forms from the Ethiopian Electronic Single Window. Other countries:
+            duty rates from World Bank WITS. Estimates only: customs makes the final assessment.
           </div>
         </footer>
       </body>
