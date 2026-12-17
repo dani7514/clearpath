@@ -1,11 +1,12 @@
-"""Imports into countries other than Ethiopia: the country list and a duty-only estimate.
+"""Imports into countries other than Ethiopia: the country list and a duty and VAT estimate.
 
 Ethiopia has the full treatment (its own tariff, every tax, permits and the clearance process). For any other
-destination ClearPath estimates the customs duty only, from the World Bank's WITS tariff database (UNCTAD TRAINS):
-the MFN applied rate each country reported for every 6-digit HS subheading. Deterministic, no AI.
+destination ClearPath estimates the customs duty, from the World Bank's WITS tariff database (UNCTAD TRAINS):
+the MFN applied rate each country reported for every 6-digit HS subheading, and the VAT or GST at the country's
+standard rate (data/reference/vat_rates.json). Deterministic, no AI.
 
 Limits, shown to the user with the estimate:
-  * duty only: VAT, excise and other taxes at import are not included;
+  * duty and VAT only: excise and other taxes at import are not included, nor reduced VAT rates;
   * the general (MFN) rate: preferential rates under trade agreements are not applied;
   * a subheading can hold several national lines with different rates: the simple average is used,
     and the range is shown;
@@ -162,7 +163,37 @@ def reporter_lock(reporter: str) -> threading.Lock:
         return _locks.setdefault(reporter, threading.Lock())
 
 
-# --- Duty-only estimate ----------------------------------------------------------
+# --- VAT or GST at import -----------------------------------------------------------
+
+VAT_SOURCE_FILE = "vat_rates.json"
+# What the VAT is charged on, besides the customs value and the duty.
+VAT_ADDS_FREIGHT = {"AU", "NZ"}  # GST on the value of the taxable importation: FOB + transport + insurance + duty
+VAT_UPLIFT = {"ZA": Decimal("10")}  # South Africa: VAT on the customs value plus 10%, plus duty
+
+
+@dataclass(frozen=True)
+class VatRate:
+    rate: Decimal | None  # percent; None when there is no single rate at import
+    note: str | None = None
+
+
+@lru_cache
+def vat_table(data_dir: Path = DEFAULT_DATA_DIR) -> tuple[dict[str, VatRate], str, str]:
+    """country code -> standard rate, with the source title and URL."""
+    path = data_dir / VAT_SOURCE_FILE
+    if not path.exists():
+        return {}, "", ""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    rates = {code: VatRate(None if r["rate"] is None else pct(r["rate"]), r.get("note"))
+             for code, r in data["rates"].items()}
+    return rates, data["source"], data["source_url"]
+
+
+def vat_for(code: str) -> VatRate | None:
+    return vat_table()[0].get(code)
+
+
+# --- Duty and VAT estimate ----------------------------------------------------------
 
 
 class WorldLine(BaseModel):
@@ -177,6 +208,9 @@ class WorldLine(BaseModel):
     rate_min: Decimal | None = None
     rate_max: Decimal | None = None
     duty: Decimal
+    vat_base: Decimal
+    vat: Decimal
+    total: Decimal = Field(description="Duty + VAT")
     note: str | None = None
 
 
@@ -193,16 +227,22 @@ class WorldEstimate(BaseModel):
     customs_value: Decimal
     lines: list[WorldLine]
     duty: Decimal
+    vat_rate: Decimal | None = Field(description="Standard VAT or GST rate, percent; None when unknown")
+    vat_base_rule: str
+    vat: Decimal
+    total: Decimal = Field(description="Duty + VAT")
     warnings: list[str]
     assumptions: list[str]
     source_title: str = "World Bank WITS (UNCTAD TRAINS): MFN applied tariff"
     source_url: str = WITS_SOURCE_URL
+    vat_source_title: str = ""
+    vat_source_url: str = ""
 
 
 def world_warnings(country: Country, incoterm: str | None, freight: Decimal, insurance: Decimal) -> list[str]:
-    if country.code in FOB_VALUATION:
-        return []
     term = (incoterm or "").upper().strip()
+    if country.code in FOB_VALUATION and country.code not in VAT_ADDS_FREIGHT:
+        return []
     if not term:
         return [f"No Incoterm: check that freight and insurance to {country.name} are included in the value."]
     warnings = []
@@ -218,6 +258,14 @@ def world_warnings(country: Country, incoterm: str | None, freight: Decimal, ins
     return warnings
 
 
+def vat_base_rule(code: str) -> str:
+    if code in VAT_ADDS_FREIGHT:
+        return "export value + freight + insurance + duty"
+    if code in VAT_UPLIFT:
+        return f"customs value + {VAT_UPLIFT[code]:g}% + duty"
+    return "customs value + duty"
+
+
 def world_estimate(
     country: Country,
     items: Sequence[tuple[str, str, Decimal]],
@@ -228,38 +276,51 @@ def world_estimate(
     freight: Decimal = Decimal(0),
     insurance: Decimal = Decimal(0),
     incoterm: str | None = None,
+    vat: VatRate | None = None,
+    vat_source: tuple[str, str] = ("", ""),
 ) -> WorldEstimate:
-    """Customs duty for (description, HS code, value) lines, in the invoice currency."""
+    """Customs duty and VAT for (description, HS code, value) lines, in the invoice currency.
+
+    vat is the country's standard VAT or GST rate (None: not known, so not included)."""
     fob = country.code in FOB_VALUATION
+    vat_rate = vat.rate if vat else None
+    uplift = VAT_UPLIFT.get(country.code, Decimal(0))
     values = [value for _, _, value in items]
-    freight_shares = allocate(Decimal(0) if fob else freight, values)
-    insurance_shares = allocate(Decimal(0) if fob else insurance, values)
+    freight_shares = allocate(freight, values)
+    insurance_shares = allocate(insurance, values)
     lines, missing, specific = [], [], []
     for index, ((description, hs_code, value), freight_share, insurance_share) in enumerate(
         zip(items, freight_shares, insurance_shares)
     ):
         code = "".join(ch for ch in hs_code if ch.isdigit())[:6]
-        customs_value = value + freight_share + insurance_share
+        customs_value = value if fob else value + freight_share + insurance_share
         rate = rate_for(code)
-        note = None
+        notes = []
         if rate is None:
             missing.append(str(index + 1))
-            note = f"No rate for {code} in {country.name}'s tariff"
-            lines.append(WorldLine(index=index, description=description, hs_code=code, value=value,
-                                   freight_share=freight_share, insurance_share=insurance_share,
-                                   customs_value=customs_value, rate=None, duty=money(Decimal(0)), note=note))
-            continue
-        if rate.minimum != rate.maximum:
-            note = f"The rate depends on the national tariff line: {rate.minimum:g}% to {rate.maximum:g}%"
-        if rate.non_ad_valorem:
-            specific.append(str(index + 1))
-            note = (note + "; " if note else "") + "some lines have a duty per quantity, not included"
-        average = pct(rate.average)
+            notes.append(f"No duty rate for {code} in {country.name}'s tariff")
+            average = None
+            duty = money(Decimal(0))
+        else:
+            if rate.minimum != rate.maximum:
+                notes.append(f"The rate depends on the national tariff line: {rate.minimum:g}% to {rate.maximum:g}%")
+            if rate.non_ad_valorem:
+                specific.append(str(index + 1))
+                notes.append("some lines have a duty per quantity, not included")
+            average = pct(rate.average)
+            duty = money(customs_value * average / 100)
+        base = customs_value + duty
+        if country.code in VAT_ADDS_FREIGHT:
+            base += freight_share + insurance_share
+        if uplift:
+            base += money(customs_value * uplift / 100)
+        line_vat = money(base * vat_rate / 100) if vat_rate is not None else money(Decimal(0))
         lines.append(WorldLine(
             index=index, description=description, hs_code=code, value=value, freight_share=freight_share,
             insurance_share=insurance_share, customs_value=customs_value, rate=average,
-            rate_min=pct(rate.minimum), rate_max=pct(rate.maximum),
-            duty=money(customs_value * average / 100), note=note,
+            rate_min=pct(rate.minimum) if rate else None, rate_max=pct(rate.maximum) if rate else None,
+            duty=duty, vat_base=money(base), vat=line_vat, total=duty + line_vat,
+            note="; ".join(notes) or None,
         ))
 
     warnings = world_warnings(country, incoterm, freight, insurance)
@@ -268,23 +329,40 @@ def world_estimate(
     if specific:
         warnings.append(f"Line {', '.join(specific)} can have a duty per quantity (kg, litre, unit), "
                         "which is not included.")
+    if vat_rate is None:
+        warnings.append((vat.note if vat and vat.note else f"The VAT rate for {country.name} is not known")
+                        + ": VAT is not included in this estimate.")
     basis = "FOB" if fob else "CIF"
     goods = sum(values, Decimal(0))
+    duty_total = sum((line.duty for line in lines), Decimal(0))
+    vat_total = sum((line.vat for line in lines), Decimal(0))
+    rule = vat_base_rule(country.code)
+    vat_lines = []
+    if vat_rate is not None:
+        vat_lines.append(
+            f"VAT or GST at the standard rate of {vat_rate:g}% on {rule}. Goods with a reduced or zero rate "
+            "(often food, medicines, books) pay less; excise and other taxes at import are not included."
+            if vat_rate > 0 else (vat.note or f"No VAT at import in {country.name}.") if vat else ""
+        )
+        if vat and vat.note and vat_rate > 0:
+            vat_lines.append(vat.note)
     return WorldEstimate(
         country=country.code, country_name=country.name, currency=currency.upper(),
         incoterm=incoterm.upper() if incoterm else None, valuation_basis=basis, tariff_year=tariff_year,
         goods_value=goods, freight=freight, insurance=insurance,
         customs_value=sum((line.customs_value for line in lines), Decimal(0)), lines=lines,
-        duty=sum((line.duty for line in lines), Decimal(0)), warnings=warnings,
+        duty=duty_total, vat_rate=vat_rate, vat_base_rule=rule, vat=vat_total, total=duty_total + vat_total,
+        warnings=warnings,
         assumptions=[
-            f"Customs duty only: VAT, excise and other taxes at import in {country.name} are not included.",
+            *vat_lines,
             (f"Customs value = the invoice value ({basis}): {country.name} does not add freight and insurance."
              if fob else "Customs value (CIF) = invoice value + freight + insurance, shared between lines by value."),
-            "The general (MFN) rate: a lower rate under a trade agreement needs a certificate of origin and is "
+            "The general (MFN) duty rate: a lower rate under a trade agreement needs a certificate of origin and is "
             "not applied.",
-            "Where a 6-digit subheading has several national lines, the simple average of their rates is used.",
-            f"Rates from {country.name}'s tariff as reported to WITS for {tariff_year}; check the current tariff "
-            "with its customs or a licensed customs broker." if tariff_year else
-            "Rates as reported to WITS; check the current tariff with customs or a licensed customs broker.",
+            "Where a 6-digit subheading has several national lines, the simple average of their duty rates is used.",
+            f"Duty rates from {country.name}'s tariff as reported to WITS for {tariff_year}; check the current "
+            "tariff with its customs or a licensed customs broker." if tariff_year else
+            "Duty rates as reported to WITS; check the current tariff with customs or a licensed customs broker.",
         ],
+        vat_source_title=vat_source[0], vat_source_url=vat_source[1],
     )

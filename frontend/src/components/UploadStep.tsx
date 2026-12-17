@@ -80,7 +80,7 @@ export default function UploadStep({ busy, error, demo, onFile, onManual }: Prop
         {!ethiopia && (
           <p className="mx-auto mt-2 max-w-xl text-xs text-slate-500">
             {destination.duty_data
-              ? `For ${destination.name}: invoice reading, HS codes (the 6 digits every country shares), customs duty from the World Bank's tariff data, and the general steps. VAT, other taxes and local permits are covered for Ethiopia only.`
+              ? `For ${destination.name}: invoice reading, HS codes (the 6 digits every country shares), customs duty from the World Bank's tariff data, VAT at the standard rate, and the general steps. Excise, other taxes and local permits are covered for Ethiopia only.`
               : `No duty data for ${destination.name}: invoice reading, HS codes (the 6 digits every country shares) and the general steps only.`}
           </p>
         )}
@@ -226,7 +226,7 @@ export default function UploadStep({ busy, error, demo, onFile, onManual }: Prop
           ["Classify", "An agent picks 8-digit HS codes using the tariff's legal notes."],
           ethiopia
             ? ["Estimate", "Duty, excise, VAT, surtax and levies in birr, computed exactly."]
-            : ["Estimate", "Customs duty from the country's tariff, computed exactly."],
+            : ["Estimate", "Duty from the country's tariff and VAT at its standard rate, computed exactly."],
           ethiopia
             ? ["Prepare", "Permits and documents per agency, plus a PDF report."]
             : ["Prepare", "Documents and the clearance steps, plus a PDF report."],

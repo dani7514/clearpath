@@ -52,6 +52,8 @@ from clearpath.world import (
     country_out,
     get_country,
     reporter_lock,
+    vat_for,
+    vat_table,
     world_estimate,
 )
 from clearpath.models import (
@@ -883,6 +885,7 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             freight=body.freight if body.freight is not None else decimal_or_zero(data.freight_cost),
             insurance=body.insurance if body.insurance is not None else decimal_or_zero(data.insurance_cost),
             incoterm=body.incoterm or data.incoterm,
+            vat=vat_for(country.code), vat_source=vat_table()[1:],
         )
 
     # --- Document and permit checklist ------------------------------------
@@ -939,7 +942,7 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
                 total = _document_estimate(session, document, costs).total_payable
             else:  # only from a tariff already downloaded: a page load must not wait for WITS
                 world = _document_world_estimate(session, document, costs, None)
-                total, currency = world.duty, world.currency
+                total, currency = world.total, world.currency
         except HTTPException:
             total = None
         stages = session.scalars(select(ShipmentStage).where(ShipmentStage.shipment_id == document.shipment_id))

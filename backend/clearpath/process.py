@@ -337,9 +337,9 @@ def _world_stages(mode: Mode, term: str, country: str, duty: Decimal | None, cur
         ),
         Stage(
             id="payment", phase="Clearance", title="Pay the duties and taxes", who="You, through your broker",
-            summary=(f"Customs duty of about {_amount(duty, currency)} by this estimate, plus VAT and other taxes "
-                     "at import; customs assesses the final amount." if duty is not None else
-                     "Customs assesses the duty and taxes; the duty estimate here appears once every line has an "
+            summary=(f"Duty and VAT of about {_amount(duty, currency)} by this estimate, plus any excise or other "
+                     "taxes at import; customs assesses the final amount." if duty is not None else
+                     "Customs assesses the duty and taxes; the estimate here appears once every line has an "
                      "HS code."),
             actions=["Pay the assessed amount", "Keep the receipt"],
             documents=["Customs assessment and payment receipt"], typical="Same day",

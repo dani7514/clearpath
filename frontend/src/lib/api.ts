@@ -269,10 +269,13 @@ export interface WorldLine {
   rate_min: string | null;
   rate_max: string | null;
   duty: string;
+  vat_base: string;
+  vat: string;
+  total: string; // duty + VAT
   note: string | null;
 }
 
-/** Customs duty only, for a country other than Ethiopia (WITS rates), in the invoice currency. */
+/** Duty (WITS rates) and VAT at the standard rate, for a country other than Ethiopia, in the invoice currency. */
 export interface WorldEstimate {
   country: string;
   country_name: string;
@@ -286,10 +289,16 @@ export interface WorldEstimate {
   customs_value: string;
   lines: WorldLine[];
   duty: string;
+  vat_rate: string | null; // percent; null when unknown
+  vat_base_rule: string;
+  vat: string;
+  total: string; // duty + VAT
   warnings: string[];
   assumptions: string[];
   source_title: string;
   source_url: string;
+  vat_source_title: string;
+  vat_source_url: string;
 }
 
 export function worldEstimateDocument(

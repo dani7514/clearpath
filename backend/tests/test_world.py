@@ -5,7 +5,16 @@ from decimal import Decimal
 import pytest
 
 from clearpath.main import get_preloader, get_wits_client
-from clearpath.world import FOB_VALUATION, WitsError, WitsRate, get_country, parse_wits, world_estimate
+from clearpath.world import (
+    FOB_VALUATION,
+    VatRate,
+    WitsError,
+    WitsRate,
+    get_country,
+    parse_wits,
+    vat_for,
+    world_estimate,
+)
 
 GOODS = {
     "currency": "USD",
@@ -143,6 +152,10 @@ def test_world_estimate_downloads_the_tariff_once(client, wits):
     assert body["country_name"] == "Kenya" and body["tariff_year"] == 2023
     # FOB + freight 100, no insurance: smartphones 1000 + 83.33 freight at 25%
     assert Decimal(body["lines"][0]["duty"]) == Decimal("270.83")
+    # Kenya's VAT of 16% on customs value + duty
+    assert Decimal(body["vat_rate"]) == 16
+    assert Decimal(body["lines"][0]["vat"]) == Decimal("216.67")
+    assert Decimal(body["total"]) == Decimal(body["duty"]) + Decimal(body["vat"])
     assert client.post(f"{base}/world-estimate", json={"freight": "0"}).status_code == 200
     assert wits.calls == ["404"]  # the second estimate used the stored tariff
 
@@ -195,3 +208,44 @@ def test_report_for_another_country(client, wits):
     base = shipment_to(client, "KE")
     response = client.post(f"{base}/report")
     assert response.status_code == 200 and response.content.startswith(b"%PDF")
+
+
+RATES = parse_wits(wits_payload(KENYA))
+
+
+def test_vat_rates_file_has_the_standard_rates():
+    assert vat_for("KE").rate == 16 and vat_for("DE").rate == 19 and vat_for("TZ").rate == 18
+    assert vat_for("US").rate == 0 and vat_for("BR").rate is None
+
+
+def test_vat_is_charged_on_customs_value_plus_duty():
+    result = world_estimate(get_country("KE"), [("Phones", "851713", Decimal(1000))], RATES.get, "USD",
+                            tariff_year=2023, incoterm="CIF", vat=VatRate(Decimal(16)))
+    line = result.lines[0]
+    assert (line.duty, line.vat_base, line.vat) == (Decimal("250.00"), Decimal("1250.00"), Decimal("200.00"))
+    assert result.total == Decimal("450.00")
+
+
+def test_australian_gst_adds_freight_although_duty_does_not():
+    result = world_estimate(get_country("AU"), [("Phones", "851713", Decimal(1000))], RATES.get, "USD",
+                            tariff_year=2023, freight=Decimal(100), insurance=Decimal(20), incoterm="FOB",
+                            vat=VatRate(Decimal(10)))
+    line = result.lines[0]
+    assert line.customs_value == Decimal(1000) and line.duty == Decimal("250.00")
+    assert line.vat_base == Decimal("1370.00") and line.vat == Decimal("137.00")
+
+
+def test_south_african_vat_uses_the_ten_percent_uplift():
+    result = world_estimate(get_country("ZA"), [("Phones", "851713", Decimal(1000))], RATES.get, "USD",
+                            tariff_year=2023, vat=VatRate(Decimal(15)))
+    assert result.lines[0].vat_base == Decimal("1350.00")  # 1000 + 100 uplift + 250 duty
+
+
+def test_unknown_or_absent_vat_is_said():
+    brazil = world_estimate(get_country("BR"), [("Phones", "851713", Decimal(1000))], RATES.get, "USD",
+                            tariff_year=2023, incoterm="CIF", vat=vat_for("BR"))
+    assert brazil.vat == 0 and brazil.vat_rate is None
+    assert any("Brazil" in w and "not included" in w for w in brazil.warnings)
+    us = world_estimate(get_country("US"), [("Phones", "851713", Decimal(1000))], RATES.get, "USD",
+                        tariff_year=2023, vat=vat_for("US"))
+    assert us.vat == 0 and us.vat_rate == 0 and any("no VAT" in a for a in us.assumptions)

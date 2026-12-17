@@ -147,10 +147,12 @@ def build_report(
         pdf.ln(3)
         pdf.set_font("Helvetica", "B", 14)
         pdf.set_text_color(*ACCENT)
-        pdf.cell(0, 8, text(f"Estimated customs duty in {world.country_name}: {birr(world.duty)} {world.currency}"),
+        pdf.cell(0, 8, text(f"Estimated duty and VAT in {world.country_name}: {birr(world.total)} {world.currency}"),
                  new_x="LMARGIN", new_y="NEXT")
-        pdf.paragraph(f"Duty only: VAT and other taxes at import are not included. Customs value "
-                      f"{birr(world.customs_value)} {world.currency} ({world.valuation_basis}).", size=9, color=MUTED)
+        vat_part = (f"VAT {birr(world.vat)} ({world.vat_rate:g}%)" if world.vat_rate is not None else "VAT not known")
+        pdf.paragraph(f"Duty {birr(world.duty)} + {vat_part}. Customs value {birr(world.customs_value)} "
+                      f"{world.currency} ({world.valuation_basis}). Excise and other taxes at import are not included.",
+                      size=9, color=MUTED)
     elif destination is not None:
         pdf.ln(2)
         pdf.paragraph(f"Imported into {destination}.", size=9, color=MUTED)
@@ -209,7 +211,7 @@ def build_report(
 
     # --- duties and taxes -----------------------------------------------------------
     if destination is not None:
-        pdf.heading(f"3. Customs duty in {destination} ({world.currency if world else 'invoice currency'})")
+        pdf.heading(f"3. Duty and VAT in {destination} ({world.currency if world else 'invoice currency'})")
         if world is None:
             pdf.paragraph(f"No estimate: {estimate_error or 'missing data'}.", color=DANGER)
         else:
@@ -219,12 +221,16 @@ def build_report(
                 f" + freight {birr(world.freight)} + insurance {birr(world.insurance)}") + ").", size=8.5,
             )
             pdf.ln(1)
-            rows = [["#", "HS code", "Customs value", "Rate", "Duty", "Note"]]
+            vat_head = f"VAT {world.vat_rate:g}%" if world.vat_rate is not None else "VAT"
+            rows = [["#", "HS code", "Customs value", "Duty rate", "Duty", vat_head, "Total", "Note"]]
             for line in world.lines:
                 rows.append([str(line.index + 1), code(line.hs_code), birr(line.customs_value),
-                             "-" if line.rate is None else f"{line.rate:g}%", birr(line.duty), line.note or ""])
-            rows.append(["", "", "", "Total", birr(world.duty), ""])
-            pdf.grid(rows, widths=(7, 20, 30, 15, 28, 80), right_columns=(2, 3, 4))
+                             "-" if line.rate is None else f"{line.rate:g}%", birr(line.duty), birr(line.vat),
+                             birr(line.total), line.note or ""])
+            rows.append(["", "", birr(world.customs_value), "Total", birr(world.duty), birr(world.vat),
+                         birr(world.total), ""])
+            pdf.grid(rows, widths=(7, 18, 25, 16, 22, 22, 24, 46), right_columns=(2, 3, 4, 5, 6))
+            pdf.paragraph(f"VAT base: {world.vat_base_rule}.", size=8, color=MUTED)
             if world.warnings:
                 pdf.ln(1)
                 pdf.bullets([f"Warning: {w}" for w in world.warnings], size=8, color=DANGER)
@@ -349,7 +355,8 @@ def _rest(pdf: Report, checklist: Checklist, process: Process | None, typed_in: 
         "The goods and their HS codes were typed in by the user; no AI was used." if typed_in else
         "Line items were read from the invoice by an AI model; HS codes marked 'AI' are suggestions, codes marked "
         "'reviewed' were confirmed by the user.",
-        f"Duty rates come from {world.source_title} ({world.source_url}); the duty is computed in code."
+        f"Duty rates come from {world.source_title} ({world.source_url}); VAT rates from {world.vat_source_title} "
+        f"({world.vat_source_url}); the amounts are computed in code."
         if world is not None else
         "HS codes are given at the 6-digit level shared by every country; national tariff digits are not checked."
         if destination is not None else

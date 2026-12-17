@@ -1,0 +1,666 @@
+{
+ "source": "Wikipedia, List of countries by tax rates, revision 1390391987",
+ "source_url": "https://en.wikipedia.org/wiki/List_of_countries_by_tax_rates?oldid=1390391987",
+ "rates": {
+  "AD": {
+   "rate": 4.5,
+   "text": "4.5% (standard) 9.5% (banking services) 2.5%, 1% or 0% (reduced rates)"
+  },
+  "AE": {
+   "rate": 5.0,
+   "text": "5%"
+  },
+  "AF": {
+   "rate": 0.0,
+   "text": "0% (however, in Taliban run areas pre-Taliban rule, small fees were illegally added to groceries)"
+  },
+  "AG": {
+   "rate": 15.0,
+   "text": "15%"
+  },
+  "AI": {
+   "rate": 0.0,
+   "text": "0%"
+  },
+  "AL": {
+   "rate": 20.0,
+   "text": "20% (standard) 6% (tourism services)"
+  },
+  "AM": {
+   "rate": 20.0,
+   "text": "20%"
+  },
+  "AO": {
+   "rate": 14.0,
+   "text": "14%"
+  },
+  "AR": {
+   "rate": 21.0,
+   "text": "21%"
+  },
+  "AS": {
+   "rate": 0.0,
+   "text": "0%"
+  },
+  "AT": {
+   "rate": 20.0,
+   "text": "20% (standard) 13% (tourism services) 10% (basic items)"
+  },
+  "AU": {
+   "rate": 10.0,
+   "text": "10% (standard) 0% (essential items)"
+  },
+  "AW": {
+   "rate": 1.5,
+   "text": "1.5% (turnover tax)"
+  },
+  "AZ": {
+   "rate": 18.0,
+   "text": "18%"
+  },
+  "BA": {
+   "rate": 17.0,
+   "text": "17%"
+  },
+  "BB": {
+   "rate": 17.5,
+   "text": "17.5% (standard) 7.5% (hotel services)"
+  },
+  "BD": {
+   "rate": 15.0,
+   "text": "15%"
+  },
+  "BE": {
+   "rate": 21.0,
+   "text": "21% (standard) 12% (restaurants) 6% (essential and selected goods)"
+  },
+  "BF": {
+   "rate": 18.0,
+   "text": "18%"
+  },
+  "BG": {
+   "rate": 20.0,
+   "text": "20% (9% on hotel and camping accommodation)"
+  },
+  "BH": {
+   "rate": 10.0,
+   "text": "10% (standard rate) 0% (essential goods)"
+  },
+  "BI": {
+   "rate": 18.0,
+   "text": "18%"
+  },
+  "BJ": {
+   "rate": 18.0,
+   "text": "18%"
+  },
+  "BL": {
+   "rate": 0.0,
+   "text": "0%"
+  },
+  "BM": {
+   "rate": 0.0,
+   "text": "0%"
+  },
+  "BO": {
+   "rate": 13.0,
+   "text": "13%"
+  },
+  "BR": {
+   "rate": null,
+   "note": "Brazil charges several federal and state taxes at import (IPI, PIS/COFINS, ICMS): not estimated."
+  },
+  "BS": {
+   "rate": 12.0,
+   "text": "12% (standard)"
+  },
+  "BW": {
+   "rate": 14.0,
+   "text": "14%"
+  },
+  "BY": {
+   "rate": 20.0,
+   "text": "20% (standard) 10% (reduced)"
+  },
+  "BZ": {
+   "rate": 12.5,
+   "text": "12.5%"
+  },
+  "CA": {
+   "rate": 5.0,
+   "note": "Federal GST of 5%; in provinces with HST, the provincial part is also charged at import."
+  },
+  "CF": {
+   "rate": 19.0,
+   "text": "19%"
+  },
+  "CG": {
+   "rate": 18.9,
+   "text": "18.9%"
+  },
+  "CH": {
+   "rate": 8.1,
+   "text": "8.1% (standard) 3.8% or 2.5% (reduced rates)"
+  },
+  "CK": {
+   "rate": 15.0,
+   "text": "15%"
+  },
+  "CL": {
+   "rate": 19.0,
+   "text": "19%"
+  },
+  "CM": {
+   "rate": 19.25,
+   "text": "19.25%"
+  },
+  "CN": {
+   "rate": 13.0,
+   "text": "13% (standard) 9% (energy, books, transportation, etc.) 6% (other services) 0% (goods and services for export)"
+  },
+  "CO": {
+   "rate": 19.0,
+   "text": "19% (standard) 5% or 0% (reduced rates)"
+  },
+  "CR": {
+   "rate": 13.0,
+   "text": "13% (standard) 4% (private healthcare and plane tickets) 2% (medicines and private education) 1% (essential foods and agriculture)"
+  },
+  "CV": {
+   "rate": 15.0,
+   "text": "15%"
+  },
+  "CY": {
+   "rate": 19.0,
+   "text": "19% (standard) 9%, 5%, 3% or 0% (reduced rates)"
+  },
+  "CZ": {
+   "rate": 21.0,
+   "text": "21% (standard) 12% (reduced)"
+  },
+  "DE": {
+   "rate": 19.0,
+   "text": "19% (standard) 7% (reduced)"
+  },
+  "DK": {
+   "rate": 25.0,
+   "text": "25%"
+  },
+  "DM": {
+   "rate": 15.0,
+   "text": "15%"
+  },
+  "DO": {
+   "rate": 18.0,
+   "text": "18%"
+  },
+  "DZ": {
+   "rate": 19.0,
+   "text": "19% (standard) 9% (basic items)"
+  },
+  "EC": {
+   "rate": 12.0,
+   "text": "12% (standard) 15% (luxury goods) 0% (exports)"
+  },
+  "EE": {
+   "rate": 24.0,
+   "text": "24% (standard) 9% (reduced)"
+  },
+  "EG": {
+   "rate": 14.0,
+   "text": "14% (standard) 10% (professional services) 0% (exports)"
+  },
+  "ES": {
+   "rate": 21.0,
+   "text": "21% (standard) 10% or 4% (reduced rates)"
+  },
+  "FI": {
+   "rate": 25.5,
+   "text": "25.5% (standard) 14% (food and fodder) 10% (medicines and public transport)"
+  },
+  "FJ": {
+   "rate": 9.0,
+   "text": "9%"
+  },
+  "FK": {
+   "rate": 0.0,
+   "text": "0%"
+  },
+  "FR": {
+   "rate": 20.0,
+   "text": "20% (standard) 10% (restaurants, transportation and tourism services) 5.5% (utilities) 2.1% (press)"
+  },
+  "GA": {
+   "rate": 18.0,
+   "text": "18%"
+  },
+  "GB": {
+   "rate": 20.0,
+   "text": "20% (standard) 5% (home energy and renovations) 0% (life necessities, public transport, children's clothing, books and periodicals)"
+  },
+  "GE": {
+   "rate": 18.0,
+   "text": "18%"
+  },
+  "GG": {
+   "rate": 0.0,
+   "text": "0%"
+  },
+  "GH": {
+   "rate": 3.0,
+   "text": "3%"
+  },
+  "GI": {
+   "rate": 0.0,
+   "text": "0%"
+  },
+  "GL": {
+   "rate": 0.0,
+   "text": "0%"
+  },
+  "GQ": {
+   "rate": 15.0,
+   "text": "15%"
+  },
+  "GR": {
+   "rate": 24.0,
+   "text": "24% (standard) 13% (food, health and tourism services) 6% (theater tickets, books and medicine) VAT is reduced by 30% for the islands of Leros, Lesvos, Kos, Samos, Chios (i.e., 17%, 9%, 4%)."
+  },
+  "GT": {
+   "rate": 12.0,
+   "text": "12%"
+  },
+  "GY": {
+   "rate": 14.0,
+   "text": "14% (standard) 0% (reduced)"
+  },
+  "HK": {
+   "rate": 0.0,
+   "text": "0%"
+  },
+  "HR": {
+   "rate": 25.0,
+   "text": "25% (standard) 13% (certain essential groceries)"
+  },
+  "HT": {
+   "rate": 10.0,
+   "text": "10%"
+  },
+  "HU": {
+   "rate": 27.0,
+   "text": "27% (standard) 18% (reduced) 5% (certain foods, internet service, restaurant services, medicines and books)"
+  },
+  "ID": {
+   "rate": 11.0,
+   "text": "11%"
+  },
+  "IE": {
+   "rate": 23.0,
+   "text": "23% (goods) 9–13.5% (services) 0% (certain items of food)"
+  },
+  "IL": {
+   "rate": 18.0,
+   "text": "18% (standard) 0% (fruits and vegetables)"
+  },
+  "IM": {
+   "rate": 20.0,
+   "text": "20% (standard rate) 5% (home renovations)"
+  },
+  "IN": {
+   "rate": 18.0,
+   "text": "40% (Luxury and Sin Goods rate) 18% (standard) 5%, 0% (Essential Goods & Services rate) (varies by commodity; see GST rates in India)"
+  },
+  "IQ": {
+   "rate": 300.0,
+   "text": "300% (Alcohol and tobacco) 15% (Cars and travel) 20% (Mobile recharge cards and internet) 10% (Deluxe and first class restaurants and hotels)"
+  },
+  "IS": {
+   "rate": 24.0,
+   "text": "24% (standard) 11% (reduced)"
+  },
+  "IT": {
+   "rate": 22.0,
+   "text": "22% (standard) 10% (reduced rate on certain products e.g. food) 4% (on products of first necessity)"
+  },
+  "JE": {
+   "rate": 5.0,
+   "text": "5%"
+  },
+  "JM": {
+   "rate": 20.0,
+   "text": "20% (services) 16.5% (goods)"
+  },
+  "JO": {
+   "rate": 16.0,
+   "text": "16%"
+  },
+  "JP": {
+   "rate": 10.0,
+   "text": "10% (standard) 8% (groceries and takeout food and subscription newspaper)"
+  },
+  "KE": {
+   "rate": 16.0,
+   "text": "16% (standard) 12% (electricity and fuel) 0% (food)"
+  },
+  "KG": {
+   "rate": 12.0,
+   "text": "12% (standard) 1–5%"
+  },
+  "KH": {
+   "rate": 10.0,
+   "text": "10%"
+  },
+  "KP": {
+   "rate": 10.0,
+   "text": "10%"
+  },
+  "KR": {
+   "rate": 10.0,
+   "text": "10%"
+  },
+  "KW": {
+   "rate": 0.0,
+   "text": "0%"
+  },
+  "KY": {
+   "rate": 0.0,
+   "text": "0%"
+  },
+  "KZ": {
+   "rate": 16.0,
+   "text": "16%"
+  },
+  "LB": {
+   "rate": 11.0,
+   "text": "11%"
+  },
+  "LI": {
+   "rate": 8.1,
+   "text": "8.1% (standard) 3.8% (lodging services) 2.5% (reduced)"
+  },
+  "LK": {
+   "rate": 12.0,
+   "text": "12% (standard) 8% or 0% (reduced rates)"
+  },
+  "LT": {
+   "rate": 21.0,
+   "text": "21% (standard) 9% (publications, accommodation services etc.) 5% (medicine, newspapers and magazines etc.) 0% (certain goods and services)"
+  },
+  "LU": {
+   "rate": 17.0,
+   "text": "17% (standard) 3% (reduced)"
+  },
+  "LV": {
+   "rate": 21.0,
+   "text": "21% (standard) 12% (Medical products, domestic public transport) 5% (Fresh fruits and vegetables, books, newspapers)"
+  },
+  "MA": {
+   "rate": 20.0,
+   "text": "20% (standard) 14%, 10%, 7% (reduced rates)"
+  },
+  "MC": {
+   "rate": 20.0,
+   "text": "20% (standard) 10% (reduced) 5.5% (basic products)"
+  },
+  "MD": {
+   "rate": 20.0,
+   "text": "20% (standard) 10% (HoReCa)"
+  },
+  "ME": {
+   "rate": 21.0,
+   "text": "21% 7% (essential goods - basic foodstufs, water, pharmaceuticals, books, tourism services, etc.) 0% (postal services, education, social security services, healthcare, insurance, etc.)"
+  },
+  "MK": {
+   "rate": 18.0,
+   "text": "18% (standard) 5% (reduced)"
+  },
+  "MN": {
+   "rate": 10.0,
+   "text": "10%"
+  },
+  "MO": {
+   "rate": 0.0,
+   "text": "0%"
+  },
+  "MT": {
+   "rate": 18.0,
+   "text": "18% (7% and 5% for certain goods and services)"
+  },
+  "MU": {
+   "rate": 15.0,
+   "text": "15%"
+  },
+  "MV": {
+   "rate": 6.0,
+   "text": "6%"
+  },
+  "MX": {
+   "rate": 16.0,
+   "text": "16%"
+  },
+  "MY": {
+   "rate": 10.0,
+   "text": "10% (standard rate for goods) 7% (services) 5% (reduced rate for goods)"
+  },
+  "NA": {
+   "rate": 15.0,
+   "text": "15%"
+  },
+  "NE": {
+   "rate": 7.0,
+   "text": "7%"
+  },
+  "NG": {
+   "rate": 7.5,
+   "text": "7.5%"
+  },
+  "NL": {
+   "rate": 21.0,
+   "text": "21% (standard) 9% (essential and selected goods)"
+  },
+  "NO": {
+   "rate": 25.0,
+   "text": "25% (standard rate) 15% (food and drink) 12% (transportation, cinema and hotel services)"
+  },
+  "NP": {
+   "rate": 13.0,
+   "text": "13% (standard) 288% (for imported vehicles)"
+  },
+  "NU": {
+   "rate": 12.5,
+   "text": "12.5%"
+  },
+  "NZ": {
+   "rate": 15.0,
+   "text": "15%"
+  },
+  "OM": {
+   "rate": 5.0,
+   "text": "5%"
+  },
+  "PA": {
+   "rate": 7.0,
+   "text": "7% (standard) 15% (tobacco) 10% (alcohol and hotels) 5% (essential goods)"
+  },
+  "PE": {
+   "rate": 16.0,
+   "text": "16% (standard) + 2% (municipal promotional tax) + 0–118% (impuesto selectivo al consumo: liquor, cigarettes, etc.)"
+  },
+  "PH": {
+   "rate": 12.0,
+   "text": "12% (standard) 0% (reduced)"
+  },
+  "PK": {
+   "rate": 18.0,
+   "text": "18% (+3% for non-registered goods) 15% (services) 0% (basic food items)"
+  },
+  "PL": {
+   "rate": 23.0,
+   "text": "23% (standard) 8% or 5% (reduced rates)"
+  },
+  "PR": {
+   "rate": 11.5,
+   "text": "11.5%"
+  },
+  "PS": {
+   "rate": 14.5,
+   "text": "14.5%"
+  },
+  "PT": {
+   "rate": 23.0,
+   "text": "23% (standard) 13% (intermediate) 6% (reduced)"
+  },
+  "PY": {
+   "rate": 10.0,
+   "text": "10%"
+  },
+  "QA": {
+   "rate": 0.0,
+   "text": "0%"
+  },
+  "RO": {
+   "rate": 19.0,
+   "text": "19% (standard) 9% (food, medicines, books, newspapers and hotel services) 5% (reduced)"
+  },
+  "RS": {
+   "rate": 20.0,
+   "text": "20% (standard) 10% or 0% (reduced rates)"
+  },
+  "RU": {
+   "rate": 22.0,
+   "text": "22% (standard) 10% (books, certain items of food and children goods) 0% (house or flat)"
+  },
+  "RW": {
+   "rate": 18.0,
+   "text": "18%"
+  },
+  "SA": {
+   "rate": 15.0,
+   "text": "15% (standard) 5% (real estate transactions rate)"
+  },
+  "SC": {
+   "rate": 15.0,
+   "text": "15%"
+  },
+  "SE": {
+   "rate": 25.0,
+   "text": "25% (standard) 12% or 6% (reduced rates)"
+  },
+  "SG": {
+   "rate": 9.0,
+   "text": "9%"
+  },
+  "SI": {
+   "rate": 22.0,
+   "text": "22% (standard)9.5% (food, building and renovation, transport, tickets, media) 5% (books, newspaper)"
+  },
+  "SK": {
+   "rate": 23.0,
+   "text": "23% (standard) 19% (electricity, non-basic foodstuffs, selected catering services) 5% (basic foodstuffs, books, medicines, accommodation services)"
+  },
+  "SM": {
+   "rate": 0.0,
+   "text": "0% (standard) 17% (imported goods)"
+  },
+  "SN": {
+   "rate": 20.0,
+   "text": "20%"
+  },
+  "SO": {
+   "rate": 0.0,
+   "text": "0%"
+  },
+  "SV": {
+   "rate": 13.0,
+   "text": "13%"
+  },
+  "SX": {
+   "rate": 5.0,
+   "text": "5%"
+  },
+  "SZ": {
+   "rate": 15.0,
+   "text": "15%"
+  },
+  "TH": {
+   "rate": 7.0,
+   "text": "7%"
+  },
+  "TJ": {
+   "rate": 18.0,
+   "text": "18%"
+  },
+  "TN": {
+   "rate": 18.0,
+   "text": "18% (standard) 12% or 6% (reduced rates)"
+  },
+  "TR": {
+   "rate": 20.0,
+   "text": "20% (standard) 10% (clothing) 1% (certain food items)"
+  },
+  "TT": {
+   "rate": 12.5,
+   "text": "12.5% (VAT)"
+  },
+  "TW": {
+   "rate": 5.0,
+   "text": "5%"
+  },
+  "TZ": {
+   "rate": 18.0,
+   "note": "Mainland Tanzania; Zanzibar charges 15%."
+  },
+  "UA": {
+   "rate": 2.0,
+   "text": "2% (non-refundable turnover tax during martial law)"
+  },
+  "UG": {
+   "rate": 18.0,
+   "text": "18%"
+  },
+  "US": {
+   "rate": 0.0,
+   "note": "The United States has no VAT; state and local sales or use taxes may apply after import."
+  },
+  "UY": {
+   "rate": 22.0,
+   "text": "22% (standard) 11% (lowest) 0% (extent)"
+  },
+  "VE": {
+   "rate": 16.0,
+   "text": "16% (standard) 8% (reduced)"
+  },
+  "VN": {
+   "rate": 10.0,
+   "text": "10%"
+  },
+  "VU": {
+   "rate": 15.0,
+   "text": "15%"
+  },
+  "WF": {
+   "rate": 0.0,
+   "text": "0%"
+  },
+  "XK": {
+   "rate": 0.0,
+   "text": "0%"
+  },
+  "YE": {
+   "rate": 2.0,
+   "text": "2%"
+  },
+  "ZA": {
+   "rate": 15.0,
+   "text": "15%"
+  },
+  "ZM": {
+   "rate": 16.0,
+   "text": "16%"
+  },
+  "ZW": {
+   "rate": 15.0,
+   "text": "15% (standard) 0% (on selected items)"
+  }
+ }
+}

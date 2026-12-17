@@ -79,16 +79,18 @@ export default function SummaryPanel(props: Props) {
 
         <div className="border-b border-slate-100 bg-gradient-to-b from-emerald-50 to-white px-5 py-5">
           <p className="text-xs font-medium text-emerald-800">
-            {ethiopia ? "Estimated total at customs" : `Estimated customs duty in ${destination.name}`}
+            {ethiopia ? "Estimated total at customs" : `Estimated duty and VAT in ${destination.name}`}
           </p>
           {!ethiopia ? (
             world ? (
               <>
                 <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-slate-900">
-                  {money(world.duty, 0)}
+                  {money(world.total, 0)}
                   <span className="ml-1 text-base font-medium text-slate-500">{world.currency}</span>
                 </p>
-                <p className="mt-1 text-xs text-slate-500">Duty only: VAT and other taxes at import not included</p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Duty {money(world.duty, 0)} + VAT {world.vat_rate === null ? "not known" : money(world.vat, 0)}
+                </p>
               </>
             ) : (
               <p className="mt-1 text-sm text-slate-500">
@@ -146,7 +148,7 @@ export default function SummaryPanel(props: Props) {
           ) : (
             <Row
               done={world !== null}
-              label="Customs duty"
+              label="Duty and VAT"
               detail={world ? `Rates of ${world.tariff_year ?? "WITS"}` : destination.duty_data ? "Not yet" : "No data"}
             />
           )}

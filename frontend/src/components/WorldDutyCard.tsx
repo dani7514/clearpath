@@ -18,7 +18,8 @@ interface Props {
   onRecalculate: () => void;
 }
 
-/** Customs duty for a country other than Ethiopia: duty only, from the WITS tariff, in the invoice currency. */
+/** Duty and VAT for a country other than Ethiopia, in the invoice currency: duty from the WITS tariff, VAT at the
+ * country's standard rate. */
 export default function WorldDutyCard(props: Props) {
   const { state, country, currency, inputs, onInputs, estimate, busy, error, blocked, onRecalculate } = props;
   const stale =
@@ -33,10 +34,10 @@ export default function WorldDutyCard(props: Props) {
       <StepHeader
         number={2}
         state={state}
-        title={`Customs duty in ${country}`}
+        title={`Duty and VAT in ${country}`}
         description={
           blocked ??
-          `Duty only, from ${country}'s tariff as reported to the World Bank. VAT and other import taxes are not included.`
+          `Duty from ${country}'s tariff as reported to the World Bank, and VAT at the standard rate. Excise and other import taxes are not included.`
         }
       />
       {!blocked && (
@@ -78,7 +79,7 @@ export default function WorldDutyCard(props: Props) {
 
       {estimate && !blocked && (
         <>
-          <div className="grid gap-px border-y border-slate-100 bg-slate-100 sm:grid-cols-2">
+          <div className="grid gap-px border-y border-slate-100 bg-slate-100 sm:grid-cols-3">
             <div className="bg-white px-5 py-4 sm:px-6">
               <p className="text-xs font-medium text-slate-500">Customs value ({estimate.valuation_basis})</p>
               <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900">
@@ -90,15 +91,22 @@ export default function WorldDutyCard(props: Props) {
                   : `Goods ${money(estimate.goods_value)} + freight ${money(estimate.freight)} + insurance ${money(estimate.insurance)}`}
               </p>
             </div>
+            <div className="bg-white px-5 py-4 sm:px-6">
+              <p className="text-xs font-medium text-slate-500">Duty and VAT</p>
+              <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900">
+                {money(estimate.duty)} <span className="text-sm font-normal text-slate-500">+</span> {money(estimate.vat)}
+              </p>
+              <p className="mt-0.5 text-xs text-slate-500">
+                {estimate.vat_rate === null ? "VAT rate not known" : `VAT ${Number(estimate.vat_rate)}% on ${estimate.vat_base_rule}`}
+                {estimate.tariff_year ? ` · duty rates of ${estimate.tariff_year}` : ""}
+              </p>
+            </div>
             <div className="bg-emerald-50 px-5 py-4 sm:px-6">
-              <p className="text-xs font-medium text-emerald-800">Customs duty</p>
+              <p className="text-xs font-medium text-emerald-800">Total to pay at customs</p>
               <p className="mt-1 text-xl font-semibold tabular-nums text-emerald-900">
-                {money(estimate.duty)} <span className="text-sm font-normal text-emerald-700">{estimate.currency}</span>
+                {money(estimate.total)} <span className="text-sm font-normal text-emerald-700">{estimate.currency}</span>
               </p>
-              <p className="mt-0.5 text-xs text-emerald-800/70">
-                Plus VAT and other taxes at import, not included
-                {estimate.tariff_year ? ` · rates of ${estimate.tariff_year}` : ""}
-              </p>
+              <p className="mt-0.5 text-xs text-emerald-800/70">Excise and other taxes at import not included</p>
             </div>
           </div>
 
@@ -108,8 +116,10 @@ export default function WorldDutyCard(props: Props) {
                 <tr className="text-right text-xs font-medium text-slate-500">
                   <th className="py-2.5 pl-5 pr-2 text-left sm:pl-6">Item</th>
                   <th className="px-2 py-2.5">Customs value</th>
-                  <th className="px-2 py-2.5">Rate</th>
-                  <th className="py-2.5 pl-2 pr-5 sm:pr-6">Duty</th>
+                  <th className="px-2 py-2.5">Duty rate</th>
+                  <th className="px-2 py-2.5">Duty</th>
+                  <th className="px-2 py-2.5">VAT</th>
+                  <th className="py-2.5 pl-2 pr-5 sm:pr-6">Total</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -124,7 +134,9 @@ export default function WorldDutyCard(props: Props) {
                     </td>
                     <td className="px-2 py-2.5 text-slate-600">{money(line.customs_value)}</td>
                     <td className="px-2 py-2.5 text-slate-900">{line.rate === null ? "—" : `${Number(line.rate)}%`}</td>
-                    <td className="py-2.5 pl-2 pr-5 font-medium text-slate-900 sm:pr-6">{money(line.duty)}</td>
+                    <td className="px-2 py-2.5 text-slate-900">{money(line.duty)}</td>
+                    <td className="px-2 py-2.5 text-slate-900">{money(line.vat)}</td>
+                    <td className="py-2.5 pl-2 pr-5 font-medium text-slate-900 sm:pr-6">{money(line.total)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -133,7 +145,9 @@ export default function WorldDutyCard(props: Props) {
                   <td className="py-2.5 pl-5 pr-2 text-left sm:pl-6">Total ({estimate.currency})</td>
                   <td className="px-2 py-2.5">{money(estimate.customs_value)}</td>
                   <td className="px-2 py-2.5" />
-                  <td className="py-2.5 pl-2 pr-5 sm:pr-6">{money(estimate.duty)}</td>
+                  <td className="px-2 py-2.5">{money(estimate.duty)}</td>
+                  <td className="px-2 py-2.5">{money(estimate.vat)}</td>
+                  <td className="py-2.5 pl-2 pr-5 sm:pr-6">{money(estimate.total)}</td>
                 </tr>
               </tfoot>
             </table>
@@ -156,11 +170,19 @@ export default function WorldDutyCard(props: Props) {
                 <li key={index}>{assumption}</li>
               ))}
               <li>
-                Source:{" "}
+                Duty rates:{" "}
                 <a href={estimate.source_url} target="_blank" rel="noreferrer" className="underline hover:text-slate-700">
                   {estimate.source_title}
                 </a>
               </li>
+              {estimate.vat_source_url && (
+                <li>
+                  VAT rates:{" "}
+                  <a href={estimate.vat_source_url} target="_blank" rel="noreferrer" className="underline hover:text-slate-700">
+                    {estimate.vat_source_title}
+                  </a>
+                </li>
+              )}
             </ul>
           </details>
         </>
