@@ -38,7 +38,7 @@ export default function CountrySelect({ value, onChange, disabled, id, className
       }}
       className={
         className ??
-        "rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+        "max-w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
       }
     >
       {options.map((country) => (

@@ -170,7 +170,55 @@ export default function LineItemsCard(props: Props) {
         </div>
       )}
 
-      <div className="overflow-x-auto">
+      <ul className="divide-y divide-slate-100 sm:hidden">
+        {data.line_items.map((item, index) => {
+          const line = classifications[index];
+          return (
+            <li key={index} className="px-5 py-4">
+              <div className="flex gap-3">
+                <span className="text-sm text-slate-400">{index + 1}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm text-slate-900">
+                    {item.description}
+                    {line?.result && !line.review && line.result.questions.length > 0 && (
+                      <span className="ml-2 align-middle">
+                        <Badge tone="amber">question</Badge>
+                      </span>
+                    )}
+                  </p>
+                  <p className="mt-1 text-xs tabular-nums text-slate-500">
+                    {item.quantity !== null ? `${amount(item.quantity)} ${item.unit ?? ""}`.trim() : "—"} ·{" "}
+                    {amount(item.total_price)} {data.currency}
+                  </p>
+                  <div className="mt-2">
+                    {classifying && !line ? (
+                      <span className="inline-block h-5 w-28 animate-pulse rounded bg-slate-100" />
+                    ) : (
+                      <HsCodeCell
+                        shipmentId={shipmentId}
+                        documentId={documentId}
+                        index={index}
+                        line={line}
+                        printedCode={item.hs_code_on_document}
+                        open={open === index}
+                        onToggle={() => setOpen(open === index ? null : index)}
+                        onChanged={props.onCodesChanged}
+                      />
+                    )}
+                  </div>
+                  {open === index && line?.result && (
+                    <div className="mt-3">
+                      <Reasoning result={line.result} />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="hidden overflow-x-auto sm:block">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs font-medium text-slate-500">

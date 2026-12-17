@@ -75,7 +75,13 @@ export default function UploadStep({ busy, error, demo, onFile, onManual }: Prop
           <label htmlFor="destination" className="text-slate-600">
             Importing into
           </label>
-          <CountrySelect id="destination" value={destination.code} onChange={setDestination} disabled={busy !== null} />
+          <CountrySelect
+            id="destination"
+            value={destination.code}
+            onChange={setDestination}
+            disabled={busy !== null}
+            className="w-full max-w-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none sm:w-auto sm:py-1.5"
+          />
         </div>
         {!ethiopia && (
           <p className="mx-auto mt-2 max-w-xl text-xs text-slate-500">

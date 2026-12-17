@@ -110,6 +110,7 @@ export default function WorldDutyCard(props: Props) {
             </div>
           </div>
 
+          <p className="px-5 pt-3 text-xs text-slate-500 sm:hidden">Swipe the table sideways to see every column.</p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>

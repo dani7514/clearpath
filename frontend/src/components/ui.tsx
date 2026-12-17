@@ -22,6 +22,16 @@ function Svg({ children, ...props }: SVGProps<SVGSVGElement>) {
 type IconProps = SVGProps<SVGSVGElement>;
 
 export const Icon = {
+  Menu: (p: IconProps) => (
+    <Svg {...p}>
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </Svg>
+  ),
+  Close: (p: IconProps) => (
+    <Svg {...p}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </Svg>
+  ),
   Logo: (p: IconProps) => (
     <Svg {...p}>
       <path d="M4 17l5-5 4 4 7-8" />

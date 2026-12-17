@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 
 import ChecklistCard from "@/components/ChecklistCard";
+import { NEW_SHIPMENT_EVENT } from "@/components/Header";
 import LineItemsCard from "@/components/LineItemsCard";
 import ProcessCard from "@/components/ProcessCard";
 import SummaryPanel from "@/components/SummaryPanel";
 import TaxesCard, { type CostInputs } from "@/components/TaxesCard";
 import UploadStep from "@/components/UploadStep";
 import WorldDutyCard from "@/components/WorldDutyCard";
-import type { StepState } from "@/components/ui";
+import { money, type StepState } from "@/components/ui";
 import {
   classifyDocument,
   cleanAmount,
@@ -87,6 +88,15 @@ export default function Workspace() {
       cancelled = true;
     };
   }, []);
+  // "New shipment" in the menu: start again, even when this page is already open.
+  useEffect(() => {
+    const onNew = () => {
+      handleReset();
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener(NEW_SHIPMENT_EVENT, onNew);
+    return () => window.removeEventListener(NEW_SHIPMENT_EVENT, onNew);
+  });
   const [uploadBusy, setUploadBusy] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
@@ -326,7 +336,7 @@ export default function Workspace() {
   const step3: StepState = checklist ? "done" : codedCount > 0 ? "active" : "todo";
 
   return (
-    <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 pb-28 pt-6 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:pb-8">
       <div className="min-w-0 space-y-6">
         <LineItemsCard
           data={data}
@@ -393,7 +403,13 @@ export default function Workspace() {
           onChange={setProcess}
         />
       </div>
-      <aside>
+      <MobileTotal
+        label={ethiopia ? "Total at customs" : `Duty and VAT in ${loaded.destination.name}`}
+        amount={ethiopia ? estimate?.total_payable : world?.total}
+        currency={ethiopia ? "ETB" : (world?.currency ?? data.currency ?? "")}
+        pending={codedCount < lineCount ? `${codedCount} of ${lineCount} lines coded` : estimating ? "Calculating…" : "Not calculated yet"}
+      />
+      <aside id="summary" className="scroll-mt-20">
         <SummaryPanel
           filename={loaded.document.filename}
           reference={loaded.reference}
@@ -414,6 +430,37 @@ export default function Workspace() {
           onReset={handleReset}
         />
       </aside>
+    </div>
+  );
+}
+
+/** On phones the summary sits at the bottom of the page: keep the total in view, with a jump to the summary. */
+function MobileTotal({ label, amount, currency, pending }: {
+  label: string;
+  amount: string | undefined;
+  currency: string;
+  pending: string;
+}) {
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_12px_rgba(15,23,42,0.06)] backdrop-blur lg:hidden">
+      <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="truncate text-xs text-slate-500">{label}</p>
+          {amount ? (
+            <p className="text-lg font-semibold tabular-nums text-emerald-800">
+              {money(amount, 0)} <span className="text-sm font-medium text-slate-500">{currency}</span>
+            </p>
+          ) : (
+            <p className="text-sm text-slate-600">{pending}</p>
+          )}
+        </div>
+        <a
+          href="#summary"
+          className="shrink-0 rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800"
+        >
+          Summary & report
+        </a>
+      </div>
     </div>
   );
 }
