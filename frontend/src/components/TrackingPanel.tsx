@@ -92,7 +92,8 @@ function LiveDetails({ live, carrier, open, onToggle }: { live: LiveStatus; carr
 
 interface Props {
   tracking: TrackedNumber[];
-  liveTracking: boolean;
+  /** Null until known (a new tracking list has not asked the API yet). */
+  liveTracking: boolean | null;
   /** Changes when the list belongs to another shipment: its live status is brought up to date once. */
   listKey: string;
   /** The shipment's transport mode, to point out a number of another mode. */
@@ -126,7 +127,7 @@ export default function TrackingPanel({
 
   // Once per list: bring the live status up to date (the API reads again only when it is stale).
   const refreshed = useRef<string | null>(null);
-  const shouldRefresh = liveTracking && tracking.length > 0;
+  const shouldRefresh = liveTracking === true && tracking.length > 0;
   const refreshOnce = useEffectEvent(() => {
     onRefresh(false).catch(() => undefined);
   });
@@ -317,11 +318,13 @@ export default function TrackingPanel({
         </p>
       )}
 
-      <p className="mt-3 text-xs text-slate-500">
-        {liveTracking
-          ? "The status is shown here, from ShipsGo, and checked again every few hours. A bill of lading is followed once its carrier is known."
-          : "ClearPath checks the number and opens the carrier's own tracking page; it does not fetch the status itself yet."}
-      </p>
+      {liveTracking !== null && (
+        <p className="mt-3 text-xs text-slate-500">
+          {liveTracking
+            ? "The status is shown here, from ShipsGo, and checked again every few hours. A bill of lading is followed once its carrier is known."
+            : "ClearPath checks the number and opens the carrier's own tracking page; it does not fetch the status itself yet."}
+        </p>
+      )}
     </div>
   );
 }

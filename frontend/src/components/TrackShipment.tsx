@@ -26,7 +26,7 @@ function storedId(): string | null {
 
 export default function TrackShipment() {
   const [listId, setListId] = useState<string | null>(null);
-  const [list, setList] = useState<TrackingList>({ tracking: [], live_tracking: false });
+  const [list, setList] = useState<TrackingList | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -85,8 +85,8 @@ export default function TrackShipment() {
       )}
       <TrackingPanel
         bare
-        tracking={list.tracking}
-        liveTracking={list.live_tracking}
+        tracking={list?.tracking ?? []}
+        liveTracking={list?.live_tracking ?? null}
         listKey={listId ?? "new"}
         onAdd={async (number, carrier) => setList(await addToTrackingList(await ensureList(), number, carrier))}
         onRefresh={async (force) => {
@@ -96,7 +96,7 @@ export default function TrackShipment() {
           if (listId) setList(await removeFromTrackingList(listId, number));
         }}
       />
-      {list.tracking.length > 0 && (
+      {list && list.tracking.length > 0 && (
         <p className="mt-3 text-xs text-slate-500">
           Your numbers are saved for this browser: come back to this page to see the latest status.
         </p>
