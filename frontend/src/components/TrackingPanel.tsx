@@ -31,60 +31,176 @@ function day(value: string | null): string {
   return value ? new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
 }
 
-/** The carrier's status for one number, and its events as a timeline. */
-function LiveDetails({ live, carrier, open, onToggle }: { live: LiveStatus; carrier: string | null; open: boolean; onToggle: () => void }) {
-  const waiting = (live.status === "NEW" || live.status === "INPROGRESS") && live.events.length === 0 && !live.error;
-  const tone = live.status === "UNTRACKED" ? "red" : DONE_STATUSES.includes(live.status) ? "green" : "blue";
+/** The journey in four steps, and how far each status has got. */
+const JOURNEY: Record<"sea" | "air", { steps: string[]; reached: Record<string, number> }> = {
+  sea: {
+    steps: ["Booked", "At sea", "Arrived", "Delivered"],
+    reached: { BOOKED: 0, LOADED: 0, SAILING: 1, ARRIVED: 2, DISCHARGED: 2, DELIVERED: 3 },
+  },
+  air: {
+    steps: ["Booked", "In the air", "Landed", "Delivered"],
+    reached: { BOOKED: 0, EN_ROUTE: 1, LANDED: 2, DELIVERED: 3 },
+  },
+};
+
+const STATUS_HELP: Record<string, string> = {
+  BOOKED: "The carrier has the booking. The goods have not left yet.",
+  LOADED: "The container is loaded on the vessel and will sail soon.",
+  SAILING: "The goods are on their way.",
+  EN_ROUTE: "The goods are on their way.",
+  ARRIVED: "The goods have reached the port of destination.",
+  DISCHARGED: "The container is off the vessel at the port of destination.",
+  LANDED: "The goods have landed at the destination airport.",
+  DELIVERED: "The carrier has delivered the goods.",
+  UNTRACKED: "The carrier has no active trip for this number. Check the number with your supplier or forwarder.",
+};
+
+function daysUntil(value: string): number {
+  const ms = new Date(value).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0);
+  return Math.round(ms / 86_400_000);
+}
+
+function Journey({ live, mode }: { live: LiveStatus; mode: "sea" | "air" }) {
+  const { steps, reached } = JOURNEY[mode];
+  const at = reached[live.status] ?? -1;
   return (
-    <div className="basis-full rounded-lg bg-slate-50 px-3 py-2 text-xs">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <Badge tone={tone}>{live.status_label}</Badge>
-        {(live.origin || live.destination) && (
-          <span className="text-slate-700">
-            {live.origin ?? "?"} → {live.destination ?? "?"}
-          </span>
+    <ol className="grid grid-cols-4 gap-1" aria-label="Progress of the shipment">
+      {steps.map((step, index) => {
+        const done = index <= at;
+        return (
+          <li key={step} className="min-w-0">
+            <span className={cx("block h-1.5 rounded-full", done ? "bg-emerald-600" : "bg-slate-200")} />
+            <span
+              className={cx(
+                "mt-1.5 block truncate text-[11px] sm:text-xs",
+                index === at ? "font-semibold text-emerald-800" : done ? "text-slate-700" : "text-slate-400",
+              )}
+            >
+              {step}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** The carrier's status for one number: where it is, where it goes, when it arrives, and what happened so far. */
+function LiveDetails({
+  live,
+  carrier,
+  mode,
+  open,
+  onToggle,
+}: {
+  live: LiveStatus;
+  carrier: string | null;
+  mode: "sea" | "air" | null;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const waiting = (live.status === "NEW" || live.status === "INPROGRESS") && live.events.length === 0 && !live.error;
+  const untracked = live.status === "UNTRACKED";
+  const delivered = DONE_STATUSES.includes(live.status);
+  const days = live.eta ? daysUntil(live.eta) : null;
+  return (
+    <div className="mt-3 space-y-4">
+      <div
+        className={cx(
+          "rounded-xl px-4 py-3",
+          untracked ? "bg-red-50" : waiting ? "bg-slate-50" : delivered ? "bg-emerald-50" : "bg-sky-50",
         )}
-        {live.eta && <span className="text-slate-700">ETA {day(live.eta)}</span>}
-        {live.events.length > 0 && (
-          <button type="button" onClick={onToggle} className="ml-auto inline-flex items-center gap-1 text-sky-700 hover:underline">
-            {open ? "Hide" : "Show"} {live.events.length} events
-            <Icon.Chevron className={cx("h-3 w-3 transition", open && "rotate-180")} />
-          </button>
-        )}
+      >
+        <p
+          className={cx(
+            "text-lg font-semibold",
+            untracked ? "text-red-800" : waiting ? "text-slate-800" : delivered ? "text-emerald-800" : "text-sky-900",
+          )}
+        >
+          {live.status_label}
+        </p>
+        <p className="mt-0.5 text-sm text-slate-600">
+          {waiting
+            ? `${live.provider} is asking ${carrier ?? "the carrier"} for the data. The route, arrival date and events appear here, usually within a few hours: press Refresh to check again.`
+            : (STATUS_HELP[live.status] ?? "")}
+        </p>
       </div>
-      {live.error && <p className="mt-1 text-amber-800">{live.error}</p>}
-      {waiting && (
-        <p className="mt-1 text-slate-600">
-          {live.provider} is getting the data from {carrier ?? "the carrier"}. The route, arrival date and events appear
-          here once it has them, usually within a few hours; press Refresh to check again.
+
+      {mode && !waiting && !untracked && <Journey live={live} mode={mode} />}
+
+      {(live.origin || live.destination || live.eta) && (
+        <dl className="grid grid-cols-2 gap-3 rounded-xl ring-1 ring-inset ring-slate-200 p-3 text-sm">
+          <div className="min-w-0">
+            <dt className="text-xs text-slate-500">From</dt>
+            <dd className="truncate font-medium text-slate-900">{live.origin ?? "Not known yet"}</dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-xs text-slate-500">To</dt>
+            <dd className="truncate font-medium text-slate-900">{live.destination ?? "Not known yet"}</dd>
+          </div>
+          {live.eta && (
+            <div className="col-span-2 border-t border-slate-100 pt-3">
+              <dt className="text-xs text-slate-500">{delivered ? "Arrived" : "Expected arrival"}</dt>
+              <dd className="font-medium text-slate-900">
+                {day(live.eta)}
+                {!delivered && days !== null && days >= 0 && (
+                  <span className="ml-2 font-normal text-slate-500">
+                    {days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`}
+                  </span>
+                )}
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
+
+      {live.error && (
+        <p className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <Icon.Alert className="mt-0.5 h-4 w-4 shrink-0" />
+          {live.error}
         </p>
       )}
-      {open && (
-        <ol className="mt-2 space-y-1.5 border-l border-slate-200 pl-3">
-          {live.events.map((event, index) => (
-            <li key={index} className="relative">
-              <span
-                className={cx(
-                  "absolute -left-[17px] top-1 h-2 w-2 rounded-full",
-                  event.actual ? "bg-emerald-600" : "bg-white ring-1 ring-slate-400",
-                )}
-              />
-              <span className={event.actual ? "text-slate-900" : "text-slate-500"}>
-                {event.label}
-                {event.place && ` · ${event.place}`}
-              </span>
-              <span className="block text-slate-500">
-                {when(event.at)}
-                {!event.actual && " (estimated)"}
-                {event.transport && ` · ${event.transport}`}
-              </span>
-            </li>
-          ))}
-        </ol>
+
+      {live.events.length > 0 && (
+        <div>
+          <button
+            type="button"
+            onClick={onToggle}
+            className="flex w-full items-center justify-between text-sm font-medium text-slate-900"
+          >
+            What happened so far
+            <span className="inline-flex items-center gap-1 text-xs font-normal text-sky-700">
+              {open ? "Hide" : `Show ${live.events.length} events`}
+              <Icon.Chevron className={cx("h-3 w-3 transition", open && "rotate-180")} />
+            </span>
+          </button>
+          {open && (
+            <ol className="mt-3 space-y-3 border-l-2 border-slate-200 pl-4">
+              {[...live.events].reverse().map((event, index) => (
+                <li key={index} className="relative">
+                  <span
+                    className={cx(
+                      "absolute -left-[23px] top-1 h-3 w-3 rounded-full ring-2 ring-white",
+                      event.actual ? "bg-emerald-600" : "bg-slate-300",
+                    )}
+                  />
+                  <p className={cx("text-sm", event.actual ? "font-medium text-slate-900" : "text-slate-500")}>
+                    {event.label}
+                    {!event.actual && <span className="ml-1.5 text-xs font-normal">(planned)</span>}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {[event.place, when(event.at), event.transport].filter(Boolean).join(" · ")}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
       )}
-      <p className="mt-1 text-slate-400">
-        From {live.provider}
-        {live.checked_at && `, checked ${when(live.checked_at)}`}
+
+      <p className="text-xs text-slate-400">
+        Live data from {live.provider}
+        {live.checked_at && `, last checked ${when(live.checked_at)}`}
       </p>
     </div>
   );
@@ -122,7 +238,7 @@ export default function TrackingPanel({
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [carriers, setCarriers] = useState<TrackingCarrier[]>([]);
-  const [timeline, setTimeline] = useState<string | null>(null);
+  const [closed, setClosed] = useState<string[]>([]); // numbers whose events are folded away
   const needCarrier = tracking.some((tracked) => !tracked.carrier_id);
 
   // Once per list: bring the live status up to date (the API reads again only when it is stale).
@@ -207,28 +323,39 @@ export default function TrackingPanel({
         <input
           value={number}
           onChange={(e) => setNumber(e.target.value)}
-          placeholder="e.g. 071-12345675 or MSCU1234566"
+          placeholder={bare ? "Enter a tracking number" : "e.g. 071-12345675 or MSCU1234566"}
           aria-label="Tracking number"
           maxLength={40}
-          className={`${input} min-w-0 flex-1 font-mono`}
+          className={cx(input, "min-w-0 flex-1 font-mono", bare && "px-3.5 py-3 text-base")}
         />
-        <Button type="submit" size="sm" loading={busy === "add"} icon={<Icon.Plus className="h-3.5 w-3.5" />}>
-          Add
+        <Button
+          type="submit"
+          size={bare ? "md" : "sm"}
+          loading={busy === "add"}
+          icon={bare ? <Icon.Search className="h-4 w-4" /> : <Icon.Plus className="h-3.5 w-3.5" />}
+        >
+          {bare ? "Track" : "Add"}
         </Button>
       </form>
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
 
       {tracking.length > 0 && (
-        <ul className="mt-3 divide-y divide-slate-200 rounded-lg bg-white ring-1 ring-slate-200">
-          {tracking.map((tracked) => (
-            <li key={tracked.number} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
+        <ul className="mt-4 space-y-4">
+          {tracking.map((tracked) => {
+            const own = modeOf(tracked);
+            const KindIcon = own === "air" ? Icon.Plane : Icon.Ship;
+            return (
+            <li key={tracked.number} className="flex flex-wrap items-start gap-x-3 gap-y-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                <KindIcon className="h-5 w-5" />
+              </span>
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-sm text-slate-900">{tracked.number}</span>
+                  <span className="font-mono text-base font-semibold text-slate-900">{tracked.number}</span>
                   <Badge>{tracked.kind_label}</Badge>
                 </span>
                 {tracked.carrier_name ? (
-                  <span className="mt-0.5 block text-xs text-slate-500">{tracked.carrier_name}</span>
+                  <span className="mt-0.5 block text-sm text-slate-500">{tracked.carrier_name}</span>
                 ) : (
                   <select
                     aria-label={`Carrier for ${tracked.number}`}
@@ -271,11 +398,11 @@ export default function TrackingPanel({
                 type="button"
                 onClick={() => run(tracked.number, () => onRemove(tracked.number))}
                 disabled={busy !== null}
-                className="rounded-md px-1.5 py-1 text-slate-400 hover:bg-slate-100 hover:text-red-600"
+                className="-mr-1 -mt-1 flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"
                 title="Remove this number"
                 aria-label={`Remove ${tracked.number}`}
               >
-                ×
+                <Icon.Close className="h-4 w-4" />
               </button>
               {copied === tracked.number && (
                 <span className="basis-full text-xs text-emerald-700">
@@ -283,12 +410,21 @@ export default function TrackingPanel({
                 </span>
               )}
               {tracked.live ? (
-                <LiveDetails
-                  live={tracked.live}
-                  carrier={tracked.carrier_name}
-                  open={timeline === tracked.number}
-                  onToggle={() => setTimeline(timeline === tracked.number ? null : tracked.number)}
-                />
+                <div className="basis-full">
+                  <LiveDetails
+                    live={tracked.live}
+                    carrier={tracked.carrier_name}
+                    mode={own === "road" ? null : own}
+                    open={!closed.includes(tracked.number)}
+                    onToggle={() =>
+                      setClosed(
+                        closed.includes(tracked.number)
+                          ? closed.filter((n) => n !== tracked.number)
+                          : [...closed, tracked.number],
+                      )
+                    }
+                  />
+                </div>
               ) : (
                 liveTracking && (
                   <p className="basis-full text-xs text-slate-500">
@@ -299,7 +435,8 @@ export default function TrackingPanel({
                 )
               )}
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
 
