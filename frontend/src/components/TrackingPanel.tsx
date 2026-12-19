@@ -1,21 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { Badge, Button, cx, Icon } from "@/components/ui";
-import {
-  addTrackingNumber,
-  getTrackingCarriers,
-  refreshTracking,
-  removeTrackingNumber,
-  setProcessMode,
-  type EstimateOptions,
-  type LiveStatus,
-  type ShippingProcess,
-  type TrackedNumber,
-  type TrackingCarrier,
-  type TransportMode,
-} from "@/lib/api";
+import { getTrackingCarriers, type LiveStatus, type TrackedNumber, type TrackingCarrier, type TransportMode } from "@/lib/api";
 
 const input =
   "rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none";
@@ -103,36 +91,50 @@ function LiveDetails({ live, carrier, open, onToggle }: { live: LiveStatus; carr
 }
 
 interface Props {
-  shipmentId: string;
-  documentId: string;
-  options: EstimateOptions;
-  process: ShippingProcess;
-  onChange: (process: ShippingProcess) => void;
+  tracking: TrackedNumber[];
+  liveTracking: boolean;
+  /** Changes when the list belongs to another shipment: its live status is brought up to date once. */
+  listKey: string;
+  /** The shipment's transport mode, to point out a number of another mode. */
+  mode?: TransportMode;
+  onAdd: (number: string, carrier: string | null) => Promise<void>;
+  onRefresh: (force: boolean) => Promise<void>;
+  onRemove: (number: string) => Promise<void>;
+  onSwitchMode?: (mode: TransportMode) => Promise<void>;
+  /** Without the box and heading, when the page already has them. */
+  bare?: boolean;
 }
 
-export default function TrackingPanel({ shipmentId, documentId, options, process, onChange }: Props) {
+export default function TrackingPanel({
+  tracking,
+  liveTracking,
+  listKey,
+  mode,
+  onAdd,
+  onRefresh,
+  onRemove,
+  onSwitchMode,
+  bare = false,
+}: Props) {
   const [number, setNumber] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [carriers, setCarriers] = useState<TrackingCarrier[]>([]);
   const [timeline, setTimeline] = useState<string | null>(null);
-  const needCarrier = process.tracking.some((tracked) => !tracked.carrier_id);
+  const needCarrier = tracking.some((tracked) => !tracked.carrier_id);
 
-  // Once per shipment: bring the live status up to date (the API reads again only when it is stale).
+  // Once per list: bring the live status up to date (the API reads again only when it is stale).
   const refreshed = useRef<string | null>(null);
-  const shouldRefresh = process.live_tracking && process.tracking.length > 0;
+  const shouldRefresh = liveTracking && tracking.length > 0;
+  const refreshOnce = useEffectEvent(() => {
+    onRefresh(false).catch(() => undefined);
+  });
   useEffect(() => {
-    if (!shouldRefresh || refreshed.current === documentId) return;
-    refreshed.current = documentId;
-    let cancelled = false;
-    refreshTracking(shipmentId, documentId, options)
-      .then((next) => !cancelled && onChange(next))
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [shouldRefresh, shipmentId, documentId, options, onChange]);
+    if (!shouldRefresh || refreshed.current === listKey) return;
+    refreshed.current = listKey;
+    refreshOnce();
+  }, [shouldRefresh, listKey]);
 
   useEffect(() => {
     if (!needCarrier || carriers.length) return;
@@ -145,11 +147,11 @@ export default function TrackingPanel({ shipmentId, documentId, options, process
     };
   }, [needCarrier, carriers.length]);
 
-  async function run(key: string, action: () => Promise<ShippingProcess>): Promise<boolean> {
+  async function run(key: string, action: () => Promise<void>): Promise<boolean> {
     setBusy(key);
     setError(null);
     try {
-      onChange(await action());
+      await action();
       return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save.");
@@ -161,37 +163,41 @@ export default function TrackingPanel({ shipmentId, documentId, options, process
 
   async function add() {
     if (!number.trim()) return;
-    if (await run("add", () => addTrackingNumber(shipmentId, documentId, number, null, options))) setNumber("");
+    if (await run("add", () => onAdd(number, null))) setNumber("");
   }
 
-  const odd = process.tracking.find((tracked) => {
-    const mode = modeOf(tracked);
-    return mode !== null && mode !== process.mode;
-  });
+  const odd = mode
+    ? tracking.find((tracked) => {
+        const own = modeOf(tracked);
+        return own !== null && own !== mode;
+      })
+    : undefined;
   const mismatch = odd ? modeOf(odd) : null;
 
   return (
-    <div className="mb-6 rounded-xl bg-slate-50 p-4 ring-1 ring-inset ring-slate-200">
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="text-sm font-medium text-slate-900">Track your shipment</h3>
-        {process.live_tracking && process.tracking.some((tracked) => tracked.live) && (
+    <div className={bare ? "" : "mb-6 rounded-xl bg-slate-50 p-4 ring-1 ring-inset ring-slate-200"}>
+      <div className={cx("flex items-start gap-2", bare ? "justify-end" : "justify-between")}>
+        {!bare && <h3 className="text-sm font-medium text-slate-900">Track your shipment</h3>}
+        {liveTracking && tracking.some((tracked) => tracked.live) && (
           <Button
             size="sm"
             variant="ghost"
             loading={busy === "refresh"}
             icon={<Icon.Undo className="h-3.5 w-3.5" />}
-            onClick={() => run("refresh", () => refreshTracking(shipmentId, documentId, options, true))}
+            onClick={() => run("refresh", () => onRefresh(true))}
           >
             Refresh
           </Button>
         )}
       </div>
-      <p className="mt-0.5 text-xs text-slate-500">
-        Enter the number the carrier or forwarder gave you: air waybill, container or bill of lading number.
-      </p>
+      {!bare && (
+        <p className="mt-0.5 text-xs text-slate-500">
+          Enter the number the carrier or forwarder gave you: air waybill, container or bill of lading number.
+        </p>
+      )}
 
       <form
-        className="mt-3 flex flex-wrap gap-2"
+        className={cx("flex flex-wrap gap-2", !bare && "mt-3")}
         onSubmit={(event) => {
           event.preventDefault();
           add();
@@ -211,9 +217,9 @@ export default function TrackingPanel({ shipmentId, documentId, options, process
       </form>
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
 
-      {process.tracking.length > 0 && (
+      {tracking.length > 0 && (
         <ul className="mt-3 divide-y divide-slate-200 rounded-lg bg-white ring-1 ring-slate-200">
-          {process.tracking.map((tracked) => (
+          {tracking.map((tracked) => (
             <li key={tracked.number} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2">
@@ -229,9 +235,7 @@ export default function TrackingPanel({ shipmentId, documentId, options, process
                     disabled={busy !== null}
                     onChange={(e) =>
                       e.target.value &&
-                      run(tracked.number, () =>
-                        addTrackingNumber(shipmentId, documentId, tracked.number, e.target.value, options),
-                      )
+                      run(tracked.number, () => onAdd(tracked.number, e.target.value))
                     }
                     className={`${input} mt-1 py-1 text-xs`}
                   >
@@ -244,7 +248,7 @@ export default function TrackingPanel({ shipmentId, documentId, options, process
                   </select>
                 )}
               </span>
-              {tracked.carrier_url && !process.live_tracking && (
+              {tracked.carrier_url && !liveTracking && (
                 <a
                   href={tracked.carrier_url}
                   target="_blank"
@@ -264,7 +268,7 @@ export default function TrackingPanel({ shipmentId, documentId, options, process
               )}
               <button
                 type="button"
-                onClick={() => run(tracked.number, () => removeTrackingNumber(shipmentId, documentId, tracked.number, options))}
+                onClick={() => run(tracked.number, () => onRemove(tracked.number))}
                 disabled={busy !== null}
                 className="rounded-md px-1.5 py-1 text-slate-400 hover:bg-slate-100 hover:text-red-600"
                 title="Remove this number"
@@ -285,7 +289,7 @@ export default function TrackingPanel({ shipmentId, documentId, options, process
                   onToggle={() => setTimeline(timeline === tracked.number ? null : tracked.number)}
                 />
               ) : (
-                process.live_tracking && (
+                liveTracking && (
                   <p className="basis-full text-xs text-slate-500">
                     {tracked.kind === "bill_of_lading" && !tracked.carrier_id
                       ? "Pick the carrier to see this bill of lading's status here."
@@ -298,15 +302,15 @@ export default function TrackingPanel({ shipmentId, documentId, options, process
         </ul>
       )}
 
-      {mismatch && (
+      {mismatch && onSwitchMode && (
         <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-amber-900">
           <Icon.Info className="h-4 w-4 shrink-0" />
-          {odd?.number} is {mismatch} cargo, but the process shows {process.mode}.
+          {odd?.number} is {mismatch} cargo, but the process shows {mode}.
           <Button
             size="sm"
             variant="secondary"
             loading={busy === "mode"}
-            onClick={() => run("mode", () => setProcessMode(shipmentId, documentId, mismatch, options))}
+            onClick={() => run("mode", () => onSwitchMode(mismatch))}
           >
             Switch to {mismatch}
           </Button>
@@ -314,7 +318,7 @@ export default function TrackingPanel({ shipmentId, documentId, options, process
       )}
 
       <p className="mt-3 text-xs text-slate-500">
-        {process.live_tracking
+        {liveTracking
           ? "The status is shown here, from ShipsGo, and checked again every few hours. A bill of lading is followed once its carrier is known."
           : "ClearPath checks the number and opens the carrier's own tracking page; it does not fetch the status itself yet."}
       </p>

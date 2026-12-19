@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from clearpath.classification import ClassificationResult
 from clearpath.duty import EstimateItem
 from clearpath.extraction import InvoiceExtraction
+from clearpath.process import TrackedNumber
 
 DocumentKind = Literal["invoice", "packing_list", "bill_of_lading", "other"]
 
@@ -143,6 +144,13 @@ class ProcessModeIn(BaseModel):
 class TrackingIn(BaseModel):
     number: str = Field(min_length=6, max_length=40, description="Air waybill, container or bill of lading number")
     carrier: str | None = Field(default=None, max_length=30, description="Carrier id from GET /tracking/carriers")
+
+
+class TrackingOut(BaseModel):
+    """Tracking numbers on their own, for the Track shipment page."""
+
+    tracking: list[TrackedNumber]
+    live_tracking: bool = False
 
 
 class StageDoneIn(BaseModel):

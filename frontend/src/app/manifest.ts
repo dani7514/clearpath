@@ -21,6 +21,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "New shipment", url: "/", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Track shipment", url: "/track", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Tariff lookup", url: "/tariff", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };

@@ -552,6 +552,32 @@ export function refreshTracking(
   return request(processPath(shipmentId, documentId, "/tracking/refresh") + query + forced, { method: "POST" });
 }
 
+/** Tracking numbers on their own, without an invoice (the Track shipment page). */
+export interface TrackingList {
+  tracking: TrackedNumber[];
+  live_tracking: boolean;
+}
+
+export function getTrackingList(shipmentId: string): Promise<TrackingList> {
+  return request(`/shipments/${shipmentId}/tracking`);
+}
+
+export function addToTrackingList(shipmentId: string, number: string, carrier: string | null): Promise<TrackingList> {
+  return request(`/shipments/${shipmentId}/tracking`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ number, carrier }),
+  });
+}
+
+export function refreshTrackingList(shipmentId: string, force = false): Promise<TrackingList> {
+  return request(`/shipments/${shipmentId}/tracking/refresh${force ? "?force=true" : ""}`, { method: "POST" });
+}
+
+export function removeFromTrackingList(shipmentId: string, number: string): Promise<TrackingList> {
+  return request(`/shipments/${shipmentId}/tracking/${encodeURIComponent(number)}`, { method: "DELETE" });
+}
+
 export function removeTrackingNumber(
   shipmentId: string,
   documentId: string,

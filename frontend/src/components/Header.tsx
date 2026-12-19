@@ -12,6 +12,7 @@ export const NEW_SHIPMENT_EVENT = "clearpath:new-shipment";
 
 const LINKS = [
   { href: "/", label: "Shipment", menuLabel: "New shipment", detail: "Upload an invoice or type in goods", newShipment: true },
+  { href: "/track", label: "Track shipment", menuLabel: "Track shipment", detail: "Follow an air waybill or container number" },
   { href: "/tariff", label: "Tariff lookup", menuLabel: "Tariff lookup", detail: "Search the tariff by code or product" },
 ];
 

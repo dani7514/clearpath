@@ -89,6 +89,7 @@ from clearpath.schemas import (
     ProcessModeIn,
     StageDoneIn,
     TrackingIn,
+    TrackingOut,
     DocumentKind,
     DocumentOut,
     ExchangeRateOut,
@@ -951,13 +952,16 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             destination=None if country.code == ETHIOPIA else country.name,
             progress={stage.stage_id: (stage.done_on, stage.note) for stage in stages},
         )
-        tracked = session.scalars(select(ShipmentTracking).where(ShipmentTracking.shipment_id == document.shipment_id)
-                                  .order_by(ShipmentTracking.added_at))
-        live = {row.number: row for row in session.scalars(
-            select(LiveTracking).where(LiveTracking.shipment_id == document.shipment_id))}
-        process.tracking = [_tracked_number(row, live.get(row.number)) for row in tracked]
+        process.tracking = _tracking_list(session, document.shipment_id)
         process.live_tracking = get_live_client() is not None
         return process
+
+    def _tracking_list(session: Session, shipment_id: str) -> list[TrackedNumber]:
+        tracked = session.scalars(select(ShipmentTracking).where(ShipmentTracking.shipment_id == shipment_id)
+                                  .order_by(ShipmentTracking.added_at))
+        live = {row.number: row for row in session.scalars(
+            select(LiveTracking).where(LiveTracking.shipment_id == shipment_id))}
+        return [_tracked_number(row, live.get(row.number)) for row in tracked]
 
     def _tracked_number(row: ShipmentTracking, live: LiveTracking | None = None) -> TrackedNumber:
         carrier = CARRIERS.get(row.carrier_id or "")
@@ -1031,14 +1035,18 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
                               client: LiveClientDep, force: bool = False):
         """Update the live status of this shipment's tracking numbers (read again only when stale, unless forced)."""
         document = _get_document(session, shipment_id, document_id)
-        if client is not None:
-            rows = session.scalars(select(ShipmentTracking).where(ShipmentTracking.shipment_id == shipment_id))
-            for row in rows:
-                live = _register_live(session, client, row)
-                if live is not None:
-                    _refresh_live(session, client, row, live, force=force)
-            session.commit()
+        _refresh_all(session, client, shipment_id, force)
         return _document_process(session, document, costs)
+
+    def _refresh_all(session: Session, client: ShipsGoClient | None, shipment_id: str, force: bool) -> None:
+        if client is None:
+            return
+        rows = session.scalars(select(ShipmentTracking).where(ShipmentTracking.shipment_id == shipment_id))
+        for row in rows:
+            live = _register_live(session, client, row)
+            if live is not None:
+                _refresh_live(session, client, row, live, force=force)
+        session.commit()
 
     @app.get("/tracking/carriers")
     def tracking_carriers() -> list[dict]:
@@ -1053,6 +1061,10 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         """Save a tracking number from the carrier. It is checked and its carrier recognised where possible;
         adding the same number again updates its carrier."""
         document = _get_document(session, shipment_id, document_id)
+        _add_number(session, client, shipment_id, body)
+        return _document_process(session, document, costs)
+
+    def _add_number(session: Session, client: ShipsGoClient | None, shipment_id: str, body: TrackingIn) -> None:
         try:
             found = identify(body.number, body.carrier or None)
         except TrackingError as error:
@@ -1072,11 +1084,14 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             if live is not None:
                 _refresh_live(session, client, row, live, force=True)
             session.commit()
-        return _document_process(session, document, costs)
 
     @app.delete("/shipments/{shipment_id}/documents/{document_id}/process/tracking/{number}", response_model=Process)
     def remove_tracking_number(shipment_id: str, document_id: str, number: str, session: SessionDep, costs: CostsDep):
         document = _get_document(session, shipment_id, document_id)
+        _remove_number(session, shipment_id, number)
+        return _document_process(session, document, costs)
+
+    def _remove_number(session: Session, shipment_id: str, number: str) -> None:
         row = session.get(ShipmentTracking, (shipment_id, number))
         if row is not None:
             session.delete(row)
@@ -1084,7 +1099,41 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             if live is not None:  # the provider keeps it (the credit is spent); ClearPath stops showing it
                 session.delete(live)
             session.commit()
-        return _document_process(session, document, costs)
+
+    # --- tracking on its own (the Track shipment page: numbers without an invoice) --------------
+
+    def _tracking_out(session: Session, shipment_id: str, client: ShipsGoClient | None) -> TrackingOut:
+        return TrackingOut(tracking=_tracking_list(session, shipment_id), live_tracking=client is not None)
+
+    def _get_shipment(session: Session, shipment_id: str) -> Shipment:
+        shipment = session.get(Shipment, shipment_id)
+        if shipment is None:
+            raise HTTPException(404, "Shipment not found")
+        return shipment
+
+    @app.get("/shipments/{shipment_id}/tracking", response_model=TrackingOut)
+    def get_tracking(shipment_id: str, session: SessionDep, client: LiveClientDep):
+        """The shipment's tracking numbers and their live status, without needing an invoice."""
+        _get_shipment(session, shipment_id)
+        return _tracking_out(session, shipment_id, client)
+
+    @app.post("/shipments/{shipment_id}/tracking", response_model=TrackingOut)
+    def add_shipment_tracking(shipment_id: str, body: TrackingIn, session: SessionDep, client: LiveClientDep):
+        _get_shipment(session, shipment_id)
+        _add_number(session, client, shipment_id, body)
+        return _tracking_out(session, shipment_id, client)
+
+    @app.post("/shipments/{shipment_id}/tracking/refresh", response_model=TrackingOut)
+    def refresh_shipment_tracking(shipment_id: str, session: SessionDep, client: LiveClientDep, force: bool = False):
+        _get_shipment(session, shipment_id)
+        _refresh_all(session, client, shipment_id, force)
+        return _tracking_out(session, shipment_id, client)
+
+    @app.delete("/shipments/{shipment_id}/tracking/{number}", response_model=TrackingOut)
+    def remove_shipment_tracking(shipment_id: str, number: str, session: SessionDep, client: LiveClientDep):
+        _get_shipment(session, shipment_id)
+        _remove_number(session, shipment_id, number)
+        return _tracking_out(session, shipment_id, client)
 
     @app.get("/shipments/{shipment_id}/documents/{document_id}/process", response_model=Process)
     def get_process(shipment_id: str, document_id: str, session: SessionDep, costs: CostsDep):

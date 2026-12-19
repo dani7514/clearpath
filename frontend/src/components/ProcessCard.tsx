@@ -1,8 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
-import TrackingPanel from "@/components/TrackingPanel";
 import { Badge, Button, Card, cx, ErrorNote, Icon, StepHeader, type StepState } from "@/components/ui";
 import {
   markStageDone,
@@ -248,13 +248,13 @@ export default function ProcessCard({ shipmentId, documentId, options, process, 
       )}
       {process && (
         <div className="px-5 py-5 sm:px-6">
-          <TrackingPanel
-            shipmentId={shipmentId}
-            documentId={documentId}
-            options={options}
-            process={process}
-            onChange={onChange}
-          />
+          <p className="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
+            <Icon.Info className="h-4 w-4 shrink-0 text-slate-400" />
+            Have an air waybill or container number?
+            <Link href="/track" className="font-medium text-emerald-700 hover:underline">
+              Track the shipment
+            </Link>
+          </p>
           <div className="mb-6 h-1.5 overflow-hidden rounded-full bg-slate-100">
             <div
               className="h-full rounded-full bg-emerald-600 transition-all"

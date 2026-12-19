@@ -227,3 +227,26 @@ def test_bill_of_lading_waits_for_its_carrier_and_daily_limit_holds(client, ship
     assert len(fake.posts()) == 1  # the daily limit of 1 is used up
     held = next(t for t in process["tracking"] if t["number"] == "ESLADD20260042")
     assert "limit" in held["live"]["error"]
+
+
+def test_tracking_without_an_invoice(client, monkeypatch):
+    """The Track shipment page: a shipment with no documents, only tracking numbers."""
+    fake = FakeShipsGo()
+    shipment_id = client.post("/shipments", json={"reference": "Tracking"}).json()["id"]
+    base = f"/shipments/{shipment_id}/tracking"
+    assert client.get(base).json() == {"tracking": [], "live_tracking": False}
+    assert client.post(base, json={"number": "071 4052 6183"}).json()["tracking"][0]["live"] is None
+
+    live_on(client, fake, monkeypatch)
+    listed = client.post(base, json={"number": "ESLU2046176"}).json()
+    assert listed["live_tracking"] is True
+    assert [t["number"] for t in listed["tracking"]] == ["071-40526183", "ESLU2046176"]
+    container = listed["tracking"][1]
+    assert (container["kind"], container["live"]["status_label"]) == ("container", "At sea")
+
+    refreshed = client.post(f"{base}/refresh").json()  # registers the air waybill added while live was off
+    assert refreshed["tracking"][0]["live"]["status_label"] == "Landed"
+
+    assert client.post(base, json={"number": "not a number"}).status_code == 422
+    assert [t["number"] for t in client.delete(f"{base}/ESLU2046176").json()["tracking"]] == ["071-40526183"]
+    assert client.get("/shipments/no-such-shipment/tracking").status_code == 404
