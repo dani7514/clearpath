@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import InstallApp from "@/components/InstallApp";
+import ThemeToggle from "@/components/ThemeToggle";
 import { cx, Icon } from "@/components/ui";
 
 /** Sent when the user asks for a new shipment, so the shipment page can start again even if it is already open. */
@@ -73,6 +74,9 @@ export default function Header() {
             <span className="hidden text-xs text-slate-500 lg:block">Estimates, not official assessments</span>
           )}
           <span className="hidden sm:block">
+            <ThemeToggle />
+          </span>
+          <span className="hidden sm:block">
             <InstallApp />
           </span>
           <button
@@ -94,7 +98,7 @@ export default function Header() {
             type="button"
             aria-label="Close the menu"
             onClick={() => setMenu(false)}
-            className="fixed inset-0 top-[calc(3.5rem+env(safe-area-inset-top))] z-20 bg-slate-900/30 sm:hidden"
+            className="fixed inset-0 top-[calc(3.5rem+env(safe-area-inset-top))] z-20 bg-black/40 sm:hidden"
           />
           <nav
             id="app-menu"
@@ -118,7 +122,7 @@ export default function Header() {
               ))}
             </ul>
             <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 px-3 pt-4">
-              <span className="text-xs text-slate-500">Estimates, not official assessments</span>
+              <ThemeToggle withLabel />
               <InstallApp />
             </div>
           </nav>

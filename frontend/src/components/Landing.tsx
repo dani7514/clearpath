@@ -276,19 +276,19 @@ export default function Landing() {
 
       {/* coming next */}
       <section className="px-4 sm:px-6">
-        <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-slate-900 px-6 py-12 text-center sm:px-12 sm:py-16">
-          <p className="text-sm font-semibold uppercase tracking-wider text-emerald-300">Coming soon</p>
-          <h2 className="mx-auto mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+        <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-slate-900 px-6 py-12 text-center sm:px-12 sm:py-16 dark:bg-slate-100 dark:ring-1 dark:ring-slate-200">
+          <p className="text-sm font-semibold uppercase tracking-wider text-emerald-300 dark:text-emerald-600">Coming soon</p>
+          <h2 className="mx-auto mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-white sm:text-4xl dark:text-slate-950">
             Your own account, your shipments saved
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-slate-300">
+          <p className="mx-auto mt-4 max-w-2xl text-slate-300 dark:text-slate-600">
             Sign in to keep every shipment and estimate, share them with your customs agent, and choose a plan for your
             business.
           </p>
-          <ul className="mx-auto mt-8 grid max-w-3xl gap-3 text-left text-sm text-slate-200 sm:grid-cols-3">
+          <ul className="mx-auto mt-8 grid max-w-3xl gap-3 text-left text-sm text-slate-200 sm:grid-cols-3 dark:text-slate-700">
             {["Saved shipments and reports", "Share with your team or agent", "Plans for businesses"].map((item) => (
-              <li key={item} className="flex items-center gap-2 rounded-xl bg-white/5 px-4 py-3 ring-1 ring-white/10">
-                <Icon.Check className="h-4 w-4 shrink-0 text-emerald-300" />
+              <li key={item} className="flex items-center gap-2 rounded-xl bg-white/5 px-4 py-3 ring-1 ring-white/10 dark:bg-slate-50 dark:ring-slate-200">
+                <Icon.Check className="h-4 w-4 shrink-0 text-emerald-300 dark:text-emerald-600" />
                 {item}
               </li>
             ))}
@@ -312,9 +312,9 @@ export default function Landing() {
 
       {/* final call */}
       <section className="px-4 pb-16 sm:px-6 sm:pb-24">
-        <div className="mx-auto max-w-6xl rounded-3xl bg-gradient-to-br from-emerald-700 to-emerald-900 px-6 py-12 text-center sm:py-16">
-          <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Try it with your next shipment</h2>
-          <p className="mx-auto mt-3 max-w-xl text-emerald-100">
+        <div className="mx-auto max-w-6xl rounded-3xl bg-gradient-to-br from-emerald-700 to-emerald-900 px-6 py-12 text-center sm:py-16 dark:from-emerald-100 dark:to-emerald-50 dark:ring-1 dark:ring-emerald-200">
+          <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl dark:text-slate-950">Try it with your next shipment</h2>
+          <p className="mx-auto mt-3 max-w-xl text-emerald-100 dark:text-emerald-900">
             Start with a sample invoice or type in your goods. It takes a few minutes.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
@@ -326,7 +326,7 @@ export default function Landing() {
             </Link>
             <Link
               href="/tariff"
-              className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white ring-1 ring-inset ring-white/40 hover:bg-white/10"
+              className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white ring-1 ring-inset ring-white/40 hover:bg-white/10 dark:text-slate-950 dark:ring-slate-400"
             >
               Look up a tariff code
             </Link>

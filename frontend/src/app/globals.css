@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* dark: follows the .dark class that ThemeToggle sets, not only the device setting */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -11,4 +14,68 @@ html {
 
 body {
   @apply bg-slate-50 text-slate-900;
+}
+
+/* Dark mode: the same classes, with each color family swapped for a dark version. Light text on dark cards;
+   tints (the 50-200 shades) become deep, and text shades (600-900) become light. Set by ThemeToggle. */
+html.dark {
+  color-scheme: dark;
+  --color-white: #121a2a;
+
+  --color-slate-50: #0b1120;
+  --color-slate-100: #1a2333;
+  --color-slate-200: #283245;
+  --color-slate-300: #3a4559;
+  --color-slate-400: #6b7a90;
+  --color-slate-500: #94a3b8;
+  --color-slate-600: #b4c0d0;
+  --color-slate-700: #cfd8e3;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f1f5f9;
+  --color-slate-950: #f8fafc;
+
+  --color-emerald-50: #0c2a22;
+  --color-emerald-100: #0f3a2e;
+  --color-emerald-200: #145240;
+  --color-emerald-300: #1f7a5c;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #34d399;
+  --color-emerald-600: #34d399;
+  --color-emerald-700: #2fbf8a;
+  --color-emerald-800: #5ee0b0;
+  --color-emerald-900: #a7f3d0;
+  --color-emerald-950: #d1fae5;
+
+  --color-sky-50: #0b2233;
+  --color-sky-100: #0e2e45;
+  --color-sky-200: #144063;
+  --color-sky-300: #1f5f8f;
+  --color-sky-400: #38bdf8;
+  --color-sky-500: #38bdf8;
+  --color-sky-600: #5cb8f0;
+  --color-sky-700: #7cc8f5;
+  --color-sky-800: #a5dbfa;
+  --color-sky-900: #cdeafd;
+
+  --color-amber-50: #2a1f08;
+  --color-amber-100: #3a2a0a;
+  --color-amber-200: #5a420f;
+  --color-amber-300: #7a5a14;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f5b52e;
+  --color-amber-600: #f0b43a;
+  --color-amber-700: #f5c45c;
+  --color-amber-800: #f8d27e;
+  --color-amber-900: #fbe3a8;
+
+  --color-red-50: #2e1215;
+  --color-red-100: #3f171b;
+  --color-red-200: #5c1f25;
+  --color-red-300: #7f2a31;
+  --color-red-400: #f87171;
+  --color-red-500: #f87171;
+  --color-red-600: #f87171;
+  --color-red-700: #fb8a8a;
+  --color-red-800: #fca5a5;
+  --color-red-900: #fecaca;
 }
