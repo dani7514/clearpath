@@ -1,3 +1,5 @@
+import { withAuth } from "@/lib/session";
+
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export type DocumentKind = "invoice" | "packing_list" | "bill_of_lading" | "other";
@@ -82,7 +84,7 @@ function errorDetail(detail: unknown): string | null {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, init);
+  const response = await fetch(`${API_URL}${path}`, withAuth(init));
   if (!response.ok) {
     let message = `Request failed (${response.status})`;
     try {
@@ -368,17 +370,16 @@ export function reviewHsCode(
 export async function clearHsCodeReview(shipmentId: string, documentId: string, itemIndex: number): Promise<void> {
   const response = await fetch(
     `${API_URL}/shipments/${shipmentId}/documents/${documentId}/lines/${itemIndex}/hs-code`,
-    { method: "DELETE" },
+    withAuth({ method: "DELETE" }),
   );
   if (!response.ok) throw new Error(`Request failed (${response.status})`);
 }
 
 export async function downloadReport(shipmentId: string, documentId: string, options: EstimateOptions): Promise<void> {
-  const response = await fetch(`${API_URL}/shipments/${shipmentId}/documents/${documentId}/report`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(options),
-  });
+  const response = await fetch(
+    `${API_URL}/shipments/${shipmentId}/documents/${documentId}/report`,
+    withAuth({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(options) }),
+  );
   if (!response.ok) {
     let message = `Report failed (${response.status})`;
     try {
@@ -652,4 +653,74 @@ export const PRINTED_OTHER_NOTE = "printed on the invoice; the subheading's Othe
 /** True when the line's code came from the invoice (exactly, or as the subheading's "Other" line). */
 export function fromInvoice(note: string | null | undefined): boolean {
   return note === PRINTED_NOTE || note === PRINTED_OTHER_NOTE;
+}
+
+// --- accounts -------------------------------------------------------------------------------------------------
+
+export interface User {
+  id: string;
+  email: string;
+  name: string | null;
+  created_at: string;
+  plan: "trial" | "paid" | "expired";
+  trial_ends_at: string;
+  paid_until: string | null;
+  days_left: number;
+  has_password: boolean;
+  has_google: boolean;
+}
+
+export interface AuthResult {
+  token: string;
+  user: User;
+}
+
+export interface AuthConfig {
+  google_client_id: string | null;
+  trial_days: number;
+}
+
+export interface MyShipment {
+  id: string;
+  reference: string | null;
+  created_at: string;
+  destination: string;
+  document_id: string | null;
+  filename: string | null;
+}
+
+function postJson<T>(path: string, body: unknown): Promise<T> {
+  return request(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+}
+
+export function getAuthConfig(): Promise<AuthConfig> {
+  return request("/auth/config");
+}
+
+export function signUp(email: string, password: string, name: string): Promise<AuthResult> {
+  return postJson("/auth/signup", { email, password, name: name || null });
+}
+
+export function signIn(email: string, password: string): Promise<AuthResult> {
+  return postJson("/auth/login", { email, password });
+}
+
+export function signInWithGoogle(credential: string): Promise<AuthResult> {
+  return postJson("/auth/google", { credential });
+}
+
+export async function signOutSession(): Promise<void> {
+  await fetch(`${API_URL}/auth/logout`, withAuth({ method: "POST" }));
+}
+
+export function getMe(): Promise<User> {
+  return request("/auth/me");
+}
+
+export function getMyShipments(): Promise<MyShipment[]> {
+  return request("/me/shipments");
+}
+
+export function getExtraction(shipmentId: string, documentId: string): Promise<Extraction> {
+  return request(`/shipments/${shipmentId}/documents/${documentId}/extraction`);
 }

@@ -24,6 +24,9 @@ import {
   extractDocument,
   getChecklist,
   getClassifications,
+  getCountries,
+  getExtraction,
+  getShipment,
   getHealth,
   getProcess,
   fromInvoice,
@@ -98,6 +101,35 @@ export default function Workspace() {
     return () => window.removeEventListener(NEW_SHIPMENT_EVENT, onNew);
   });
   const [uploadBusy, setUploadBusy] = useState<string | null>(null);
+
+  // /shipment?id=…: reopen a saved shipment (from My shipments).
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("id");
+    if (!id) return;
+    let cancelled = false;
+    (async () => {
+      setUploadBusy("Opening the shipment…");
+      try {
+        const shipment = await getShipment(id);
+        const document =
+          shipment.documents.find((d) => d.kind === "invoice" || d.kind === "manual") ?? shipment.documents[0];
+        if (!document) throw new Error("This shipment has no invoice yet.");
+        const [extraction, countries] = await Promise.all([getExtraction(id, document.id), getCountries()]);
+        const destination = countries.find((c) => c.code === shipment.destination) ?? countries[0];
+        if (!cancelled) {
+          await open({ shipmentId: id, reference: shipment.reference, document, data: extraction.data, destination });
+        }
+      } catch (err) {
+        if (!cancelled) setUploadError(message(err, "Could not open the shipment."));
+      } finally {
+        if (!cancelled) setUploadBusy(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   const [lines, setLines] = useState<Lines>({});
@@ -307,6 +339,7 @@ export default function Workspace() {
   }
 
   function handleReset() {
+    if (window.location.search) window.history.replaceState(null, "", window.location.pathname);
     setLoaded(null);
     setLines({});
     setEstimate(null);

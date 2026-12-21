@@ -6,12 +6,21 @@ import { useEffect, useState } from "react";
 
 import InstallApp from "@/components/InstallApp";
 import ThemeToggle from "@/components/ThemeToggle";
+import { useAccount } from "@/lib/account";
 import { cx, Icon } from "@/components/ui";
 
 /** Sent when the user asks for a new shipment, so the shipment page can start again even if it is already open. */
 export const NEW_SHIPMENT_EVENT = "clearpath:new-shipment";
 
-const LINKS = [
+interface NavLink {
+  href: string;
+  label: string;
+  menuLabel: string;
+  detail: string;
+  newShipment?: boolean;
+}
+
+const LINKS: NavLink[] = [
   { href: "/shipment", label: "Shipment", menuLabel: "New shipment", detail: "Upload an invoice or type in goods", newShipment: true },
   { href: "/track", label: "Track shipment", menuLabel: "Track shipment", detail: "Follow an air waybill or container number" },
   { href: "/tariff", label: "Tariff lookup", menuLabel: "Tariff lookup", detail: "Search the tariff by code or product" },
@@ -20,6 +29,9 @@ const LINKS = [
 export default function Header() {
   const pathname = usePathname();
   const [menu, setMenu] = useState(false);
+  const account = useAccount();
+  const user = account.status === "signed-in" ? account.user : null;
+  const initial = user ? (user.name || user.email).slice(0, 1).toUpperCase() : "";
 
   useEffect(() => {
     if (!menu) return;
@@ -28,7 +40,7 @@ export default function Header() {
     return () => window.removeEventListener("keydown", close);
   }, [menu]);
 
-  function follow(link: (typeof LINKS)[number]) {
+  function follow(link: NavLink) {
     setMenu(false);
     if (link.newShipment) window.dispatchEvent(new Event(NEW_SHIPMENT_EVENT));
   }
@@ -63,16 +75,36 @@ export default function Header() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-3">
-          {pathname === "/" ? (
+          {user ? (
             <Link
-              href="/shipment"
-              className="hidden rounded-lg bg-emerald-700 px-3.5 py-2 text-sm font-medium text-white hover:bg-emerald-800 sm:block"
+              href="/account"
+              title={`${user.email}: your account`}
+              className="flex items-center gap-2 rounded-full py-1 pl-1 pr-1 text-sm font-medium text-slate-700 hover:bg-slate-100 sm:pr-3"
             >
-              Start a shipment
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-700 text-sm font-semibold text-white">
+                {initial}
+              </span>
+              <span className="hidden sm:inline">
+                {user.plan === "trial" ? `Trial · ${user.days_left} days` : user.plan === "paid" ? "Account" : "Trial ended"}
+              </span>
             </Link>
-          ) : (
-            <span className="hidden text-xs text-slate-500 lg:block">Estimates, not official assessments</span>
-          )}
+          ) : account.status === "signed-out" ? (
+            <>
+              <Link
+                href="/signin"
+                className="hidden rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 sm:block"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/signup"
+                className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+              >
+                <span className="sm:hidden">Sign up</span>
+                <span className="hidden sm:inline">Start free trial</span>
+              </Link>
+            </>
+          ) : null}
           <span className="hidden sm:block">
             <ThemeToggle />
           </span>
@@ -105,7 +137,15 @@ export default function Header() {
             className="absolute inset-x-0 top-full z-30 border-b border-slate-200 bg-white px-4 pb-5 pt-2 shadow-lg sm:hidden"
           >
             <ul className="space-y-1">
-              {LINKS.map((link) => (
+              {[
+                ...LINKS,
+                ...(user
+                  ? [
+                      { href: "/shipments", label: "", menuLabel: "My shipments", detail: "Shipments you saved" },
+                      { href: "/account", label: "", menuLabel: "Account", detail: `${user.email}` },
+                    ]
+                  : [{ href: "/signin", label: "", menuLabel: "Sign in", detail: "Or create an account: free trial" }]),
+              ].map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}

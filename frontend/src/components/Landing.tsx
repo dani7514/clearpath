@@ -89,7 +89,7 @@ const FAQ = [
   },
   {
     q: "Does it cost anything?",
-    a: "Trying ClearPath is free and needs no account. Accounts, saved shipments and plans for businesses are coming.",
+    a: "Trying ClearPath needs no account. Create one to save your shipments: it is free for 14 days. Paid plans, in birr through Chapa or by international card, are coming.",
   },
 ];
 
@@ -277,22 +277,28 @@ export default function Landing() {
       {/* coming next */}
       <section className="px-4 sm:px-6">
         <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-slate-900 px-6 py-12 text-center sm:px-12 sm:py-16 dark:bg-slate-100 dark:ring-1 dark:ring-slate-200">
-          <p className="text-sm font-semibold uppercase tracking-wider text-emerald-300 dark:text-emerald-600">Coming soon</p>
+          <p className="text-sm font-semibold uppercase tracking-wider text-emerald-300 dark:text-emerald-600">Free for 14 days</p>
           <h2 className="mx-auto mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-white sm:text-4xl dark:text-slate-950">
             Your own account, your shipments saved
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-slate-300 dark:text-slate-600">
-            Sign in to keep every shipment and estimate, share them with your customs agent, and choose a plan for your
-            business.
+            Create an account to keep every shipment and estimate in one place and open them again from any device. Paid
+            plans, in birr or by international card, are coming.
           </p>
           <ul className="mx-auto mt-8 grid max-w-3xl gap-3 text-left text-sm text-slate-200 sm:grid-cols-3 dark:text-slate-700">
-            {["Saved shipments and reports", "Share with your team or agent", "Plans for businesses"].map((item) => (
+            {["Saved shipments and estimates", "Open them on any device", "Sign in with email or Google"].map((item) => (
               <li key={item} className="flex items-center gap-2 rounded-xl bg-white/5 px-4 py-3 ring-1 ring-white/10 dark:bg-slate-50 dark:ring-slate-200">
                 <Icon.Check className="h-4 w-4 shrink-0 text-emerald-300 dark:text-emerald-600" />
                 {item}
               </li>
             ))}
           </ul>
+          <Link
+            href="/signup"
+            className="mt-8 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-emerald-400 dark:bg-emerald-700 dark:text-white"
+          >
+            Start your free trial
+          </Link>
         </div>
       </section>
 

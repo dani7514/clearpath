@@ -45,6 +45,11 @@ class Settings(BaseSettings):
     live_tracking_daily_limit: int = 5
     live_tracking_refresh_hours: float = 3.0
 
+    # Accounts. Google sign-in is offered only when a client id is set (Google Cloud console, OAuth web client).
+    google_client_id: str | None = None
+    trial_days: int = 14
+    session_days: int = 30
+
     @field_validator("database_url")
     @classmethod
     def use_psycopg_driver(cls, url: str) -> str:
