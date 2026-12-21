@@ -11,7 +11,7 @@ import { cx, Icon } from "@/components/ui";
 export const NEW_SHIPMENT_EVENT = "clearpath:new-shipment";
 
 const LINKS = [
-  { href: "/", label: "Shipment", menuLabel: "New shipment", detail: "Upload an invoice or type in goods", newShipment: true },
+  { href: "/shipment", label: "Shipment", menuLabel: "New shipment", detail: "Upload an invoice or type in goods", newShipment: true },
   { href: "/track", label: "Track shipment", menuLabel: "Track shipment", detail: "Follow an air waybill or container number" },
   { href: "/tariff", label: "Tariff lookup", menuLabel: "Tariff lookup", detail: "Search the tariff by code or product" },
 ];
@@ -62,9 +62,16 @@ export default function Header() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-3">
-          <span className="hidden text-xs text-slate-500 md:block">
-            Import assistant · estimates, not official assessments
-          </span>
+          {pathname === "/" ? (
+            <Link
+              href="/shipment"
+              className="hidden rounded-lg bg-emerald-700 px-3.5 py-2 text-sm font-medium text-white hover:bg-emerald-800 sm:block"
+            >
+              Start a shipment
+            </Link>
+          ) : (
+            <span className="hidden text-xs text-slate-500 lg:block">Estimates, not official assessments</span>
+          )}
           <span className="hidden sm:block">
             <InstallApp />
           </span>
