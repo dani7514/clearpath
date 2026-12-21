@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import AccessGate from "@/components/AccessGate";
 import Workspace from "@/components/Workspace";
 
 export const metadata: Metadata = {
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function ShipmentPage() {
-  return <Workspace />;
+  return (
+    <AccessGate next="/shipment" what="start a shipment">
+      <Workspace />
+    </AccessGate>
+  );
 }

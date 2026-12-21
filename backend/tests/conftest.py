@@ -22,6 +22,8 @@ def isolated_settings(monkeypatch):
     monkeypatch.setitem(Settings.model_config, "env_file", None)
     for name in ("EXTRACTION_PROVIDER", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GEMINI_MODEL", "EXTRACTION_MODEL"):
         monkeypatch.delenv(name, raising=False)
+    # Most tests are about shipments, not accounts: let them start shipments signed out.
+    monkeypatch.setenv("ACCOUNTS_REQUIRED", "false")
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()

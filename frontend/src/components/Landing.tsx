@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import StartButton from "@/components/StartButton";
 import { cx, Icon } from "@/components/ui";
 
 const primary =
@@ -89,7 +90,7 @@ const FAQ = [
   },
   {
     q: "Does it cost anything?",
-    a: "Trying ClearPath needs no account. Create one to save your shipments: it is free for 14 days. Paid plans, in birr through Chapa or by international card, are coming.",
+    a: "Create a free account to start: everything is free for 14 days, no card needed. Paid plans, in birr through Chapa or by international card, are coming. Tariff lookup is free for everyone.",
   },
 ];
 
@@ -191,16 +192,13 @@ export default function Landing() {
               Ethiopian imports, with duty estimates for 248 other countries and territories.
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
-              <Link href="/shipment" className={primary}>
-                Start a shipment
-                <Icon.Chevron className="h-4 w-4 -rotate-90" />
-              </Link>
+              <StartButton className={primary} />
               <Link href="/track" className={secondary}>
                 <Icon.Ship className="h-4 w-4" />
                 Track a shipment
               </Link>
             </div>
-            <p className="mt-4 text-xs text-slate-500">Free to try · no account needed · works on your phone</p>
+            <p className="mt-4 text-xs text-slate-500">14 days free · no card needed · works on your phone</p>
           </div>
           <ExampleEstimate />
         </div>

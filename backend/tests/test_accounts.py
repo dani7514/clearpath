@@ -126,3 +126,26 @@ def test_google_only_account_and_rejected_tokens(client, google_on):
     assert client.post("/auth/google", json={"credential": "x" * 40}).status_code == 401
     google_on.update(aud="clearpath-test.apps.googleusercontent.com", email_verified="false")
     assert client.post("/auth/google", json={"credential": "x" * 40}).status_code == 401
+
+
+def test_a_shipment_needs_an_active_account(client, monkeypatch, session_factory):
+    from clearpath.models import User
+
+    monkeypatch.setenv("ACCOUNTS_REQUIRED", "true")
+    get_settings.cache_clear()
+    refused = client.post("/shipments", json={})
+    assert refused.status_code == 401 and "free account" in refused.json()["detail"]
+
+    token = sign_up(client).json()["token"]
+    assert client.post("/shipments", json={}, headers=auth(token)).status_code == 201
+
+    with session_factory() as session:
+        session.query(User).one().trial_ends_at = datetime.now(timezone.utc) - timedelta(minutes=1)
+        session.commit()
+    ended = client.post("/shipments", json={}, headers=auth(token))
+    assert ended.status_code == 402 and "trial has ended" in ended.json()["detail"]
+
+    with session_factory() as session:
+        session.query(User).one().paid_until = datetime.now(timezone.utc) + timedelta(days=30)
+        session.commit()
+    assert client.post("/shipments", json={}, headers=auth(token)).status_code == 201

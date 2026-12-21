@@ -38,7 +38,7 @@ from clearpath.knowledge import get_knowledge
 from clearpath.printed_codes import NOTE as PRINTED_NOTE, OTHER_NOTE, match_printed_code, other_line
 from clearpath.process import Process, TrackedNumber, build_process
 from clearpath.tracking import CARRIERS, KIND_LABELS, TrackingError, identify
-from clearpath.accounts import OptionalUserDep, own_shipment
+from clearpath.accounts import OptionalUserDep, own_shipment, require_active
 from clearpath.accounts import router as accounts_router
 from clearpath.live_tracking import OCEAN_SCAC, PROVIDER, LiveStatus, LiveTrackingError, ShipsGoClient, stages_reached
 from clearpath.reference import load_if_empty
@@ -349,6 +349,7 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
     @app.post("/shipments", response_model=ShipmentOut, status_code=201)
     def create_shipment(body: ShipmentCreate, session: SessionDep, wits: WitsDep, preload: PreloadDep,
                         background: BackgroundTasks, user: OptionalUserDep):
+        require_active(user)
         country = _country_or_422(body.destination)
         shipment = Shipment(reference=body.reference)
         session.add(shipment)

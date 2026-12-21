@@ -48,6 +48,8 @@ class Settings(BaseSettings):
     # Accounts. Google sign-in is offered only when a client id is set (Google Cloud console, OAuth web client).
     google_client_id: str | None = None
     trial_days: int = 14
+    # Starting a shipment (or a tracking list) needs a signed-in account with an active trial or plan.
+    accounts_required: bool = True
     session_days: int = 30
 
     @field_validator("database_url")

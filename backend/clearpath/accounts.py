@@ -289,6 +289,16 @@ def my_shipments(user: UserDep, session: SessionDep):
     return out
 
 
+def require_active(user: User | None) -> None:
+    """New shipments need an account whose trial or plan is running (unless ACCOUNTS_REQUIRED is off)."""
+    if not get_settings().accounts_required:
+        return
+    if user is None:
+        raise HTTPException(401, "Sign in or create a free account to start a shipment")
+    if user_out(user).plan == "expired":
+        raise HTTPException(402, "Your free trial has ended. Choose a plan to keep creating shipments.")
+
+
 def own_shipment(session: Session, shipment: Shipment, user: User | None) -> None:
     """Record who made the shipment, when they are signed in."""
     if user is not None:
