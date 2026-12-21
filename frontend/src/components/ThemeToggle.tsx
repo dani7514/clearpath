@@ -8,18 +8,19 @@ export type Theme = "light" | "dark" | "system";
 
 const KEY = "clearpath.theme";
 const CHANGED = "clearpath:theme";
-const ORDER: Theme[] = ["system", "light", "dark"];
+const ORDER: Theme[] = ["dark", "light", "system"];
 const LABELS: Record<Theme, string> = { system: "Same as device", light: "Light", dark: "Dark" };
 
 /** Runs before the page paints (in layout.tsx), so a dark page never flashes white. */
-export const THEME_SCRIPT = `try{var t=localStorage.getItem("${KEY}");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
+// Dark unless the user picked light, or the device's setting.
+export const THEME_SCRIPT = `try{var t=localStorage.getItem("${KEY}");if(t!=="light"&&(t!=="system"||matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){document.documentElement.classList.add("dark")}`;
 
 function stored(): Theme {
   try {
     const value = localStorage.getItem(KEY);
-    return value === "light" || value === "dark" ? value : "system";
+    return value === "light" || value === "system" ? value : "dark";
   } catch {
-    return "system";
+    return "dark";
   }
 }
 
@@ -37,9 +38,9 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/** Light, dark, or the device's own setting. The choice is kept on this phone or browser. */
+/** Dark (the default), light, or the device's own setting. The choice is kept on this phone or browser. */
 export default function ThemeToggle({ withLabel = false }: { withLabel?: boolean }) {
-  const theme = useSyncExternalStore(subscribe, stored, () => "system" as Theme);
+  const theme = useSyncExternalStore(subscribe, stored, () => "dark" as Theme);
 
   // Following the device: switch when the device switches (e.g. at night).
   useEffect(() => {
@@ -54,7 +55,7 @@ export default function ThemeToggle({ withLabel = false }: { withLabel?: boolean
   function next() {
     const chosen = ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length];
     try {
-      if (chosen === "system") localStorage.removeItem(KEY);
+      if (chosen === "dark") localStorage.removeItem(KEY); // the default
       else localStorage.setItem(KEY, chosen);
     } catch {
       // private mode: applies until the page is closed
