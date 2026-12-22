@@ -73,7 +73,7 @@ def test_report_with_full_estimate(client, classified):
     assert 'filename="clearpath-invoice.pdf"' in response.headers["content-disposition"]
 
     content = pdf_text(response.content)
-    assert "Estimated total to pay at customs" in content
+    assert "TOTAL TO PAY AT CUSTOMS" in content and "Total to pay" in content
     assert "8517.13.90" in content and "3304.10.00" in content
     assert "AI, high confidence" in content and "reviewed" in content
     assert "Telecom and radio equipment" in content and "Cosmetics" in content
@@ -88,7 +88,7 @@ def test_report_without_estimate_explains_why(client, classified):
     assert response.status_code == 200
     content = pdf_text(response.content)
     assert "No estimate" in content and "line 2 (HS code)" in content
-    assert "Not checked (no HS code): lines 2" in content
+    assert "Not checked, no HS code yet: line 2" in content
 
 
 def test_report_requires_extraction(client):
