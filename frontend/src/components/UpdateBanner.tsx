@@ -17,7 +17,7 @@ export default function UpdateBanner() {
       if (document.visibilityState !== "visible" || Date.now() - last < 60_000) return;
       last = Date.now();
       try {
-        const response = await fetch(`/version?t=${Date.now()}`, { cache: "no-store" });
+        const response = await fetch(`/version.json?t=${Date.now()}`, { cache: "no-store" });
         const { build } = (await response.json()) as { build: string };
         if (build && build !== BUILD) setReady(true);
       } catch {

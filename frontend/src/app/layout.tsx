@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Header from "@/components/Header";
 import { THEME_SCRIPT } from "@/components/ThemeToggle";
+import ServerWaking from "@/components/ServerWaking";
 import UpdateBanner from "@/components/UpdateBanner";
 
 import "./globals.css";
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col font-sans">
         <Header />
         <UpdateBanner />
+        <ServerWaking />
         <main className="flex flex-1 flex-col">{children}</main>
         <footer className="border-t border-slate-200 bg-white">
           <div className="mx-auto max-w-7xl px-4 py-4 text-xs text-slate-500 sm:px-6">
