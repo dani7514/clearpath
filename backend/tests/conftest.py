@@ -24,6 +24,7 @@ def isolated_settings(monkeypatch):
         monkeypatch.delenv(name, raising=False)
     # Most tests are about shipments, not accounts: let them start shipments signed out.
     monkeypatch.setenv("ACCOUNTS_REQUIRED", "false")
+    monkeypatch.setenv("LIVE_EXCHANGE_RATES", "false")  # no downloads in tests: the stored rates are used
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()

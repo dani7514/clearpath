@@ -86,7 +86,7 @@ const FAQ = [
   },
   {
     q: "What happens to my invoice?",
-    a: "In the public demo, only the fictional sample invoices are read by the AI, so no business data is sent to it. To try your own goods, type them in: no AI is used for that.",
+    a: "During the beta, uploaded invoices are read by Google Gemini's free tier, and Google may use what is sent to improve its products. For documents you must keep confidential, type the goods in instead: no AI is used for that.",
   },
   {
     q: "Does it cost anything?",

@@ -301,6 +301,15 @@ export interface WorldEstimate {
   source_url: string;
   vat_source_title: string;
   vat_source_url: string;
+  // In the country's own currency, at the day's market rate (null when not available).
+  local_currency: string | null;
+  local_rate: string | null;
+  local_rate_date: string | null;
+  local_rate_source: string | null;
+  local_customs_value: string | null;
+  local_duty: string | null;
+  local_vat: string | null;
+  local_total: string | null;
 }
 
 export function worldEstimateDocument(

@@ -106,9 +106,27 @@ export default function WorldDutyCard(props: Props) {
               <p className="mt-1 text-xl font-semibold tabular-nums text-emerald-900">
                 {money(estimate.total)} <span className="text-sm font-normal text-emerald-700">{estimate.currency}</span>
               </p>
+              {estimate.local_total !== null && (
+                <p className="mt-0.5 text-sm font-medium tabular-nums text-emerald-900">
+                  ≈ {money(estimate.local_total)} {estimate.local_currency}
+                </p>
+              )}
               <p className="mt-0.5 text-xs text-emerald-800/70">Excise and other taxes at import not included</p>
             </div>
           </div>
+
+          {estimate.local_rate !== null && (
+            <p className="flex items-start gap-2 border-b border-slate-100 px-5 py-3 text-xs text-slate-600 sm:px-6">
+              <Icon.Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+              <span>
+                In {estimate.local_currency}: duty {money(estimate.local_duty ?? "0")} + VAT{" "}
+                {money(estimate.local_vat ?? "0")} = {money(estimate.local_total ?? "0")}, at 1 {estimate.currency} ={" "}
+                {Number(estimate.local_rate).toLocaleString("en-US", { maximumFractionDigits: 4 })}{" "}
+                {estimate.local_currency}, today&apos;s market rate ({estimate.local_rate_date}). Customs converts at
+                its own official rate, which can differ slightly.
+              </span>
+            </p>
+          )}
 
           <p className="px-5 pt-3 text-xs text-slate-500 sm:hidden">Swipe the table sideways to see every column.</p>
           <div className="overflow-x-auto">

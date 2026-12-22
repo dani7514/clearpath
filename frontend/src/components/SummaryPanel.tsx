@@ -88,6 +88,11 @@ export default function SummaryPanel(props: Props) {
                   {money(world.total, 0)}
                   <span className="ml-1 text-base font-medium text-slate-500">{world.currency}</span>
                 </p>
+                {world.local_total !== null && (
+                  <p className="text-sm font-medium tabular-nums text-slate-700">
+                    ≈ {money(world.local_total, 0)} {world.local_currency} at today&apos;s rate
+                  </p>
+                )}
                 <p className="mt-1 text-xs text-slate-500">
                   Duty {money(world.duty, 0)} + VAT {world.vat_rate === null ? "not known" : money(world.vat, 0)}
                 </p>

@@ -81,6 +81,18 @@ def test_without_demo_mode_every_upload_calls_the_model(client, knowledge_for_ap
     assert extractor.calls == 2
 
 
+def test_without_demo_mode_a_real_invoice_is_read(client, knowledge_for_api):
+    from clearpath.main import get_extractor
+    from tests.test_extraction import StubExtractor
+
+    extractor = CountingExtractor(StubExtractor())
+    client.app.dependency_overrides[get_extractor] = lambda: extractor
+    shipment_id, response = upload(client, b"%PDF-1.4 a real invoice")
+    assert response.status_code == 201
+    assert client.post(f"/shipments/{shipment_id}/documents/{response.json()['id']}/extract").status_code == 200
+    assert extractor.calls == 1
+
+
 def test_fresh_database_gets_reference_data(session_factory):
     from clearpath.reference import load_if_empty
 
@@ -113,7 +125,8 @@ def test_database_url_from_hosts_gets_the_driver(monkeypatch, given):
     assert Settings().database_url == "postgresql+psycopg://u:p@h:5432/d"
 
 
-def test_demo_replays_the_saved_results_for_the_real_samples(client, monkeypatch, knowledge_for_api):
+@pytest.mark.parametrize("demo_mode", ["true", "false"])
+def test_demo_replays_the_saved_results_for_the_real_samples(client, monkeypatch, knowledge_for_api, demo_mode):
     """The shipped data/demo/results.json answers every sample without calling the AI."""
     from pathlib import Path
 
@@ -128,7 +141,7 @@ def test_demo_replays_the_saved_results_for_the_real_samples(client, monkeypatch
 
         classify = extract
 
-    monkeypatch.setenv("DEMO_MODE", "true")
+    monkeypatch.setenv("DEMO_MODE", demo_mode)  # the samples never use the AI quota, demo or not
     get_settings.cache_clear()
     sample_fingerprints.cache_clear()
     saved_demo_results.cache_clear()

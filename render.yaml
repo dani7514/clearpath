@@ -30,8 +30,8 @@ services:
         fromDatabase:
           name: clearpath-db
           property: connectionString
-      - key: DEMO_MODE
-        value: "true"
+      - key: DEMO_MODE  # off: users upload their own invoices (Gemini free tier while in beta)
+        value: "false"
       - key: EXTRACTION_PROVIDER
         value: gemini
       - key: GEMINI_API_KEY

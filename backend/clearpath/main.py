@@ -25,7 +25,7 @@ from clearpath.classification import (
 from clearpath.checklist import Checklist, ChecklistLine, get_checklist_builder
 from clearpath.config import get_settings
 from clearpath.db import get_engine, get_session, init_db
-from clearpath.duty import Estimate, EstimateError, EstimateItem, Rates, estimate
+from clearpath.duty import Estimate, EstimateError, EstimateItem, Rates, estimate, money
 from clearpath.extraction import (
     ClaudeInvoiceExtractor,
     ExtractionError,
@@ -34,6 +34,7 @@ from clearpath.extraction import (
     LineItem,
     ProviderError,
 )
+from clearpath.fx import MARKET_SOURCE, RateSources, ethiopian_today, live_sources, refresh_customs_rates
 from clearpath.knowledge import get_knowledge
 from clearpath.printed_codes import NOTE as PRINTED_NOTE, OTHER_NOTE, match_printed_code, other_line
 from clearpath.process import Process, TrackedNumber, build_process
@@ -160,6 +161,32 @@ def get_live_client() -> ShipsGoClient | None:
 
 
 LiveClientDep = Annotated[ShipsGoClient | None, Depends(get_live_client)]
+
+
+def rate_sources() -> RateSources | None:
+    """Where the day's exchange rates come from; None when they are not checked (LIVE_EXCHANGE_RATES)."""
+    return live_sources() if get_settings().live_exchange_rates else None
+
+
+def with_local_currency(result: WorldEstimate, country: Country, sources: RateSources | None) -> WorldEstimate:
+    """Add the duty and VAT in the country's own currency, at the day's market rate."""
+    local = country.currency
+    if not local or local == result.currency.upper() or sources is None or sources.market is None:
+        return result
+    market = sources.market()
+    rate = market.rate(result.currency, local) if market else None
+    if rate is None:
+        return result
+
+    def convert(value: Decimal) -> Decimal:
+        return money(value * rate)
+
+    return result.model_copy(update={
+        "local_currency": local, "local_rate": rate.quantize(Decimal("0.000001")),
+        "local_rate_date": market.day, "local_rate_source": MARKET_SOURCE,
+        "local_customs_value": convert(result.customs_value), "local_duty": convert(result.duty),
+        "local_vat": convert(result.vat), "local_total": convert(result.total),
+    })
 
 
 def get_wits_client() -> WitsClient:
@@ -436,9 +463,9 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         return document
 
     def _saved_result(session: Session, document: Document) -> dict | None:
-        """Demo mode: the saved AI results for this sample file, if any."""
+        """The saved AI results for this sample file, if any: the samples never use the AI quota."""
         settings = get_settings()
-        own = session.get(DocumentFingerprint, document.id) if settings.demo_mode else None
+        own = session.get(DocumentFingerprint, document.id)
         return saved_demo_results(settings.demo_results).get(own.sha256) if own else None
 
     def _earlier_copies(session: Session, document: Document) -> list[str]:
@@ -651,8 +678,8 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
     def _replay_classifications(
         session: Session, document: Document, extraction: Extraction, line_count: int
     ) -> list[LineClassificationOut] | None:
-        """Demo mode: reuse the saved results, or a complete earlier classification of the same sample read the
-        same way."""
+        """Reuse the saved results of a sample, or (demo mode) a complete earlier classification of the same
+        sample read the same way."""
         saved = _saved_result(session, document)
         if saved and saved["extraction"]["data"] == extraction.data:
             return _store_classifications(session, document, saved["classifications"])
@@ -783,9 +810,11 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         currency = currency.upper()
         if currency == "ETB":
             return Decimal(1), None
+        sources = rate_sources()
+        refresh_customs_rates(session, sources.customs if sources else None)  # the day's rate, once a day
         row = session.scalars(
             select(ExchangeRate)
-            .where(ExchangeRate.currency == currency, ExchangeRate.rate_date <= date.today())
+            .where(ExchangeRate.currency == currency, ExchangeRate.rate_date <= ethiopian_today())
             .order_by(ExchangeRate.rate_date.desc())
             .limit(1)
         ).first()
@@ -886,14 +915,14 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         def decimal_or_zero(value) -> Decimal:
             return Decimal(str(value)) if value is not None else Decimal(0)
 
-        return world_estimate(
+        return with_local_currency(world_estimate(
             country, [(item.description, item.hs_code, item.value) for item in items], rates.get, data.currency,
             tariff_year=year,
             freight=body.freight if body.freight is not None else decimal_or_zero(data.freight_cost),
             insurance=body.insurance if body.insurance is not None else decimal_or_zero(data.insurance_cost),
             incoterm=body.incoterm or data.incoterm,
             vat=vat_for(country.code), vat_source=vat_table()[1:],
-        )
+        ), country, rate_sources())
 
     # --- Document and permit checklist ------------------------------------
 

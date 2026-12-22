@@ -48,6 +48,7 @@ class Country:
     name: str
     wits: str | None  # WITS tariff reporter (918 for the EU members)
     eu: bool = False
+    currency: str | None = None  # ISO 4217
 
 
 class CountryOut(BaseModel):
@@ -60,7 +61,8 @@ class CountryOut(BaseModel):
 @lru_cache
 def countries(data_dir: Path = DEFAULT_DATA_DIR) -> dict[str, Country]:
     data = json.loads((data_dir / "countries.json").read_text(encoding="utf-8"))
-    return {c["code"]: Country(c["code"], c["alpha3"], c["name"], c.get("wits"), c.get("eu", False))
+    return {c["code"]: Country(c["code"], c["alpha3"], c["name"], c.get("wits"), c.get("eu", False),
+                              c.get("currency"))
             for c in data["countries"]}
 
 
@@ -237,6 +239,15 @@ class WorldEstimate(BaseModel):
     source_url: str = WITS_SOURCE_URL
     vat_source_title: str = ""
     vat_source_url: str = ""
+    # The amounts in the country's own currency, at the day's market rate (None when not available).
+    local_currency: str | None = None
+    local_rate: Decimal | None = Field(None, description="Local currency units for one invoice currency unit")
+    local_rate_date: str | None = None
+    local_rate_source: str | None = None
+    local_customs_value: Decimal | None = None
+    local_duty: Decimal | None = None
+    local_vat: Decimal | None = None
+    local_total: Decimal | None = None
 
 
 def world_warnings(country: Country, incoterm: str | None, freight: Decimal, insurance: Decimal) -> list[str]:
