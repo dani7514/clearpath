@@ -1,6 +1,6 @@
 # ClearPath
 
-**Live demo: https://clearpath-web.onrender.com**: try a fictional sample invoice, or type in your own goods (no AI, free). The free server may take a minute to wake up.
+**Live demo: https://clearpath-et-web.onrender.com**: try a fictional sample invoice, or type in your own goods (no AI, free). The free server may take a minute to wake up.
 
 AI customs and import assistant for Ethiopia. Upload a commercial invoice and get:
 

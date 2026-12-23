@@ -29,7 +29,7 @@ DANGER = (185, 28, 28)
 DANGER_LIGHT = (254, 242, 242)
 WARN = (180, 83, 9)
 WARN_LIGHT = (255, 251, 235)
-SITE = "clearpath-web.onrender.com"
+SITE = "clearpath-et-web.onrender.com"
 
 EAT = timezone(timedelta(hours=3), "EAT")  # Ethiopia: UTC+3, no daylight saving
 

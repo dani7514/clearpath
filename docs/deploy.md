@@ -17,7 +17,7 @@ Frankfurt, the API in demo mode with Gemini.
 2. **New → Blueprint**, pick the repository; Render reads `render.yaml`.
 3. When asked for `GEMINI_API_KEY`, paste the key (it is stored by Render, never in the repo). Apply.
 4. Wait for the three resources to go live (the first build takes several minutes), then check
-   `https://clearpath-et-api.onrender.com/health` and open `https://clearpath-web.onrender.com`.
+   `https://clearpath-et-api.onrender.com/health` and open `https://clearpath-et-web.onrender.com`.
 5. If Render had to rename a service because its name was taken, set `NEXT_PUBLIC_API_URL` on the web service
    and `CORS_ORIGINS` on the API to the real URLs, then redeploy the web service.
 

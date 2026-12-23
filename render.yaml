@@ -3,7 +3,7 @@
 #
 # The services have fixed names so their public URLs are known in advance:
 #   API  https://clearpath-et-api.onrender.com
-#   Web  https://clearpath-web.onrender.com (static site: never sleeps)
+#   Web  https://clearpath-et-web.onrender.com (static site: never sleeps)
 #   Old  https://clearpath-et.onrender.com (web service, sleeps; can be deleted)
 # If Render adds a suffix because a name is taken, update NEXT_PUBLIC_API_URL and CORS_ORIGINS to match.
 
@@ -38,7 +38,7 @@ services:
       - key: GEMINI_API_KEY
         sync: false  # asked for in the Render dashboard; never committed
       - key: CORS_ORIGINS
-        value: '["https://clearpath-web.onrender.com","https://clearpath-et.onrender.com"]'
+        value: '["https://clearpath-et-web.onrender.com","https://clearpath-et.onrender.com"]'
 
   - type: web
     name: clearpath-et
@@ -54,7 +54,7 @@ services:
         value: https://clearpath-et-api.onrender.com
 
   - type: web
-    name: clearpath-web
+    name: clearpath-et-web
     runtime: static
     rootDir: frontend
     buildCommand: npm ci && npm run build
