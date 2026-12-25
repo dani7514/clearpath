@@ -58,11 +58,14 @@ def _cells(page: str) -> list[str]:
 
 
 def _after(cells: list[str], label: str) -> str | None:
-    """The first non-empty cell after the one holding the label (labels are "Amharic/English")."""
+    """The value for a label (labels are "Amharic/English"): the rest of the label's own cell when the receipt puts
+    both in one cell (as it does for the transaction status), else the first non-empty cell after it."""
     needle = label.lower()
     for i, cell in enumerate(cells):
-        if needle in cell.lower():
-            return next((c for c in cells[i + 1:i + 4] if c), None)
+        at = cell.lower().find(needle)
+        if at >= 0:
+            rest = cell[at + len(needle):].strip(" :.-")
+            return rest or next((c for c in cells[i + 1:i + 4] if c), None)
     return None
 
 
@@ -104,10 +107,15 @@ def parse_receipt(page: str) -> Receipt:
 
 def fetch_receipt(receipt_no: str) -> Receipt:
     url = get_settings().telebirr_receipt_url.rstrip("/") + "/" + receipt_no
-    try:
-        response = httpx.get(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}, timeout=20)
-    except httpx.HTTPError as err:
-        raise ReceiptUnavailable(f"the receipt site could not be reached ({type(err).__name__})") from err
+    error: Exception | None = None
+    for _ in range(3):  # the receipt site often doesn't answer the first time
+        try:
+            response = httpx.get(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}, timeout=12)
+            break
+        except httpx.HTTPError as err:
+            error = err
+    else:
+        raise ReceiptUnavailable(f"the receipt site could not be reached ({type(error).__name__})") from error
     if response.status_code != 200:
         raise ReceiptUnavailable(f"the receipt site answered {response.status_code}")
     return parse_receipt(response.text)

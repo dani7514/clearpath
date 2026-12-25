@@ -9,15 +9,17 @@ from clearpath.telebirr import EAT, ReceiptNotFound, ReceiptUnavailable, get_rec
 
 
 def receipt_page(receipt_no="CHQ0FJ403O", to_number="2519****5678", to_name="Daniel Example", status="Completed",
-                 amount="1,000.00", when=None):
+                 amount="1,000.00", when=None, status_in_label_cell=False):
     when = when or datetime.now(EAT) - timedelta(hours=1)
     day = when.strftime("%d-%m-%Y %H:%M:%S")
+    status_row = (f"<tr><td>የክፍያው ሁኔታ/transaction status {status}</td></tr>" if status_in_label_cell
+                  else f"<tr><td>የክፍያው ሁኔታ/transaction status</td><td>{status}</td></tr>")
     return f"""<html><body><table>
 <tr><td class="receipttableTd">የከፋይ ስም/Payer Name</td><td class="receipttableTd">Amina Bekele</td></tr>
 <tr><td>የከፋይ ቴሌብር ቁ./Payer telebirr no.</td><td>2519****1111</td></tr>
 <tr><td>የገንዘብ ተቀባይ ስም/Credited Party name</td><td>{to_name}</td></tr>
 <tr><td>የገንዘብ ተቀባይ ቴሌብር ቁ./Credited party account no</td><td>{to_number}</td></tr>
-<tr><td>የክፍያው ሁኔታ/transaction status</td><td>{status}</td></tr>
+{status_row}
 </table><table>
 <tr><td colspan="3">የክፍያ ዝርዝር/ Invoice details</td></tr>
 <tr><td>የክፍያ ቁጥር/Invoice No.</td><td>የክፍያ ቀን/Payment date</td><td>የተከፈለው መጠን/Settled Amount</td></tr>
@@ -70,6 +72,33 @@ def test_parse_receipt():
     assert r.paid_at is not None
     with pytest.raises(ReceiptNotFound):
         parse_receipt("<html>This request is not correct</html>")
+
+
+def test_status_in_the_same_cell_as_its_label():
+    """The real receipt puts "transaction status Completed" in one cell, followed by the invoice table."""
+    r = parse_receipt(receipt_page(status_in_label_cell=True))
+    assert r.status == "Completed" and str(r.settled) == "1000.00"
+
+
+def test_fetch_retries_when_the_site_is_slow(monkeypatch):
+    import httpx
+
+    from clearpath import telebirr
+
+    calls = []
+
+    def flaky_get(url, headers, timeout):
+        calls.append(url)
+        if len(calls) < 3:
+            raise httpx.ReadTimeout("slow")
+        return httpx.Response(200, text=receipt_page())
+
+    monkeypatch.setattr(telebirr.httpx, "get", flaky_get)
+    assert telebirr.fetch_receipt("CHQ0FJ403O").status == "Completed" and len(calls) == 3
+
+    monkeypatch.setattr(telebirr.httpx, "get", lambda *a, **k: (_ for _ in ()).throw(httpx.ConnectTimeout("down")))
+    with pytest.raises(ReceiptUnavailable, match="ConnectTimeout"):
+        telebirr.fetch_receipt("CHQ0FJ403O")
 
 
 def test_off_without_a_number(client):
