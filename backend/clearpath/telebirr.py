@@ -218,7 +218,12 @@ def pay_by_telebirr(body: TelebirrIn, user: UserDep, session: SessionDep, fetch:
     if not RECEIPT_NO.match(receipt_no):
         raise HTTPException(422, "That doesn't look like a Telebirr transaction number: copy it from the SMS, "
                                  "e.g. CHQ0FJ403O")
-    if session.scalar(select(TelebirrPayment).where(TelebirrPayment.receipt_no == receipt_no)) is not None:
+    existing = session.scalar(select(TelebirrPayment).where(TelebirrPayment.receipt_no == receipt_no))
+    if existing is not None:
+        if existing.user_id == user.id and existing.status == "review":
+            return _check_again(session, existing, user, fetch)
+        if existing.user_id == user.id and existing.status == "paid":
+            raise HTTPException(409, "This payment is already confirmed on your account")
         raise HTTPException(409, "This transaction number has already been used")
     price = prices()[body.plan]["ETB"]
     now = _now()
@@ -249,6 +254,28 @@ def pay_by_telebirr(body: TelebirrIn, user: UserDep, session: SessionDep, fetch:
         session.rollback()
         raise HTTPException(409, "This transaction number has already been used")
     session.refresh(user)
+    return telebirr_out(payment, user)
+
+
+def _check_again(session, payment: TelebirrPayment, user: User, fetch) -> TelebirrOut:
+    """The same person enters a number that is still waiting: read the receipt again and confirm it if it passes.
+    Only an admin turns a waiting payment down."""
+    try:
+        receipt = fetch(payment.receipt_no)
+        status, note = judge(receipt, payment.receipt_no, payment.amount, _aware(payment.created_at))
+    except (ReceiptNotFound, ReceiptUnavailable):
+        return telebirr_out(payment, user)
+    if status == "paid":
+        locked = session.scalar(select(User).where(User.id == user.id).with_for_update())
+        session.refresh(payment)
+        if payment.status == "review":
+            now = _now()
+            grant(session, locked, payment.plan, f"pay:tb:{payment.receipt_no}", now)
+            payment.status, payment.note, payment.decided_at = "paid", "checked again against the Telebirr receipt", now
+            payment.payer_name = receipt.payer_name or payment.payer_name
+            payment.paid_amount = receipt.settled or receipt.total or payment.paid_amount
+            session.commit()
+        session.refresh(user)
     return telebirr_out(payment, user)
 
 

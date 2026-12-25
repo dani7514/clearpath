@@ -189,3 +189,37 @@ def test_admin_emails_accepts_plain_and_json(monkeypatch, value):
     monkeypatch.setenv("ADMIN_EMAILS", value)
     get_settings.cache_clear()
     assert "boss@example.com" in get_settings().admin_email_set()
+
+
+def test_entering_a_waiting_number_again_checks_it_again(client, site):
+    site.down = True
+    token = sign_up(client)["token"]
+    assert pay(client, token).json()["status"] == "review"
+
+    still = pay(client, token)  # site still down: same answer, nothing new stored
+    assert still.status_code == 201 and still.json()["status"] == "review"
+
+    site.down = False
+    site.pages["CHQ0FJ403O"] = receipt_page()
+    done = pay(client, token)
+    assert done.json()["status"] == "paid" and done.json()["user"]["plan"] == "paid"
+    assert "checked again" in done.json()["note"]
+    paid_until = done.json()["user"]["paid_until"]
+
+    again = pay(client, token)
+    assert again.status_code == 409 and "already confirmed" in again.json()["detail"]
+    assert client.get("/auth/me", headers=auth(token)).json()["paid_until"] == paid_until
+
+    other = sign_up(client, email="other@example.com")["token"]
+    assert "already been used" in pay(client, other).json()["detail"]
+
+
+def test_a_waiting_number_from_someone_else_is_not_rechecked(client, site):
+    site.down = True
+    token = sign_up(client)["token"]
+    pay(client, token)
+    site.down = False
+    site.pages["CHQ0FJ403O"] = receipt_page()
+    other = sign_up(client, email="other@example.com")["token"]
+    assert pay(client, other).status_code == 409
+    assert client.get("/auth/me", headers=auth(other)).json()["plan"] == "trial"
