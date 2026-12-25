@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Header from "@/components/Header";
@@ -47,9 +48,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <UpdateBanner />
         <main className="flex flex-1 flex-col">{children}</main>
         <footer className="border-t border-slate-200 bg-white">
-          <div className="mx-auto max-w-7xl px-4 py-4 text-xs text-slate-500 sm:px-6">
-            Ethiopia: tariff, exchange rates and forms from the Ethiopian Electronic Single Window. Other countries:
-            duty rates from World Bank WITS. Estimates only: customs makes the final assessment.
+          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-start sm:justify-between sm:px-6">
+            <p>
+              Ethiopia: tariff, exchange rates and forms from the Ethiopian Electronic Single Window. Other countries:
+              duty rates from World Bank WITS. Estimates only: customs makes the final assessment.
+            </p>
+            <nav className="flex shrink-0 gap-4">
+              <Link href="/privacy" className="hover:text-slate-900 hover:underline">
+                Privacy
+              </Link>
+              <Link href="/terms" className="hover:text-slate-900 hover:underline">
+                Terms
+              </Link>
+            </nav>
           </div>
         </footer>
       </body>
