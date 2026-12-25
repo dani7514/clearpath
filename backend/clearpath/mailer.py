@@ -1,5 +1,10 @@
-"""Sending email: through Brevo's web API (works on hosts that block mail ports, like Render's free plan) or any
-SMTP server (Gmail with an app password, ...). Brevo is used when BREVO_API_KEY is set; off when neither is."""
+"""Sending email. Render's free plan blocks mail ports, so the first two go over HTTPS:
+
+1. MAIL_RELAY_URL: a Google Apps Script in the owner's Gmail (docs/gmail-relay.gs) sends it from that Gmail.
+2. BREVO_API_KEY: Brevo's web API.
+3. SMTP_HOST: any SMTP server (works on hosts that allow mail ports).
+
+The first one that is set is used; with none, email is off."""
 
 import smtplib
 
@@ -67,13 +72,31 @@ def send_brevo(to: str, subject: str, text: str, html: str) -> None:
         raise RuntimeError(f"Brevo refused the email ({response.status_code}): {response.text[:300]}")
 
 
+def send_relay(to: str, subject: str, text: str, html: str) -> None:
+    s = get_settings()
+    # Apps Script answers a POST with a redirect to the result, so redirects are followed
+    response = httpx.post(s.mail_relay_url, json={
+        "secret": s.mail_relay_secret.get_secret_value() if s.mail_relay_secret else "",
+        "to": to, "subject": subject, "text": text, "html": html, "name": _sender()[0],
+    }, timeout=30, follow_redirects=True)
+    try:
+        answer = response.json()
+    except ValueError:
+        answer = {}
+    if response.status_code >= 300 or not answer.get("ok"):
+        reason = answer.get("error") or response.text[:200]
+        raise RuntimeError(f"The Gmail relay did not send the email ({response.status_code}): {reason}")
+
+
 def mail_ready() -> bool:
     s = get_settings()
-    return bool((s.brevo_api_key and _sender()[1]) or s.smtp_host)
+    return bool(s.mail_relay_url or (s.brevo_api_key and _sender()[1]) or s.smtp_host)
 
 
 def get_mailer() -> Mailer | None:
     s = get_settings()
+    if s.mail_relay_url:
+        return send_relay
     if s.brevo_api_key and _sender()[1]:
         return send_brevo
     return send_smtp if s.smtp_host else None

@@ -22,7 +22,8 @@ def isolated_settings(monkeypatch):
     monkeypatch.setitem(Settings.model_config, "env_file", None)
     for name in ("EXTRACTION_PROVIDER", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GEMINI_MODEL", "EXTRACTION_MODEL",
                  "CHAPA_SECRET_KEY", "CHAPA_WEBHOOK_SECRET", "TELEBIRR_NUMBER", "TELEBIRR_NAME", "ADMIN_EMAILS",
-                 "SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD", "MAIL_FROM", "BREVO_API_KEY"):
+                 "SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD", "MAIL_FROM", "BREVO_API_KEY",
+                 "MAIL_RELAY_URL", "MAIL_RELAY_SECRET"):
         monkeypatch.delenv(name, raising=False)
     # Most tests are about shipments, not accounts: let them start shipments signed out.
     monkeypatch.setenv("ACCOUNTS_REQUIRED", "false")

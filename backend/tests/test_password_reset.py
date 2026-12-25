@@ -150,3 +150,36 @@ def test_brevo_falls_back_to_the_smtp_username_as_sender(monkeypatch):
     monkeypatch.setenv("SMTP_USERNAME", "owner@gmail.com")
     get_settings.cache_clear()
     assert mailer._sender() == ("ClearPath", "owner@gmail.com")
+
+
+def test_the_gmail_relay_comes_first(client, monkeypatch):
+    import httpx
+
+    from clearpath import mailer
+    from clearpath.config import get_settings
+
+    monkeypatch.setenv("MAIL_RELAY_URL", "https://script.google.com/macros/s/abc/exec")
+    monkeypatch.setenv("MAIL_RELAY_SECRET", "s3cret")
+    monkeypatch.setenv("BREVO_API_KEY", "xkeysib-test")
+    get_settings.cache_clear()
+    assert client.get("/auth/config").json()["password_reset"] is True
+    assert mailer.get_mailer() is mailer.send_relay
+
+    calls = []
+
+    def fake_post(url, json, timeout, follow_redirects):
+        calls.append((url, json, follow_redirects))
+        return httpx.Response(200, json={"ok": True, "left_today": 99})
+
+    monkeypatch.setattr(mailer.httpx, "post", fake_post)
+    mailer.send_relay("amina@example.com", "Hi", "text", "<p>html</p>")
+    url, body, follows = calls[0]
+    assert url.endswith("/exec") and follows
+    assert body["secret"] == "s3cret" and body["to"] == "amina@example.com" and body["html"] == "<p>html</p>"
+
+    monkeypatch.setattr(mailer.httpx, "post", lambda *a, **k: httpx.Response(200, json={"ok": False, "error": "wrong secret"}))
+    with pytest.raises(RuntimeError, match="wrong secret"):
+        mailer.send_relay("amina@example.com", "Hi", "text", "<p>html</p>")
+    monkeypatch.setattr(mailer.httpx, "post", lambda *a, **k: httpx.Response(200, text="<html>Sign in</html>"))
+    with pytest.raises(RuntimeError, match="did not send"):
+        mailer.send_relay("amina@example.com", "Hi", "text", "<p>html</p>")

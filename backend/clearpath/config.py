@@ -62,6 +62,8 @@ class Settings(BaseSettings):
     smtp_username: str | None = None
     smtp_password: SecretStr | None = None
     mail_from: str | None = None  # e.g. "ClearPath <you@gmail.com>"; defaults to the username
+    mail_relay_url: str | None = None  # Google Apps Script web app in your Gmail (docs/gmail-relay.gs)
+    mail_relay_secret: SecretStr | None = None
     brevo_api_key: SecretStr | None = None  # Brevo's web API: for hosts that block mail ports (Render free)
     reset_link_minutes: int = 60
 
