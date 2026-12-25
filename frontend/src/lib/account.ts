@@ -68,3 +68,8 @@ export function useAccount(): AccountState {
   }, []);
   return current;
 }
+
+/** Show a fresher copy of the signed-in user (e.g. after a payment). */
+export function updateUser(user: User): void {
+  if (state.status === "signed-in") set({ status: "signed-in", user });
+}

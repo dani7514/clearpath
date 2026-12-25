@@ -1,3 +1,4 @@
+from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -53,6 +54,18 @@ class Settings(BaseSettings):
     # Starting a shipment (or a tracking list) needs a signed-in account with an active trial or plan.
     accounts_required: bool = True
     session_days: int = 30
+
+    # Paid plans through Chapa (birr or US dollars). Off until CHAPA_SECRET_KEY is set; a CHASECK_TEST- key is
+    # test mode. The webhook needs the secret hash set in the Chapa dashboard.
+    chapa_secret_key: SecretStr | None = None
+    chapa_webhook_secret: SecretStr | None = None
+    chapa_base_url: str = "https://api.chapa.co/v1"
+    public_api_url: str = "http://localhost:8000"  # where Chapa calls back
+    web_url: str = "http://localhost:3000"  # where Chapa sends the user back
+    price_monthly_etb: Decimal = Decimal("1000")
+    price_monthly_usd: Decimal = Decimal("10")
+    price_yearly_etb: Decimal = Decimal("10000")
+    price_yearly_usd: Decimal = Decimal("100")
 
     @field_validator("database_url")
     @classmethod

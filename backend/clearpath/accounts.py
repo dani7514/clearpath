@@ -296,7 +296,7 @@ def require_active(user: User | None) -> None:
     if user is None:
         raise HTTPException(401, "Sign in or create a free account to start a shipment")
     if user_out(user).plan == "expired":
-        raise HTTPException(402, "Your free trial has ended. Choose a plan to keep creating shipments.")
+        raise HTTPException(402, "Your free trial or plan has ended. Choose a plan on your Account page to keep creating shipments.")
 
 
 def own_shipment(session: Session, shipment: Shipment, user: User | None) -> None:

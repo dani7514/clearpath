@@ -31,11 +31,11 @@ export default function AccessGate({ next, what, children }: { next: string; wha
           {ended ? <Icon.Alert className="h-7 w-7" /> : <Icon.Logo className="h-7 w-7" />}
         </span>
         <h1 className="mt-5 text-2xl font-semibold tracking-tight text-slate-900">
-          {ended ? "Your free trial has ended" : `Create your free account to ${what}`}
+          {ended ? "Your free time has ended" : `Create your free account to ${what}`}
         </h1>
         <p className="mx-auto mt-2 max-w-sm text-sm text-slate-600">
           {ended
-            ? "Paid plans, in birr through Chapa or by international card, are coming very soon. Your saved shipments stay in your account."
+            ? "Choose a plan to keep going: pay in birr (Telebirr, CBE Birr, M-Pesa) or with an international card. Your saved shipments stay in your account."
             : "Everything is free for 14 days. No card needed."}
         </p>
 
@@ -53,10 +53,10 @@ export default function AccessGate({ next, what, children }: { next: string; wha
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
           {ended ? (
             <Link
-              href="/account"
+              href="/account/#plans"
               className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800"
             >
-              See my account
+              Choose a plan
             </Link>
           ) : (
             <>

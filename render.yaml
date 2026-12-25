@@ -4,7 +4,6 @@
 # The services have fixed names so their public URLs are known in advance:
 #   API  https://clearpath-et-api.onrender.com
 #   Web  https://clearpath-et-web.onrender.com (static site: never sleeps)
-#   Old  https://clearpath-et.onrender.com (web service, sleeps; can be deleted)
 # If Render adds a suffix because a name is taken, update NEXT_PUBLIC_API_URL and CORS_ORIGINS to match.
 
 databases:
@@ -38,7 +37,16 @@ services:
       - key: GEMINI_API_KEY
         sync: false  # asked for in the Render dashboard; never committed
       - key: CORS_ORIGINS
-        value: '["https://clearpath-et-web.onrender.com","https://clearpath-et.onrender.com"]'
+        value: '["https://clearpath-et-web.onrender.com"]'
+      # Paid plans through Chapa: off until CHAPA_SECRET_KEY is set (a CHASECK_TEST- key is test mode)
+      - key: CHAPA_SECRET_KEY
+        sync: false  # asked for in the Render dashboard; never committed
+      - key: CHAPA_WEBHOOK_SECRET
+        sync: false  # the secret hash set in Chapa's dashboard webhook settings
+      - key: PUBLIC_API_URL
+        value: https://clearpath-et-api.onrender.com
+      - key: WEB_URL
+        value: https://clearpath-et-web.onrender.com
 
   - type: web
     name: clearpath-et

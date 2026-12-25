@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import PlanPicker from "@/components/PlanPicker";
 import SignInNeeded from "@/components/SignInNeeded";
 import { Badge, Button, Icon } from "@/components/ui";
 import { refreshAccount, signOut, useAccount } from "@/lib/account";
@@ -32,7 +33,7 @@ export default function AccountPanel() {
   const plan = {
     trial: { label: "Free trial", tone: "blue" as const },
     paid: { label: "Paid plan", tone: "green" as const },
-    expired: { label: "Trial ended", tone: "amber" as const },
+    expired: { label: user.paid_until ? "Plan ended" : "Trial ended", tone: "amber" as const },
   }[user.plan];
 
   return (
@@ -61,22 +62,22 @@ export default function AccountPanel() {
           </>
         )}
         {user.plan === "paid" && user.paid_until && (
-          <p className="mt-3 text-sm text-slate-600">Paid until {day(user.paid_until)}.</p>
+          <>
+            <p className="mt-3 text-3xl font-semibold text-slate-900">
+              {user.days_left} <span className="text-base font-medium text-slate-500">days left</span>
+            </p>
+            <p className="mt-1 text-sm text-slate-600">Your plan runs until {day(user.paid_until)}.</p>
+          </>
         )}
         {user.plan === "expired" && (
-          <p className="mt-3 text-sm text-slate-600">Your free trial ended on {day(user.trial_ends_at)}.</p>
+          <p className="mt-3 text-sm text-slate-600">
+            {user.paid_until ? `Your plan ended on ${day(user.paid_until)}.` : `Your free trial ended on ${day(user.trial_ends_at)}.`}{" "}
+            Choose a plan below to keep creating shipments.
+          </p>
         )}
-        <div className="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-600 ring-1 ring-inset ring-slate-200">
-          <p className="flex items-center gap-2 font-medium text-slate-900">
-            <Icon.Sparkles className="h-4 w-4 text-emerald-700" />
-            Paid plans are coming
-          </p>
-          <p className="mt-1">
-            Pay in birr with Telebirr, CBE Birr or a bank card through Chapa, or with an international card. Until then,
-            everything stays open.
-          </p>
-        </div>
       </section>
+
+      <PlanPicker user={user} />
 
       <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <h2 className="font-semibold text-slate-900">Sign-in</h2>

@@ -143,7 +143,7 @@ def test_a_shipment_needs_an_active_account(client, monkeypatch, session_factory
         session.query(User).one().trial_ends_at = datetime.now(timezone.utc) - timedelta(minutes=1)
         session.commit()
     ended = client.post("/shipments", json={}, headers=auth(token))
-    assert ended.status_code == 402 and "trial has ended" in ended.json()["detail"]
+    assert ended.status_code == 402 and "has ended" in ended.json()["detail"]
 
     with session_factory() as session:
         session.query(User).one().paid_until = datetime.now(timezone.utc) + timedelta(days=30)

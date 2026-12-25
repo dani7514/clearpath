@@ -733,3 +733,47 @@ export function getMyShipments(): Promise<MyShipment[]> {
 export function getExtraction(shipmentId: string, documentId: string): Promise<Extraction> {
   return request(`/shipments/${shipmentId}/documents/${documentId}/extraction`);
 }
+
+// --- paid plans (Chapa) ---------------------------------------------------------------------------------------
+
+export type PlanId = "monthly" | "yearly";
+export type PayCurrency = "ETB" | "USD";
+
+export interface Plan {
+  id: PlanId;
+  name: string;
+  days: number;
+  prices: Record<PayCurrency, string>;
+}
+
+export interface Plans {
+  enabled: boolean;
+  plans: Plan[];
+}
+
+export interface Payment {
+  tx_ref: string;
+  plan: PlanId;
+  currency: PayCurrency;
+  amount: string;
+  status: "pending" | "paid" | "failed" | "mismatch";
+  created_at: string;
+  paid_at: string | null;
+  user: User;
+}
+
+export function getPlans(): Promise<Plans> {
+  return request("/billing/plans");
+}
+
+export function startCheckout(plan: PlanId, currency: PayCurrency): Promise<{ tx_ref: string; checkout_url: string }> {
+  return postJson("/billing/checkout", { plan, currency });
+}
+
+export function getPayment(txRef: string): Promise<Payment> {
+  return request(`/billing/payments/${encodeURIComponent(txRef)}`);
+}
+
+export function getPayments(): Promise<Payment[]> {
+  return request("/billing/payments");
+}
