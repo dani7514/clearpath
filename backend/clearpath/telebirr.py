@@ -255,7 +255,7 @@ def my_telebirr_payments(user: UserDep, session: SessionDep):
 
 
 def admin_user(user: UserDep) -> User:
-    if user.email.lower() not in {e.strip().lower() for e in get_settings().admin_emails}:
+    if user.email.lower() not in get_settings().admin_email_set():
         raise HTTPException(403, "Only an admin can do this")
     return user
 

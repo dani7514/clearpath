@@ -49,7 +49,7 @@ services:
       - key: TELEBIRR_NAME
         sync: false  # the account holder's name as Telebirr shows it
       - key: ADMIN_EMAILS
-        sync: false  # JSON list of the accounts that approve payments, e.g. ["you@example.com"]
+        sync: false  # the email(s) that approve payments, comma-separated, e.g. you@example.com
       - key: PUBLIC_API_URL
         value: https://clearpath-et-api.onrender.com
       - key: WEB_URL

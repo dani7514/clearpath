@@ -1,3 +1,4 @@
+import re
 from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
@@ -78,7 +79,11 @@ class Settings(BaseSettings):
     telebirr_number: str | None = None
     telebirr_name: str | None = None
     telebirr_receipt_url: str = "https://transactioninfo.ethiotelecom.et/receipt"
-    admin_emails: list[str] = []
+    admin_emails: str = ""  # one email, or several separated by commas (a JSON list works too)
+
+    def admin_email_set(self) -> set[str]:
+        return {e.strip().strip('"\'').lower() for e in re.split(r"[,;\s]+", self.admin_emails.strip("[] "))
+                if "@" in e}
 
     @field_validator("database_url")
     @classmethod

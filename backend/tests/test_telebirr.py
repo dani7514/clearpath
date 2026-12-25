@@ -152,3 +152,11 @@ def test_admin_rejects(client, site):
     admin = sign_up(client, email="boss@example.com")["token"]
     assert client.post(f"/admin/telebirr/{pid}", json={"approve": False}, headers=auth(admin)).json()["status"] == "rejected"
     assert client.get("/auth/me", headers=auth(token)).json()["plan"] == "trial"
+
+
+@pytest.mark.parametrize("value", ["boss@example.com", " Boss@Example.com ", '["boss@example.com"]',
+                                   "other@example.com, boss@example.com", "'boss@example.com'"])
+def test_admin_emails_accepts_plain_and_json(monkeypatch, value):
+    monkeypatch.setenv("ADMIN_EMAILS", value)
+    get_settings.cache_clear()
+    assert "boss@example.com" in get_settings().admin_email_set()

@@ -136,7 +136,7 @@ def user_out(user: User) -> UserOut:
         id=user.id, email=user.email, name=user.name, created_at=_aware(user.created_at), plan=plan,
         trial_ends_at=trial_end, paid_until=paid_until, days_left=max(0, (end - now).days + (1 if end > now else 0)),
         has_password=user.password_hash is not None, has_google=user.google_sub is not None,
-        is_admin=user.email.lower() in {e.strip().lower() for e in get_settings().admin_emails},
+        is_admin=user.email.lower() in get_settings().admin_email_set(),
         credits=_credits(user),
     )
 
