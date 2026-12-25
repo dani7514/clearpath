@@ -678,6 +678,7 @@ export interface User {
   has_password: boolean;
   has_google: boolean;
   is_admin?: boolean;
+  credits?: number;
 }
 
 export interface AuthResult {
@@ -737,13 +738,15 @@ export function getExtraction(shipmentId: string, documentId: string): Promise<E
 
 // --- paid plans (Chapa) ---------------------------------------------------------------------------------------
 
-export type PlanId = "monthly" | "yearly";
+export type PlanId = "pack1" | "pack5" | "pack20" | "monthly" | "yearly";
 export type PayCurrency = "ETB" | "USD";
 
 export interface Plan {
   id: PlanId;
+  kind: "credits" | "plan";
   name: string;
-  days: number;
+  days: number | null;
+  credits: number | null;
   prices: Record<PayCurrency, string>;
 }
 

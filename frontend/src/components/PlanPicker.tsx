@@ -88,8 +88,10 @@ function PaymentResult({ txRef, onDone }: { txRef: string; onDone: () => void })
         </p>
         <p className="mt-0.5">
           {status === "paid" &&
-            payment?.user.paid_until &&
-            `Your ${payment.plan} plan runs until ${day(payment.user.paid_until)}.`}
+            payment &&
+            (payment.plan.startsWith("pack")
+              ? `You now have ${payment.user.credits ?? 0} shipment credits.`
+              : payment.user.paid_until && `Your ${payment.plan} plan runs until ${day(payment.user.paid_until)}.`)}
           {status === "pending" &&
             (gaveUp
               ? "If money left your account, it will show here once Chapa confirms it. Reload this page in a few minutes."
@@ -114,7 +116,7 @@ function TelebirrSteps({
   to,
   onCancel,
 }: {
-  plan: { id: PlanId; name: string };
+  plan: { id: PlanId; name: string; kind: "credits" | "plan" };
   price: string;
   to: { number: string; name: string | null };
   onCancel: () => void;
@@ -153,8 +155,10 @@ function TelebirrSteps({
           <p className="font-semibold">{ok ? "Payment confirmed. Thank you!" : "Payment received, waiting for a check"}</p>
           <p className="mt-0.5">
             {ok
-              ? result.user?.paid_until && `Your ${result.plan} plan runs until ${day(result.user.paid_until)}.`
-              : `We couldn't confirm transaction ${result.receipt_no} automatically, so we'll check it by hand, usually within a day. Your plan starts as soon as it's confirmed.`}
+              ? plan.kind === "credits"
+                ? `You now have ${result.user?.credits ?? 0} shipment credit${result.user?.credits === 1 ? "" : "s"}.`
+                : result.user?.paid_until && `Your ${result.plan} plan runs until ${day(result.user.paid_until)}.`
+              : `We couldn't confirm transaction ${result.receipt_no} automatically, so we'll check it by hand, usually within a day. You get what you paid for as soon as it's confirmed.`}
           </p>
         </div>
         <button onClick={onCancel} className="shrink-0 rounded-lg p-1 opacity-70 hover:opacity-100" aria-label="Close">
@@ -168,7 +172,7 @@ function TelebirrSteps({
     <div className="rounded-2xl bg-slate-50 p-5 ring-1 ring-inset ring-slate-200">
       <div className="flex items-start justify-between gap-3">
         <p className="font-semibold text-slate-900">
-          Pay the {plan.name.toLowerCase()} plan with Telebirr
+          {plan.kind === "credits" ? `Buy ${plan.name} with Telebirr` : `Pay the ${plan.name.toLowerCase()} plan with Telebirr`}
         </p>
         <button onClick={onCancel} className="rounded-lg p-1 text-slate-500 hover:text-slate-900" aria-label="Cancel">
           <Icon.Close className="h-4 w-4" />
@@ -290,6 +294,9 @@ export default function PlanPicker({ user }: { user: User }) {
   const methods: Method[] = plans ? [...(plans.telebirr ? ["telebirr" as const] : []), ...(plans.enabled ? ["ETB" as const, "USD" as const] : [])] : [];
   const currency: PayCurrency = method === "USD" ? "USD" : "ETB";
   const monthly = plans?.plans.find((p) => p.id === "monthly");
+  const single = plans?.plans.find((p) => p.id === "pack1");
+  const packs = plans?.plans.filter((p) => p.kind === "credits") ?? [];
+  const periods = plans?.plans.filter((p) => p.kind === "plan") ?? [];
   const chosen = plans?.plans.find((p) => p.id === telebirrPlan);
   const extendsFrom =
     user.plan === "expired" ? "starting today" : user.plan === "trial" ? "after your trial" : "after your current plan";
@@ -299,9 +306,9 @@ export default function PlanPicker({ user }: { user: User }) {
       {txRef && <PaymentResult txRef={txRef} onDone={closeResult} />}
 
       <div>
-        <h2 className="font-semibold text-slate-900">{user.plan === "paid" ? "Add more time" : "Choose a plan"}</h2>
+        <h2 className="font-semibold text-slate-900">{user.plan === "paid" ? "Add more" : "Buy credits or a plan"}</h2>
         <p className="mt-1 text-sm text-slate-600">
-          Pay once, no automatic renewal. The time is added {extendsFrom}, so you never lose days.
+          Pay once, no automatic renewal. Plan time is added {extendsFrom}, so you never lose days.
         </p>
       </div>
 
@@ -339,59 +346,104 @@ export default function PlanPicker({ user }: { user: User }) {
       )}
 
       {plans && !(chosen && method === "telebirr") && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {plans.plans.map((plan) => {
-            const price = plan.prices[currency];
-            const yearly = plan.id === "yearly";
-            const saving =
-              yearly && monthly
-                ? Math.round((1 - Number(price) / (Number(monthly.prices[currency]) * 12)) * 100)
-                : 0;
-            return (
-              <div
-                key={plan.id}
-                className={`relative flex flex-col rounded-2xl p-5 ring-1 ${
-                  yearly ? "bg-emerald-50/60 ring-2 ring-emerald-600" : "ring-slate-200"
-                }`}
-              >
-                {yearly && saving > 0 && (
-                  <span className="absolute -top-3 right-4 rounded-full bg-emerald-700 px-2.5 py-0.5 text-xs font-semibold text-white">
-                    Save {saving}%
-                  </span>
-                )}
-                <p className="text-sm font-semibold text-slate-900">{plan.name}</p>
-                <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{money(price, currency)}</p>
-                <p className="text-sm text-slate-500">for {plan.days} days</p>
-                <ul className="mt-4 flex-1 space-y-1.5 text-sm text-slate-700">
-                  {["Unlimited shipments", "Duties, taxes and permits", "PDF reports", "Live tracking"].map((f) => (
-                    <li key={f} className="flex items-center gap-2">
-                      <Icon.Check className="h-4 w-4 shrink-0 text-emerald-600" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  disabled={!method || busy !== null}
-                  onClick={() => pay(plan.id)}
-                  className={`mt-5 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
-                    yearly
-                      ? "bg-emerald-700 text-white hover:bg-emerald-800"
-                      : "text-slate-900 ring-1 ring-inset ring-slate-300 hover:bg-slate-50"
-                  }`}
-                >
-                  {busy === plan.id && (
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                  )}
-                  {busy === plan.id
-                    ? "Opening Chapa…"
-                    : method === "telebirr"
-                      ? `Pay ${money(price, currency)} with Telebirr`
-                      : `Pay ${money(price, currency)}`}
-                </button>
-              </div>
-            );
-          })}
-        </div>
+        <>
+          <div>
+            <h3 className="text-sm font-semibold text-slate-900">Pay per shipment</h3>
+            <p className="text-sm text-slate-500">
+              For a few shipments a year. One credit opens one shipment; credits don&apos;t expire.
+            </p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              {packs.map((pack) => {
+                const price = pack.prices[currency];
+                const n = pack.credits ?? 1;
+                const each = Number(price) / n;
+                const saving = single ? Math.round((1 - each / Number(single.prices[currency])) * 100) : 0;
+                return (
+                  <div key={pack.id} className="relative flex flex-col rounded-2xl p-4 ring-1 ring-slate-200">
+                    {saving > 0 && (
+                      <span className="absolute -top-2.5 right-3 rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-semibold text-white">
+                        Save {saving}%
+                      </span>
+                    )}
+                    <p className="text-sm font-semibold text-slate-900">{pack.name}</p>
+                    <p className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{money(price, currency)}</p>
+                    <p className="text-xs text-slate-500">
+                      {n > 1 ? `${money(String(Math.round(each * 100) / 100), currency)} each` : "one shipment"}
+                    </p>
+                    <button
+                      disabled={!method || busy !== null}
+                      onClick={() => pay(pack.id)}
+                      className="mt-3 inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 ring-1 ring-inset ring-slate-300 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {busy === pack.id && (
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                      )}
+                      {busy === pack.id ? "Opening Chapa…" : "Buy"}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold text-slate-900">Plans</h3>
+            <p className="text-sm text-slate-500">For agents and regular importers: unlimited shipments.</p>
+            <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              {periods.map((plan) => {
+                const price = plan.prices[currency];
+                const yearly = plan.id === "yearly";
+                const saving =
+                  yearly && monthly
+                    ? Math.round((1 - Number(price) / (Number(monthly.prices[currency]) * 12)) * 100)
+                    : 0;
+                return (
+                  <div
+                    key={plan.id}
+                    className={`relative flex flex-col rounded-2xl p-5 ring-1 ${
+                      yearly ? "bg-emerald-50/60 ring-2 ring-emerald-600" : "ring-slate-200"
+                    }`}
+                  >
+                    {yearly && saving > 0 && (
+                      <span className="absolute -top-3 right-4 rounded-full bg-emerald-700 px-2.5 py-0.5 text-xs font-semibold text-white">
+                        Save {saving}%
+                      </span>
+                    )}
+                    <p className="text-sm font-semibold text-slate-900">{plan.name}</p>
+                    <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{money(price, currency)}</p>
+                    <p className="text-sm text-slate-500">for {plan.days} days</p>
+                    <ul className="mt-4 flex-1 space-y-1.5 text-sm text-slate-700">
+                      {["Unlimited shipments", "Duties, taxes and permits", "PDF reports", "Live tracking"].map((f) => (
+                        <li key={f} className="flex items-center gap-2">
+                          <Icon.Check className="h-4 w-4 shrink-0 text-emerald-600" />
+                          {f}
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      disabled={!method || busy !== null}
+                      onClick={() => pay(plan.id)}
+                      className={`mt-5 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                        yearly
+                          ? "bg-emerald-700 text-white hover:bg-emerald-800"
+                          : "text-slate-900 ring-1 ring-inset ring-slate-300 hover:bg-slate-50"
+                      }`}
+                    >
+                      {busy === plan.id && (
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                      )}
+                      {busy === plan.id
+                        ? "Opening Chapa…"
+                        : method === "telebirr"
+                          ? `Pay ${money(price, currency)} with Telebirr`
+                          : `Pay ${money(price, currency)}`}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </>
       )}
 
       {plans && methods.length === 0 && (

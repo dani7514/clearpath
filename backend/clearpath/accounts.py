@@ -17,7 +17,7 @@ import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from clearpath.config import get_settings
 from clearpath.db import get_session
@@ -100,6 +100,7 @@ class UserOut(BaseModel):
     has_password: bool
     has_google: bool
     is_admin: bool = False
+    credits: int = 0  # shipment credits left (pay per use)
 
 
 class AuthOut(BaseModel):
@@ -136,7 +137,15 @@ def user_out(user: User) -> UserOut:
         trial_ends_at=trial_end, paid_until=paid_until, days_left=max(0, (end - now).days + (1 if end > now else 0)),
         has_password=user.password_hash is not None, has_google=user.google_sub is not None,
         is_admin=user.email.lower() in {e.strip().lower() for e in get_settings().admin_emails},
+        credits=_credits(user),
     )
+
+
+def _credits(user: User) -> int:
+    from clearpath.credits import balance
+
+    session = object_session(user)
+    return balance(session, user.id) if session is not None and user.id else 0
 
 
 # --- dependencies -----------------------------------------------------------------------------------------------
@@ -297,8 +306,10 @@ def require_active(user: User | None) -> None:
         return
     if user is None:
         raise HTTPException(401, "Sign in or create a free account to start a shipment")
-    if user_out(user).plan == "expired":
-        raise HTTPException(402, "Your free trial or plan has ended. Choose a plan on your Account page to keep creating shipments.")
+    status = user_out(user)
+    if status.plan == "expired" and status.credits <= 0:
+        raise HTTPException(402, "Your free trial or plan has ended. Buy shipment credits or choose a plan on your "
+                                 "Account page to keep creating shipments.")
 
 
 def own_shipment(session: Session, shipment: Shipment, user: User | None) -> None:

@@ -11,7 +11,7 @@ import hashlib
 import hmac
 import secrets
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from typing import Annotated, Literal
 
@@ -23,20 +23,17 @@ from sqlalchemy.orm import Session
 
 from clearpath.accounts import SessionDep, UserDep, UserOut, _aware, _now, user_out
 from clearpath.config import get_settings
+from clearpath.credits import NAMES as PLAN_NAMES
+from clearpath.credits import PACKS, PERIOD_DAYS, PRODUCTS, grant
 from clearpath.models import Payment, User
 
-PlanId = Literal["monthly", "yearly"]
+PlanId = Literal["pack1", "pack5", "pack20", "monthly", "yearly"]
 Currency = Literal["ETB", "USD"]
-PERIOD_DAYS = {"monthly": 30, "yearly": 365}
-PLAN_NAMES = {"monthly": "Monthly", "yearly": "Yearly"}
 
 
 def prices() -> dict[str, dict[str, Decimal]]:
     s = get_settings()
-    return {
-        "monthly": {"ETB": s.price_monthly_etb, "USD": s.price_monthly_usd},
-        "yearly": {"ETB": s.price_yearly_etb, "USD": s.price_yearly_usd},
-    }
+    return {p: {"ETB": getattr(s, f"price_{p}_etb"), "USD": getattr(s, f"price_{p}_usd")} for p in PRODUCTS}
 
 
 # --- Chapa ------------------------------------------------------------------------------------------------------
@@ -138,8 +135,7 @@ def settle(session: Session, payment: Payment, chapa: Chapa) -> Payment:
     if payment.status != "pending" or user is None:
         return payment
     now = _now()
-    start = max([now, _aware(user.trial_ends_at)] + ([_aware(user.paid_until)] if user.paid_until else []))
-    user.paid_until = start + timedelta(days=PERIOD_DAYS[payment.plan])
+    grant(session, user, payment.plan, f"pay:chapa:{payment.tx_ref}", now)
     payment.status = "paid"
     payment.paid_at = now
     payment.chapa_reference = found.reference
@@ -152,8 +148,10 @@ def settle(session: Session, payment: Payment, chapa: Chapa) -> Payment:
 
 class PlanOut(BaseModel):
     id: PlanId
+    kind: Literal["credits", "plan"]
     name: str
-    days: int
+    days: int | None  # plans
+    credits: int | None  # packs
     prices: dict[str, Decimal]
 
 
@@ -205,7 +203,8 @@ def plans(chapa: ChapaDep):
     s = get_settings()
     telebirr = TelebirrInfo(number=s.telebirr_number, name=s.telebirr_name) if s.telebirr_number else None
     return PlansOut(enabled=chapa is not None, telebirr=telebirr, plans=[
-        PlanOut(id=plan, name=PLAN_NAMES[plan], days=PERIOD_DAYS[plan], prices=amounts)
+        PlanOut(id=plan, kind="credits" if plan in PACKS else "plan", name=PLAN_NAMES[plan],
+                days=PERIOD_DAYS.get(plan), credits=PACKS.get(plan), prices=amounts)
         for plan, amounts in prices().items()
     ])
 
@@ -229,8 +228,8 @@ def checkout(body: CheckoutIn, user: UserDep, session: SessionDep, chapa: ChapaD
         "tx_ref": tx_ref,
         "callback_url": f"{settings.public_api_url.rstrip('/')}/billing/chapa/callback",
         "return_url": f"{settings.web_url.rstrip('/')}/account/?payment={tx_ref}",
-        "customization": {"title": "ClearPath", "description": f"ClearPath {PLAN_NAMES[body.plan]} plan"},
-        "meta": {"payment_reason": f"ClearPath {body.plan} plan"},
+        "customization": {"title": "ClearPath", "description": f"ClearPath {PLAN_NAMES[body.plan]}"},
+        "meta": {"payment_reason": f"ClearPath {PLAN_NAMES[body.plan]}"},
     }
     if first:
         request["first_name"] = first[:50]

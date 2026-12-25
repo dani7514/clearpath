@@ -66,6 +66,13 @@ class Settings(BaseSettings):
     price_monthly_usd: Decimal = Decimal("10")
     price_yearly_etb: Decimal = Decimal("10000")
     price_yearly_usd: Decimal = Decimal("100")
+    # pay per use: packs of shipment credits (one credit opens one shipment; credits don't expire)
+    price_pack1_etb: Decimal = Decimal("150")
+    price_pack1_usd: Decimal = Decimal("2")
+    price_pack5_etb: Decimal = Decimal("600")
+    price_pack5_usd: Decimal = Decimal("8")
+    price_pack20_etb: Decimal = Decimal("2000")
+    price_pack20_usd: Decimal = Decimal("25")
     # Telebirr transfers to the owner's own number: on when TELEBIRR_NUMBER is set. The name is the account
     # holder's name as Telebirr shows it. Admins (by email) approve payments the receipt check couldn't confirm.
     telebirr_number: str | None = None

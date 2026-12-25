@@ -53,8 +53,10 @@ def sign_up(client, email="amina@example.com"):
 def test_plans_are_off_without_a_key(client):
     body = client.get("/billing/plans").json()
     assert body["enabled"] is False
-    assert [p["id"] for p in body["plans"]] == ["monthly", "yearly"]
-    assert body["plans"][0]["prices"] == {"ETB": "1000", "USD": "10"}
+    assert [p["id"] for p in body["plans"]] == ["pack1", "pack5", "pack20", "monthly", "yearly"]
+    monthly = body["plans"][3]
+    assert monthly["prices"] == {"ETB": "1000", "USD": "10"} and monthly["kind"] == "plan" and monthly["days"] == 30
+    assert body["plans"][1]["kind"] == "credits" and body["plans"][1]["credits"] == 5
     token = sign_up(client)["token"]
     assert client.post("/billing/checkout", json={"plan": "monthly", "currency": "ETB"},
                        headers=auth(token)).status_code == 503

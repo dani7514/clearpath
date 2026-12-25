@@ -40,6 +40,7 @@ from clearpath.printed_codes import NOTE as PRINTED_NOTE, OTHER_NOTE, match_prin
 from clearpath.process import Process, TrackedNumber, build_process
 from clearpath.tracking import CARRIERS, KIND_LABELS, TrackingError, identify
 from clearpath.accounts import OptionalUserDep, own_shipment, require_active
+from clearpath.credits import charge_shipment, check_can_use
 from clearpath.accounts import router as accounts_router
 from clearpath.billing import router as billing_router
 from clearpath.telebirr import router as telebirr_router
@@ -529,6 +530,7 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             freight_cost=body.freight_cost, insurance_cost=body.insurance_cost,
             invoice_total=round(sum(line.total_price for line in body.line_items), 2), line_items=items,
         )
+        charge_shipment(session, shipment.id)  # one credit, unless a trial or plan runs
         document = Document(
             shipment_id=shipment.id, kind="manual", filename="Typed-in goods", content_type="application/json",
             size_bytes=0, storage_path="",
@@ -549,12 +551,14 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         document = _get_document(session, shipment_id, document_id)
         if document.kind == "manual":
             raise HTTPException(409, "This invoice was typed in: there is no file to read")
+        check_can_use(session, shipment_id)
         if saved := _saved_result(session, document):
             extraction = session.get(Extraction, document.id) or Extraction(document_id=document.id)
             extraction.model, extraction.data = saved["extraction"]["model"], saved["extraction"]["data"]
             extraction.created_at = datetime.now(timezone.utc)
             session.add(extraction)
             _adopt_printed_codes(session, document, extraction.data)
+            charge_shipment(session, shipment_id)
             session.commit()
             return extraction
         for earlier_id in _earlier_copies(session, document):
@@ -565,6 +569,7 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
                 extraction.created_at = datetime.now(timezone.utc)
                 session.add(extraction)
                 _adopt_printed_codes(session, document, extraction.data)
+                charge_shipment(session, shipment_id)
                 session.commit()
                 return extraction
         try:
@@ -580,6 +585,7 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         extraction.created_at = datetime.now(timezone.utc)
         session.add(extraction)
         _adopt_printed_codes(session, document, extraction.data)
+        charge_shipment(session, shipment_id)
         session.commit()
         return extraction
 

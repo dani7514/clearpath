@@ -22,6 +22,27 @@ export default function AccessGate({ next, what, children }: { next: string; wha
   }
 
   if (account.status === "signed-in" && account.user.plan !== "expired") return <>{children}</>;
+  if (account.status === "signed-in" && (account.user.credits ?? 0) > 0) {
+    const left = account.user.credits ?? 0;
+    return (
+      <>
+        <div className="mx-auto mt-4 flex w-full max-w-5xl items-center gap-2 px-4 text-sm text-slate-600 sm:px-6">
+          <Icon.Info className="h-4 w-4 shrink-0 text-emerald-700" />
+          <span>
+            Pay per use: a new shipment uses 1 credit once its goods are read. You have{" "}
+            <span className="font-semibold text-slate-900">
+              {left} credit{left === 1 ? "" : "s"}
+            </span>{" "}
+            left.{" "}
+            <Link href="/account/#plans" className="font-medium text-emerald-700 hover:underline">
+              Buy more
+            </Link>
+          </span>
+        </div>
+        {children}
+      </>
+    );
+  }
 
   const ended = account.status === "signed-in";
   return (
@@ -35,7 +56,7 @@ export default function AccessGate({ next, what, children }: { next: string; wha
         </h1>
         <p className="mx-auto mt-2 max-w-sm text-sm text-slate-600">
           {ended
-            ? "Choose a plan to keep going: pay in birr (Telebirr, CBE Birr, M-Pesa) or with an international card. Your saved shipments stay in your account."
+            ? "Pay per shipment, or choose a monthly or yearly plan. Pay with Telebirr. Your saved shipments stay in your account."
             : "Everything is free for 14 days. No card needed."}
         </p>
 
@@ -56,7 +77,7 @@ export default function AccessGate({ next, what, children }: { next: string; wha
               href="/account/#plans"
               className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800"
             >
-              Choose a plan
+              Buy credits or a plan
             </Link>
           ) : (
             <>

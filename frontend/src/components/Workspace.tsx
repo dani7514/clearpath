@@ -11,6 +11,7 @@ import TaxesCard, { type CostInputs } from "@/components/TaxesCard";
 import UploadStep from "@/components/UploadStep";
 import WorldDutyCard from "@/components/WorldDutyCard";
 import { money, type StepState } from "@/components/ui";
+import { refreshAccount } from "@/lib/account";
 import {
   classifyDocument,
   cleanAmount,
@@ -252,6 +253,7 @@ export default function Workspace() {
       setUploadBusy("Reading the invoice…");
       const extraction = await extractDocument(shipment.id, document.id);
       await open({ shipmentId: shipment.id, reference: shipment.reference, document, data: extraction.data, destination });
+      void refreshAccount(true); // a credit may have been used
     } catch (err) {
       setUploadError(message(err, "Upload failed."));
     } finally {
@@ -270,6 +272,7 @@ export default function Workspace() {
         { shipmentId: shipment.id, reference: shipment.reference, document, data, destination },
         destination.code === ETHIOPIA ? insuranceEtb : (data.insurance_cost?.toString() ?? ""),
       );
+      void refreshAccount(true); // a credit may have been used
     } catch (err) {
       setUploadError(message(err, "Could not save the goods."));
     } finally {

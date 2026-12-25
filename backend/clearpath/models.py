@@ -281,3 +281,16 @@ class TelebirrPayment(Base):
     paid_amount: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class CreditEntry(Base):
+    """One line of a user's shipment-credit ledger: +n for a pack bought, -1 for a shipment opened."""
+
+    __tablename__ = "credit_entries"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    delta: Mapped[int] = mapped_column(Integer)
+    reason: Mapped[str] = mapped_column(String(20))  # purchase, shipment, admin
+    ref: Mapped[str] = mapped_column(String(80), unique=True)  # pay:<id> or ship:<shipment id>
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

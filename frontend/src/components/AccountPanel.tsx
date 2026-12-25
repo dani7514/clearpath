@@ -72,10 +72,24 @@ export default function AccountPanel() {
         {user.plan === "expired" && (
           <p className="mt-3 text-sm text-slate-600">
             {user.paid_until ? `Your plan ended on ${day(user.paid_until)}.` : `Your free trial ended on ${day(user.trial_ends_at)}.`}{" "}
-            Choose a plan below to keep creating shipments.
+            Buy shipment credits or choose a plan below to keep creating shipments.
           </p>
         )}
       </section>
+
+      {(user.credits ?? 0) > 0 && (
+        <section className="flex items-center justify-between gap-3 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+          <div>
+            <h2 className="font-semibold text-slate-900">Shipment credits</h2>
+            <p className="mt-1 text-sm text-slate-600">
+              {user.plan === "expired"
+                ? "Each new shipment uses one credit. Credits don't expire."
+                : "Kept for later: they're only used when no trial or plan is running."}
+            </p>
+          </div>
+          <p className="text-3xl font-semibold text-slate-900">{user.credits}</p>
+        </section>
+      )}
 
       <PlanPicker user={user} />
 

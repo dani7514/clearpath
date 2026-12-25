@@ -21,6 +21,7 @@ from sqlalchemy.exc import IntegrityError
 
 from clearpath.accounts import SessionDep, UserDep, UserOut, _aware, _now, user_out
 from clearpath.config import get_settings
+from clearpath.credits import grant
 from clearpath.models import TelebirrPayment, User
 
 EAT = timezone(timedelta(hours=3))
@@ -162,19 +163,13 @@ def judge(receipt: Receipt, receipt_no: str, price: Decimal, now: datetime) -> t
     return "paid", "checked against the Telebirr receipt"
 
 
-PERIOD_DAYS = {"monthly": 30, "yearly": 365}
-
-
-def extend_plan(user: User, plan: str, now: datetime) -> None:
-    start = max([now, _aware(user.trial_ends_at)] + ([_aware(user.paid_until)] if user.paid_until else []))
-    user.paid_until = start + timedelta(days=PERIOD_DAYS[plan])
 
 
 # --- schemas and routes -----------------------------------------------------------------------------------------
 
 
 class TelebirrIn(BaseModel):
-    plan: Literal["monthly", "yearly"]
+    plan: Literal["pack1", "pack5", "pack20", "monthly", "yearly"]
     receipt_no: str = Field(min_length=6, max_length=40)
 
 
@@ -237,7 +232,7 @@ def pay_by_telebirr(body: TelebirrIn, user: UserDep, session: SessionDep, fetch:
         paid_amount=(receipt.settled or receipt.total) if receipt else None,
     )
     if status == "paid":
-        extend_plan(user, body.plan, now)
+        grant(session, user, body.plan, f"pay:tb:{receipt_no}", now)
         payment.decided_at = now
     session.add(payment)
     try:
@@ -289,7 +284,7 @@ def decide(payment_id: int, body: Decision, _: AdminDep, session: SessionDep):
     user = session.scalar(select(User).where(User.id == payment.user_id).with_for_update())
     now = _now()
     if body.approve:
-        extend_plan(user, payment.plan, now)
+        grant(session, user, payment.plan, f"pay:tb:{payment.receipt_no}", now)
         payment.status, payment.note = "paid", "approved by an admin"
     else:
         payment.status, payment.note = "rejected", "rejected by an admin"
