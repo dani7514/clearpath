@@ -44,6 +44,7 @@ function GoogleButton({ clientId, onCredential }: { clientId: string; onCredenti
         size: "large",
         shape: "pill",
         text: "continue_with",
+        locale: "en", // the site is in English; otherwise it follows the browser's language
         width: Math.min(box.current.offsetWidth || 360, 400),
       });
     }
@@ -55,7 +56,8 @@ function GoogleButton({ clientId, onCredential }: { clientId: string; onCredenti
     document.head.appendChild(script);
   }, [clientId]);
 
-  return <div ref={box} className="flex min-h-11 w-full justify-center" />;
+  // color-scheme light: in dark mode Google's frame would otherwise get an opaque white background
+  return <div ref={box} className="flex min-h-11 w-full justify-center [color-scheme:light]" />;
 }
 
 export default function AuthForm({ mode }: { mode: "signin" | "signup" }) {
