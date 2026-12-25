@@ -157,8 +157,14 @@ class PlanOut(BaseModel):
     prices: dict[str, Decimal]
 
 
+class TelebirrInfo(BaseModel):
+    number: str
+    name: str | None
+
+
 class PlansOut(BaseModel):
-    enabled: bool
+    enabled: bool  # Chapa (cards, birr and dollars)
+    telebirr: TelebirrInfo | None  # transfer to the owner's Telebirr number
     plans: list[PlanOut]
 
 
@@ -196,7 +202,9 @@ router = APIRouter(tags=["billing"])
 
 @router.get("/billing/plans", response_model=PlansOut)
 def plans(chapa: ChapaDep):
-    return PlansOut(enabled=chapa is not None, plans=[
+    s = get_settings()
+    telebirr = TelebirrInfo(number=s.telebirr_number, name=s.telebirr_name) if s.telebirr_number else None
+    return PlansOut(enabled=chapa is not None, telebirr=telebirr, plans=[
         PlanOut(id=plan, name=PLAN_NAMES[plan], days=PERIOD_DAYS[plan], prices=amounts)
         for plan, amounts in prices().items()
     ])

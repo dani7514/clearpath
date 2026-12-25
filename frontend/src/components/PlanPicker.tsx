@@ -7,17 +7,22 @@ import { updateUser } from "@/lib/account";
 import {
   getPayment,
   getPlans,
+  payByTelebirr,
   startCheckout,
   type PayCurrency,
   type Payment,
   type PlanId,
   type Plans,
+  type TelebirrPayment,
   type User,
 } from "@/lib/api";
 
-const METHODS: Record<PayCurrency, { label: string; hint: string }> = {
-  ETB: { label: "Birr", hint: "Telebirr, CBE Birr, M-Pesa, Ethiopian bank cards" },
-  USD: { label: "US dollars", hint: "Visa, Mastercard and other international cards" },
+type Method = "telebirr" | "ETB" | "USD";
+
+const METHODS: Record<Method, { label: string; hint: string }> = {
+  telebirr: { label: "Telebirr", hint: "Send money from your Telebirr app" },
+  ETB: { label: "Birr through Chapa", hint: "CBE Birr, M-Pesa, Ethiopian bank cards" },
+  USD: { label: "International card", hint: "Visa, Mastercard, in US dollars" },
 };
 
 function money(amount: string, currency: PayCurrency): string {
@@ -102,17 +107,158 @@ function PaymentResult({ txRef, onDone }: { txRef: string; onDone: () => void })
   );
 }
 
+/** Step-by-step Telebirr transfer: send the price, then type the transaction number from the SMS. */
+function TelebirrSteps({
+  plan,
+  price,
+  to,
+  onCancel,
+}: {
+  plan: { id: PlanId; name: string };
+  price: string;
+  to: { number: string; name: string | null };
+  onCancel: () => void;
+}) {
+  const [receipt, setReceipt] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<TelebirrPayment | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const done = await payByTelebirr(plan.id, receipt);
+      setResult(done);
+      if (done.user) updateUser(done.user);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The payment could not be checked");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (result) {
+    const ok = result.status === "paid";
+    return (
+      <div
+        className={`flex items-start gap-3 rounded-xl p-4 text-sm ring-1 ring-inset ${
+          ok ? "bg-emerald-50 text-emerald-900 ring-emerald-200" : "bg-sky-50 text-sky-900 ring-sky-200"
+        }`}
+      >
+        {ok ? <Icon.Check className="mt-0.5 h-5 w-5 shrink-0" /> : <Icon.Info className="mt-0.5 h-5 w-5 shrink-0" />}
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold">{ok ? "Payment confirmed. Thank you!" : "Payment received, waiting for a check"}</p>
+          <p className="mt-0.5">
+            {ok
+              ? result.user?.paid_until && `Your ${result.plan} plan runs until ${day(result.user.paid_until)}.`
+              : `We couldn't confirm transaction ${result.receipt_no} automatically, so we'll check it by hand, usually within a day. Your plan starts as soon as it's confirmed.`}
+          </p>
+        </div>
+        <button onClick={onCancel} className="shrink-0 rounded-lg p-1 opacity-70 hover:opacity-100" aria-label="Close">
+          <Icon.Close className="h-4 w-4" />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-2xl bg-slate-50 p-5 ring-1 ring-inset ring-slate-200">
+      <div className="flex items-start justify-between gap-3">
+        <p className="font-semibold text-slate-900">
+          Pay the {plan.name.toLowerCase()} plan with Telebirr
+        </p>
+        <button onClick={onCancel} className="rounded-lg p-1 text-slate-500 hover:text-slate-900" aria-label="Cancel">
+          <Icon.Close className="h-4 w-4" />
+        </button>
+      </div>
+      <ol className="mt-4 space-y-4 text-sm text-slate-700">
+        <li className="flex gap-3">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-xs font-semibold text-white">
+            1
+          </span>
+          <div className="min-w-0">
+            <p>
+              In the Telebirr app (or <span className="font-mono">*127#</span>), send exactly{" "}
+              <span className="font-semibold text-slate-900">{money(price, "ETB")}</span> to:
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span className="rounded-lg bg-white px-3 py-1.5 font-mono text-base font-semibold tracking-wide text-slate-900 ring-1 ring-slate-200">
+                {to.number}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(to.number);
+                  setCopied(true);
+                }}
+                className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200 hover:bg-emerald-50"
+              >
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
+            {to.name && <p className="mt-1 text-xs text-slate-500">Name shown in Telebirr: {to.name}</p>}
+          </div>
+        </li>
+        <li className="flex gap-3">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-xs font-semibold text-white">
+            2
+          </span>
+          <form onSubmit={submit} className="min-w-0 flex-1">
+            <label htmlFor="receipt" className="block">
+              Type the transaction number from the Telebirr SMS:
+            </label>
+            <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+              <input
+                id="receipt"
+                value={receipt}
+                onChange={(e) => setReceipt(e.target.value.toUpperCase())}
+                placeholder="e.g. CHQ0FJ403O"
+                autoComplete="off"
+                spellCheck={false}
+                className="min-w-0 flex-1 rounded-xl bg-white px-3 py-2.5 font-mono uppercase tracking-wide text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+              />
+              <button
+                disabled={busy || receipt.trim().length < 8}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />}
+                {busy ? "Checking…" : "Confirm payment"}
+              </button>
+            </div>
+            <p className="mt-1.5 text-xs text-slate-500">
+              It&apos;s in the SMS Telebirr sends after the transfer: &quot;Your transaction number is …&quot;.
+            </p>
+          </form>
+        </li>
+      </ol>
+      {error && (
+        <p className="mt-4 flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-inset ring-red-200">
+          <Icon.Alert className="mt-0.5 h-4 w-4 shrink-0" />
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function PlanPicker({ user }: { user: User }) {
   const [plans, setPlans] = useState<Plans | null>(null);
-  const [currency, setCurrency] = useState<PayCurrency>("ETB");
+  const [method, setMethod] = useState<Method | null>(null);
   const [busy, setBusy] = useState<PlanId | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [txRef, setTxRef] = useState<string | null>(null);
+  const [telebirrPlan, setTelebirrPlan] = useState<PlanId | null>(null);
 
   useEffect(() => {
     const ref = new URLSearchParams(window.location.search).get("payment");
     getPlans()
-      .then(setPlans)
+      .then((found) => {
+        setPlans(found);
+        setMethod(found.telebirr ? "telebirr" : found.enabled ? "ETB" : null);
+      })
       .catch(() => setError("Plans could not be loaded. Check your connection and reload."))
       .finally(() => {
         if (ref) setTxRef(ref);
@@ -125,10 +271,15 @@ export default function PlanPicker({ user }: { user: User }) {
   }
 
   async function pay(plan: PlanId) {
+    if (method === "telebirr") {
+      setTelebirrPlan(plan);
+      return;
+    }
+    if (!method) return;
     setBusy(plan);
     setError(null);
     try {
-      const { checkout_url } = await startCheckout(plan, currency);
+      const { checkout_url } = await startCheckout(plan, method);
       window.location.assign(checkout_url);
     } catch (err) {
       setError(err instanceof Error ? err.message : "The payment could not be started");
@@ -136,8 +287,12 @@ export default function PlanPicker({ user }: { user: User }) {
     }
   }
 
+  const methods: Method[] = plans ? [...(plans.telebirr ? ["telebirr" as const] : []), ...(plans.enabled ? ["ETB" as const, "USD" as const] : [])] : [];
+  const currency: PayCurrency = method === "USD" ? "USD" : "ETB";
   const monthly = plans?.plans.find((p) => p.id === "monthly");
-  const extends_ = user.plan === "expired" ? "starting today" : user.plan === "trial" ? "after your trial" : "after your current plan";
+  const chosen = plans?.plans.find((p) => p.id === telebirrPlan);
+  const extendsFrom =
+    user.plan === "expired" ? "starting today" : user.plan === "trial" ? "after your trial" : "after your current plan";
 
   return (
     <section id="plans" className="space-y-5 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
@@ -146,30 +301,44 @@ export default function PlanPicker({ user }: { user: User }) {
       <div>
         <h2 className="font-semibold text-slate-900">{user.plan === "paid" ? "Add more time" : "Choose a plan"}</h2>
         <p className="mt-1 text-sm text-slate-600">
-          Pay once, no automatic renewal. The time is added {extends_}, so you never lose days.
+          Pay once, no automatic renewal. The time is added {extendsFrom}, so you never lose days.
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1" role="radiogroup" aria-label="Pay in">
-        {(Object.keys(METHODS) as PayCurrency[]).map((c) => (
-          <button
-            key={c}
-            role="radio"
-            aria-checked={currency === c}
-            onClick={() => setCurrency(c)}
-            className={`rounded-lg px-3 py-2 text-left transition ${
-              currency === c ? "bg-white shadow-sm ring-1 ring-slate-200" : "hover:bg-white/60"
-            }`}
-          >
-            <span className="block text-sm font-semibold text-slate-900">{METHODS[c].label}</span>
-            <span className="block text-xs text-slate-500">{METHODS[c].hint}</span>
-          </button>
-        ))}
-      </div>
+      {methods.length > 1 && (
+        <div className={`grid gap-2 rounded-xl bg-slate-100 p-1 ${methods.length === 3 ? "sm:grid-cols-3" : "grid-cols-2"}`} role="radiogroup" aria-label="Pay with">
+          {methods.map((m) => (
+            <button
+              key={m}
+              role="radio"
+              aria-checked={method === m}
+              onClick={() => {
+                setMethod(m);
+                setTelebirrPlan(null);
+              }}
+              className={`rounded-lg px-3 py-2 text-left transition ${
+                method === m ? "bg-white shadow-sm ring-1 ring-slate-200" : "hover:bg-white/60"
+              }`}
+            >
+              <span className="block text-sm font-semibold text-slate-900">{METHODS[m].label}</span>
+              <span className="block text-xs text-slate-500">{METHODS[m].hint}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {!plans && !error && <div className="h-40 animate-pulse rounded-xl bg-slate-100" />}
 
-      {plans && (
+      {plans && chosen && method === "telebirr" && plans.telebirr && (
+        <TelebirrSteps
+          plan={chosen}
+          price={chosen.prices.ETB}
+          to={plans.telebirr}
+          onCancel={() => setTelebirrPlan(null)}
+        />
+      )}
+
+      {plans && !(chosen && method === "telebirr") && (
         <div className="grid gap-4 sm:grid-cols-2">
           {plans.plans.map((plan) => {
             const price = plan.prices[currency];
@@ -202,7 +371,7 @@ export default function PlanPicker({ user }: { user: User }) {
                   ))}
                 </ul>
                 <button
-                  disabled={!plans.enabled || busy !== null}
+                  disabled={!method || busy !== null}
                   onClick={() => pay(plan.id)}
                   className={`mt-5 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
                     yearly
@@ -213,7 +382,11 @@ export default function PlanPicker({ user }: { user: User }) {
                   {busy === plan.id && (
                     <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                   )}
-                  {busy === plan.id ? "Opening Chapa…" : `Pay ${money(price, currency)}`}
+                  {busy === plan.id
+                    ? "Opening Chapa…"
+                    : method === "telebirr"
+                      ? `Pay ${money(price, currency)} with Telebirr`
+                      : `Pay ${money(price, currency)}`}
                 </button>
               </div>
             );
@@ -221,7 +394,7 @@ export default function PlanPicker({ user }: { user: User }) {
         </div>
       )}
 
-      {plans && !plans.enabled && (
+      {plans && methods.length === 0 && (
         <p className="flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-sm text-slate-600 ring-1 ring-inset ring-slate-200">
           <Icon.Info className="h-4 w-4 shrink-0" />
           Payments open very soon. Your trial keeps running until then.
@@ -236,7 +409,9 @@ export default function PlanPicker({ user }: { user: User }) {
 
       <p className="flex items-center gap-2 text-xs text-slate-500">
         <Icon.Shield className="h-4 w-4 shrink-0" />
-        Payments are handled by Chapa. ClearPath never sees your card or mobile-money details.
+        {method === "telebirr"
+          ? "Each transaction number can be used once. ClearPath checks it on Ethio Telecom's official receipt."
+          : "Card payments are handled by Chapa. ClearPath never sees your card or mobile-money details."}
       </p>
     </section>
   );

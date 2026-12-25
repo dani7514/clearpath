@@ -42,6 +42,7 @@ from clearpath.tracking import CARRIERS, KIND_LABELS, TrackingError, identify
 from clearpath.accounts import OptionalUserDep, own_shipment, require_active
 from clearpath.accounts import router as accounts_router
 from clearpath.billing import router as billing_router
+from clearpath.telebirr import router as telebirr_router
 from clearpath.live_tracking import OCEAN_SCAC, PROVIDER, LiveStatus, LiveTrackingError, ShipsGoClient, stages_reached
 from clearpath.reference import load_if_empty
 from clearpath.world import (
@@ -300,6 +301,7 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
 
     app.include_router(accounts_router)
     app.include_router(billing_router)
+    app.include_router(telebirr_router)
 
     @app.get("/health")
     def health() -> dict:

@@ -43,6 +43,13 @@ services:
         sync: false  # asked for in the Render dashboard; never committed
       - key: CHAPA_WEBHOOK_SECRET
         sync: false  # the secret hash set in Chapa's dashboard webhook settings
+      # Telebirr transfers to your own number: on once TELEBIRR_NUMBER is set
+      - key: TELEBIRR_NUMBER
+        sync: false  # e.g. 0912345678; set in the Render dashboard, never committed
+      - key: TELEBIRR_NAME
+        sync: false  # the account holder's name as Telebirr shows it
+      - key: ADMIN_EMAILS
+        sync: false  # JSON list of the accounts that approve payments, e.g. ["you@example.com"]
       - key: PUBLIC_API_URL
         value: https://clearpath-et-api.onrender.com
       - key: WEB_URL

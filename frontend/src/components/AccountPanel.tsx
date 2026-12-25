@@ -102,6 +102,15 @@ export default function AccountPanel() {
           <Icon.File className="h-4 w-4" />
           My shipments
         </Link>
+        {user.is_admin && (
+          <Link
+            href="/admin"
+            className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-900 ring-1 ring-inset ring-slate-300 hover:bg-slate-50"
+          >
+            <Icon.Shield className="h-4 w-4" />
+            Payments to check
+          </Link>
+        )}
         <Button
           variant="secondary"
           loading={busy}

@@ -66,6 +66,12 @@ class Settings(BaseSettings):
     price_monthly_usd: Decimal = Decimal("10")
     price_yearly_etb: Decimal = Decimal("10000")
     price_yearly_usd: Decimal = Decimal("100")
+    # Telebirr transfers to the owner's own number: on when TELEBIRR_NUMBER is set. The name is the account
+    # holder's name as Telebirr shows it. Admins (by email) approve payments the receipt check couldn't confirm.
+    telebirr_number: str | None = None
+    telebirr_name: str | None = None
+    telebirr_receipt_url: str = "https://transactioninfo.ethiotelecom.et/receipt"
+    admin_emails: list[str] = []
 
     @field_validator("database_url")
     @classmethod

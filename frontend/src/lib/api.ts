@@ -677,6 +677,7 @@ export interface User {
   days_left: number;
   has_password: boolean;
   has_google: boolean;
+  is_admin?: boolean;
 }
 
 export interface AuthResult {
@@ -747,8 +748,39 @@ export interface Plan {
 }
 
 export interface Plans {
-  enabled: boolean;
+  enabled: boolean; // Chapa
+  telebirr: { number: string; name: string | null } | null;
   plans: Plan[];
+}
+
+export interface TelebirrPayment {
+  id: number;
+  receipt_no: string;
+  plan: PlanId;
+  amount: string;
+  status: "paid" | "review" | "rejected";
+  note: string | null;
+  payer_name: string | null;
+  paid_amount: string | null;
+  created_at: string;
+  user: User | null;
+  email: string | null;
+}
+
+export function payByTelebirr(plan: PlanId, receiptNo: string): Promise<TelebirrPayment> {
+  return postJson("/billing/telebirr", { plan, receipt_no: receiptNo });
+}
+
+export function getMyTelebirrPayments(): Promise<TelebirrPayment[]> {
+  return request("/billing/telebirr");
+}
+
+export function getAdminTelebirr(): Promise<TelebirrPayment[]> {
+  return request("/admin/telebirr");
+}
+
+export function decideTelebirr(id: number, approve: boolean): Promise<TelebirrPayment> {
+  return postJson(`/admin/telebirr/${id}`, { approve });
 }
 
 export interface Payment {

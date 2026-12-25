@@ -263,3 +263,21 @@ class Payment(Base):
     chapa_reference: Mapped[str | None] = mapped_column(String(100), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class TelebirrPayment(Base):
+    """A plan paid by Telebirr transfer, found by the transaction number from the SMS (each usable once)."""
+
+    __tablename__ = "telebirr_payments"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    receipt_no: Mapped[str] = mapped_column(String(40), unique=True, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    plan: Mapped[str] = mapped_column(String(20))
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))  # the plan price asked
+    status: Mapped[str] = mapped_column(String(20))  # paid, review, rejected
+    note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    payer_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    paid_amount: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
