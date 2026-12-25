@@ -85,6 +85,19 @@ class Settings(BaseSettings):
         return {e.strip().strip('"\'').lower() for e in re.split(r"[,;\s]+", self.admin_emails.strip("[] "))
                 if "@" in e}
 
+    @field_validator("price_monthly_etb", "price_monthly_usd", "price_yearly_etb", "price_yearly_usd",
+                     "price_pack1_etb", "price_pack1_usd", "price_pack5_etb", "price_pack5_usd",
+                     "price_pack20_etb", "price_pack20_usd", mode="before")
+    @classmethod
+    def plain_price(cls, value: object) -> object:
+        """Accept prices as people write them: "1,000 ETB", "ETB 1000", "$10", "1 000"."""
+        if isinstance(value, str):
+            cleaned = re.sub(r"(?i)etb|birr|br|usd|us\$|\$|[,\s]", "", value)
+            if not re.fullmatch(r"\d+(\.\d+)?", cleaned) or Decimal(cleaned) <= 0:
+                raise ValueError(f"write the price as a number, e.g. 1000 (got {value!r})")
+            return cleaned
+        return value
+
     @field_validator("database_url")
     @classmethod
     def use_psycopg_driver(cls, url: str) -> str:

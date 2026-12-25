@@ -186,3 +186,17 @@ def test_webhook_checks_the_signature_then_verifies(client, chapa, monkeypatch):
     chapa.answers[ref] = paid("1000")
     assert client.post("/billing/chapa/webhook", content=body, headers={"x-chapa-signature": good}).status_code == 200
     assert client.get(f"/billing/payments/{ref}", headers=auth(token)).json()["user"]["plan"] == "paid"
+
+
+@pytest.mark.parametrize("value", ["1,000 ETB", "ETB 1000", "1000", " 1 000 birr ", "1000.00"])
+def test_prices_written_like_people_write_them(monkeypatch, value):
+    monkeypatch.setenv("PRICE_MONTHLY_ETB", value)
+    get_settings.cache_clear()
+    assert get_settings().price_monthly_etb == Decimal("1000")
+
+
+def test_a_price_that_is_not_a_number_is_refused(monkeypatch):
+    monkeypatch.setenv("PRICE_MONTHLY_ETB", "free")
+    get_settings.cache_clear()
+    with pytest.raises(Exception, match="write the price as a number"):
+        get_settings()
