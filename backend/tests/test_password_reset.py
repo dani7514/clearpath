@@ -110,3 +110,43 @@ def test_short_password_and_made_up_token(client, mail):
     client.post("/auth/forgot", json={"email": "amina@example.com"})
     assert client.post("/auth/reset", json={"token": mail.token(), "password": "short"}).status_code == 422
     assert client.post("/auth/reset", json={"token": "x" * 40, "password": "new password 2"}).status_code == 400
+
+
+def test_brevo_is_used_when_its_key_is_set(client, monkeypatch):
+    import httpx
+
+    from clearpath import mailer
+    from clearpath.config import get_settings
+
+    monkeypatch.setenv("BREVO_API_KEY", "xkeysib-test")
+    monkeypatch.setenv("MAIL_FROM", "ClearPath <owner@example.com>")
+    get_settings.cache_clear()
+    assert client.get("/auth/config").json()["password_reset"] is True
+    assert mailer.get_mailer() is mailer.send_brevo
+
+    calls = []
+
+    def fake_post(url, headers, json, timeout):
+        calls.append((url, headers, json))
+        return httpx.Response(201, json={"messageId": "<1@brevo>"})
+
+    monkeypatch.setattr(mailer.httpx, "post", fake_post)
+    mailer.send_brevo("amina@example.com", "Hi", "text", "<p>html</p>")
+    url, headers, body = calls[0]
+    assert url == "https://api.brevo.com/v3/smtp/email" and headers["api-key"] == "xkeysib-test"
+    assert body["sender"] == {"name": "ClearPath", "email": "owner@example.com"}
+    assert body["to"] == [{"email": "amina@example.com"}] and body["htmlContent"] == "<p>html</p>"
+
+    monkeypatch.setattr(mailer.httpx, "post", lambda *a, **k: httpx.Response(401, text='{"message":"Key not found"}'))
+    with pytest.raises(RuntimeError, match="401"):
+        mailer.send_brevo("amina@example.com", "Hi", "text", "<p>html</p>")
+
+
+def test_brevo_falls_back_to_the_smtp_username_as_sender(monkeypatch):
+    from clearpath import mailer
+    from clearpath.config import get_settings
+
+    monkeypatch.setenv("BREVO_API_KEY", "xkeysib-test")
+    monkeypatch.setenv("SMTP_USERNAME", "owner@gmail.com")
+    get_settings.cache_clear()
+    assert mailer._sender() == ("ClearPath", "owner@gmail.com")

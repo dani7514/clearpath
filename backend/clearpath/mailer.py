@@ -1,6 +1,9 @@
-"""Sending email through any SMTP server (Gmail with an app password, Brevo, Zoho, ...). Off until SMTP_HOST is set."""
+"""Sending email: through Brevo's web API (works on hosts that block mail ports, like Render's free plan) or any
+SMTP server (Gmail with an app password, ...). Brevo is used when BREVO_API_KEY is set; off when neither is."""
 
 import smtplib
+
+import httpx
 import ssl
 from collections.abc import Callable
 from email.message import EmailMessage
@@ -41,5 +44,36 @@ def send_smtp(to: str, subject: str, text: str, html: str) -> None:
             server.send_message(message)
 
 
+def _sender() -> tuple[str, str]:
+    s = get_settings()
+    raw = (s.mail_from or s.smtp_username or "").strip()
+    if "<" in raw:
+        name, _, email = raw.partition("<")
+        return name.strip().strip('"') or "ClearPath", email.strip("> ")
+    return "ClearPath", raw
+
+
+def send_brevo(to: str, subject: str, text: str, html: str) -> None:
+    s = get_settings()
+    name, email = _sender()
+    response = httpx.post(
+        "https://api.brevo.com/v3/smtp/email",
+        headers={"api-key": s.brevo_api_key.get_secret_value(), "accept": "application/json"},
+        json={"sender": {"name": name, "email": email}, "to": [{"email": to}], "subject": subject,
+              "textContent": text, "htmlContent": html},
+        timeout=20,
+    )
+    if response.status_code >= 300:
+        raise RuntimeError(f"Brevo refused the email ({response.status_code}): {response.text[:300]}")
+
+
+def mail_ready() -> bool:
+    s = get_settings()
+    return bool((s.brevo_api_key and _sender()[1]) or s.smtp_host)
+
+
 def get_mailer() -> Mailer | None:
-    return send_smtp if get_settings().smtp_host else None
+    s = get_settings()
+    if s.brevo_api_key and _sender()[1]:
+        return send_brevo
+    return send_smtp if s.smtp_host else None

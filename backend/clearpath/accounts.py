@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session, object_session
 
 from clearpath.config import get_settings
 from clearpath.db import get_session
-from clearpath.mailer import Mailer, get_mailer
+from clearpath.mailer import Mailer, get_mailer, mail_ready
 from clearpath.models import AuthSession, PasswordReset, Shipment, ShipmentOwner, User
 
 SessionDep = Annotated[Session, Depends(get_session)]
@@ -231,7 +231,7 @@ def auth_config():
     """What the sign-in page offers: Google only when it is set up."""
     settings = get_settings()
     return AuthConfig(google_client_id=settings.google_client_id, trial_days=settings.trial_days,
-                      password_reset=bool(settings.smtp_host))
+                      password_reset=mail_ready())
 
 
 @router.post("/auth/signup", response_model=AuthOut, status_code=201)

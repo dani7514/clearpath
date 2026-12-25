@@ -62,6 +62,7 @@ class Settings(BaseSettings):
     smtp_username: str | None = None
     smtp_password: SecretStr | None = None
     mail_from: str | None = None  # e.g. "ClearPath <you@gmail.com>"; defaults to the username
+    brevo_api_key: SecretStr | None = None  # Brevo's web API: for hosts that block mail ports (Render free)
     reset_link_minutes: int = 60
 
     # Paid plans through Chapa (birr or US dollars). Off until CHAPA_SECRET_KEY is set; a CHASECK_TEST- key is

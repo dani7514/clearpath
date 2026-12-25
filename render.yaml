@@ -50,7 +50,10 @@ services:
         sync: false  # the account holder's name as Telebirr shows it
       - key: ADMIN_EMAILS
         sync: false  # the email(s) that approve payments, comma-separated, e.g. you@example.com
-      # Email for password reset links: off until SMTP_HOST is set (Gmail: smtp.gmail.com + an app password)
+      # Email for password reset links. Render's free plan blocks mail ports, so use Brevo's web API:
+      # BREVO_API_KEY plus SMTP_USERNAME (or MAIL_FROM) = the sender address verified in Brevo.
+      - key: BREVO_API_KEY
+        sync: false  # never committed
       - key: SMTP_HOST
         sync: false
       - key: SMTP_USERNAME
