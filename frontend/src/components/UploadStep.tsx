@@ -92,17 +92,6 @@ export default function UploadStep({ busy, error, demo, onFile, onManual }: Prop
         )}
       </div>
 
-      {!demo && (
-        <p className="mx-auto mt-6 flex max-w-2xl items-start gap-2 rounded-xl bg-sky-50 px-4 py-3 text-left text-sm text-sky-900 ring-1 ring-inset ring-sky-200">
-          <Icon.Info className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>
-            <span className="font-medium">Beta.</span> Invoices are read by Google Gemini&apos;s free tier, and
-            Google may use what is sent to improve its products. Don&apos;t upload documents you must keep
-            confidential: for those, choose <span className="font-medium">Type in goods</span>.
-          </span>
-        </p>
-      )}
-
       {demo && (
         <p className="mx-auto mt-6 flex max-w-2xl items-start gap-2 rounded-xl bg-amber-50 px-4 py-3 text-left text-sm text-amber-900 ring-1 ring-inset ring-amber-200">
           <Icon.Info className="mt-0.5 h-4 w-4 shrink-0" />
