@@ -65,6 +65,9 @@ services:
         sync: false
       - key: SMTP_PASSWORD
         sync: false  # an app password, never your normal password; never committed
+      # Google sign-in: the OAuth web client ID from Google Cloud (ends in .apps.googleusercontent.com)
+      - key: GOOGLE_CLIENT_ID
+        sync: false
       - key: PUBLIC_API_URL
         value: https://clearpath-et-api.onrender.com
       - key: WEB_URL
