@@ -689,6 +689,15 @@ export interface AuthResult {
 export interface AuthConfig {
   google_client_id: string | null;
   trial_days: number;
+  password_reset?: boolean;
+}
+
+export function requestPasswordReset(email: string): Promise<{ detail: string }> {
+  return postJson("/auth/forgot", { email });
+}
+
+export function resetPassword(token: string, password: string): Promise<AuthResult> {
+  return postJson("/auth/reset", { token, password });
 }
 
 export interface MyShipment {

@@ -294,3 +294,15 @@ class CreditEntry(Base):
     reason: Mapped[str] = mapped_column(String(20))  # purchase, shipment, admin
     ref: Mapped[str] = mapped_column(String(80), unique=True)  # pay:<id> or ship:<shipment id>
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class PasswordReset(Base):
+    """A one-time link to choose a new password. Only a hash of the token is kept."""
+
+    __tablename__ = "password_resets"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

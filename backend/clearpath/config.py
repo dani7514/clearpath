@@ -55,6 +55,14 @@ class Settings(BaseSettings):
     # Starting a shipment (or a tracking list) needs a signed-in account with an active trial or plan.
     accounts_required: bool = True
     session_days: int = 30
+    # Email (password reset links): any SMTP server. Gmail: smtp.gmail.com, port 587, your address and an app
+    # password. Off until SMTP_HOST is set.
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    mail_from: str | None = None  # e.g. "ClearPath <you@gmail.com>"; defaults to the username
+    reset_link_minutes: int = 60
 
     # Paid plans through Chapa (birr or US dollars). Off until CHAPA_SECRET_KEY is set; a CHASECK_TEST- key is
     # test mode. The webhook needs the secret hash set in the Chapa dashboard.

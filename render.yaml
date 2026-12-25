@@ -50,6 +50,13 @@ services:
         sync: false  # the account holder's name as Telebirr shows it
       - key: ADMIN_EMAILS
         sync: false  # the email(s) that approve payments, comma-separated, e.g. you@example.com
+      # Email for password reset links: off until SMTP_HOST is set (Gmail: smtp.gmail.com + an app password)
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false  # an app password, never your normal password; never committed
       - key: PUBLIC_API_URL
         value: https://clearpath-et-api.onrender.com
       - key: WEB_URL

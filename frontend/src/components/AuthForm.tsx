@@ -151,7 +151,14 @@ export default function AuthForm({ mode }: { mode: "signin" | "signup" }) {
             />
           </label>
           <label className="block text-sm font-medium text-slate-700">
-            Password
+            <span className="flex items-center justify-between">
+              Password
+              {!signup && config?.password_reset && (
+                <Link href="/forgot-password" className="text-xs font-medium text-emerald-700 hover:underline">
+                  Forgot password?
+                </Link>
+              )}
+            </span>
             <span className="relative block">
               <input
                 type={show ? "text" : "password"}

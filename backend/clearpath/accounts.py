@@ -14,14 +14,15 @@ from datetime import datetime, timedelta, timezone
 from typing import Annotated, Literal
 
 import httpx
-from fastapi import APIRouter, Depends, Header, HTTPException, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session, object_session
 
 from clearpath.config import get_settings
 from clearpath.db import get_session
-from clearpath.models import AuthSession, Shipment, ShipmentOwner, User
+from clearpath.mailer import Mailer, get_mailer
+from clearpath.models import AuthSession, PasswordReset, Shipment, ShipmentOwner, User
 
 SessionDep = Annotated[Session, Depends(get_session)]
 
@@ -120,6 +121,16 @@ class MyShipment(BaseModel):
 class AuthConfig(BaseModel):
     google_client_id: str | None
     trial_days: int
+    password_reset: bool = False  # email is set up, so "Forgot password?" works
+
+
+class ForgotIn(BaseModel):
+    email: str = Field(max_length=254)
+
+
+class ResetIn(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+    password: str = Field(min_length=8, max_length=200)
 
 
 def user_out(user: User) -> UserOut:
@@ -219,7 +230,8 @@ router = APIRouter(tags=["accounts"])
 def auth_config():
     """What the sign-in page offers: Google only when it is set up."""
     settings = get_settings()
-    return AuthConfig(google_client_id=settings.google_client_id, trial_days=settings.trial_days)
+    return AuthConfig(google_client_id=settings.google_client_id, trial_days=settings.trial_days,
+                      password_reset=bool(settings.smtp_host))
 
 
 @router.post("/auth/signup", response_model=AuthOut, status_code=201)
@@ -275,6 +287,77 @@ def sign_out(session: SessionDep, authorization: Annotated[str | None, Header()]
             session.delete(row)
             session.commit()
     return Response(status_code=204)
+
+
+MailerDep = Annotated[Mailer | None, Depends(get_mailer)]
+RESETS_PER_HOUR = 3
+
+
+def _reset_email(link: str, minutes: int) -> tuple[str, str, str]:
+    subject = "Reset your ClearPath password"
+    text = (f"Someone asked to reset the password of your ClearPath account.\n\n"
+            f"Choose a new password here (the link works once, for {minutes} minutes):\n{link}\n\n"
+            f"If it wasn't you, ignore this email: your password stays the same.\n\nClearPath")
+    html = f"""<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#0f172a">
+<p style="font-size:20px;font-weight:bold;color:#047857">ClearPath</p>
+<p>Someone asked to reset the password of your ClearPath account.</p>
+<p><a href="{link}" style="display:inline-block;background:#047857;color:#fff;padding:12px 20px;border-radius:10px;
+text-decoration:none;font-weight:bold">Choose a new password</a></p>
+<p style="color:#475569;font-size:13px">The link works once, for {minutes} minutes. If it wasn't you, ignore this
+email: your password stays the same.</p></div>"""
+    return subject, text, html
+
+
+@router.post("/auth/forgot", status_code=202)
+def forgot_password(body: ForgotIn, session: SessionDep, mailer: MailerDep, background: BackgroundTasks):
+    """Email a one-time link to choose a new password. The answer is the same whether or not the account exists."""
+    if mailer is None:
+        raise HTTPException(503, "Password reset by email is not set up yet")
+    answer = {"detail": "If an account exists for this email, we've sent a link to reset the password."}
+    user = session.scalar(select(User).where(User.email == body.email.strip().lower()))
+    if user is None:
+        return answer
+    now = _now()
+    recent = session.scalars(select(PasswordReset).where(
+        PasswordReset.user_id == user.id, PasswordReset.created_at > now - timedelta(hours=1))).all()
+    if len(recent) >= RESETS_PER_HOUR:
+        return answer  # quietly: no flood of emails
+    token = secrets.token_urlsafe(32)
+    minutes = get_settings().reset_link_minutes
+    session.add(PasswordReset(token_hash=_token_hash(token), user_id=user.id, expires_at=now + timedelta(minutes=minutes)))
+    session.commit()
+    link = f"{get_settings().web_url.rstrip('/')}/reset-password/?token={token}"
+    background.add_task(_send_quietly, mailer, user.email, *_reset_email(link, minutes))
+    return answer
+
+
+def _send_quietly(mailer: Mailer, to: str, subject: str, text: str, html: str) -> None:
+    import logging
+
+    try:
+        mailer(to, subject, text, html)
+    except Exception:  # noqa: BLE001 - a mail failure must not show who has an account
+        logging.getLogger(__name__).exception("Could not send the password reset email")
+
+
+@router.post("/auth/reset", response_model=AuthOut)
+def reset_password(body: ResetIn, session: SessionDep):
+    """Set a new password with the emailed link; every other device is signed out."""
+    row = session.get(PasswordReset, _token_hash(body.token))
+    if row is None or row.used_at is not None or _aware(row.expires_at) <= _now():
+        raise HTTPException(400, "This link has expired or was already used. Ask for a new one.")
+    user = session.get(User, row.user_id)
+    if user is None:
+        raise HTTPException(400, "This link has expired or was already used. Ask for a new one.")
+    user.password_hash = hash_password(body.password)
+    row.used_at = _now()
+    for other in session.scalars(select(PasswordReset).where(PasswordReset.user_id == user.id,
+                                                             PasswordReset.used_at.is_(None))):
+        other.used_at = row.used_at  # older links stop working too
+    for device in session.scalars(select(AuthSession).where(AuthSession.user_id == user.id)):
+        session.delete(device)
+    session.flush()
+    return _start_session(session, user)
 
 
 @router.get("/auth/me", response_model=UserOut)

@@ -1,0 +1,112 @@
+"""Forgot password: a one-time emailed link (with a fake mailer), no hint whether an account exists."""
+
+import re
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from clearpath.mailer import get_mailer
+
+
+class FakeMailer:
+    def __init__(self):
+        self.sent: list[tuple[str, str, str, str]] = []
+
+    def __call__(self, to, subject, text, html):
+        self.sent.append((to, subject, text, html))
+
+    def token(self, i=-1):
+        return re.search(r"token=([\w-]+)", self.sent[i][2]).group(1)
+
+
+@pytest.fixture
+def mail(client, monkeypatch):
+    monkeypatch.setenv("SMTP_HOST", "smtp.example.com")
+    from clearpath.config import get_settings
+    get_settings.cache_clear()
+    fake = FakeMailer()
+    client.app.dependency_overrides[get_mailer] = lambda: fake
+    yield fake
+    client.app.dependency_overrides.pop(get_mailer, None)
+
+
+def sign_up(client, email="amina@example.com", password="old password 1"):
+    return client.post("/auth/signup", json={"email": email, "password": password}).json()
+
+
+def test_off_without_email(client):
+    assert client.get("/auth/config").json()["password_reset"] is False
+    assert client.post("/auth/forgot", json={"email": "a@example.com"}).status_code == 503
+
+
+def test_reset_with_the_emailed_link(client, mail):
+    assert client.get("/auth/config").json()["password_reset"] is True
+    first = sign_up(client)
+    answer = client.post("/auth/forgot", json={"email": " Amina@Example.com "})
+    assert answer.status_code == 202
+    assert len(mail.sent) == 1 and mail.sent[0][0] == "amina@example.com"
+    assert "/reset-password/?token=" in mail.sent[0][2] and "Choose a new password" in mail.sent[0][3]
+
+    done = client.post("/auth/reset", json={"token": mail.token(), "password": "new password 2"})
+    assert done.status_code == 200 and done.json()["user"]["email"] == "amina@example.com"
+    assert client.get("/auth/me", headers={"Authorization": f"Bearer {first['token']}"}).status_code == 401
+    assert client.post("/auth/login", json={"email": "amina@example.com", "password": "old password 1"}).status_code == 401
+    assert client.post("/auth/login", json={"email": "amina@example.com", "password": "new password 2"}).status_code == 200
+
+    again = client.post("/auth/reset", json={"token": mail.token(), "password": "third password 3"})
+    assert again.status_code == 400 and "expired or was already used" in again.json()["detail"]
+
+
+def test_unknown_email_gets_the_same_answer_and_no_mail(client, mail):
+    sign_up(client)
+    known = client.post("/auth/forgot", json={"email": "amina@example.com"})
+    unknown = client.post("/auth/forgot", json={"email": "nobody@example.com"})
+    assert known.status_code == unknown.status_code == 202 and known.json() == unknown.json()
+    assert [m[0] for m in mail.sent] == ["amina@example.com"]
+
+
+def test_only_the_newest_link_is_needed_and_old_ones_stop_working(client, mail):
+    sign_up(client)
+    client.post("/auth/forgot", json={"email": "amina@example.com"})
+    client.post("/auth/forgot", json={"email": "amina@example.com"})
+    old, new = mail.token(0), mail.token(1)
+    assert client.post("/auth/reset", json={"token": new, "password": "new password 2"}).status_code == 200
+    assert client.post("/auth/reset", json={"token": old, "password": "other password"}).status_code == 400
+
+
+def test_expired_link(client, mail, session_factory):
+    from clearpath.models import PasswordReset
+
+    sign_up(client)
+    client.post("/auth/forgot", json={"email": "amina@example.com"})
+    with session_factory() as session:
+        session.query(PasswordReset).one().expires_at = datetime.now(timezone.utc) - timedelta(minutes=1)
+        session.commit()
+    assert client.post("/auth/reset", json={"token": mail.token(), "password": "new password 2"}).status_code == 400
+
+
+def test_at_most_three_emails_an_hour(client, mail):
+    sign_up(client)
+    for _ in range(5):
+        assert client.post("/auth/forgot", json={"email": "amina@example.com"}).status_code == 202
+    assert len(mail.sent) == 3
+
+
+def test_google_only_account_can_add_a_password(client, mail, session_factory):
+    from clearpath.models import User
+
+    sign_up(client)
+    with session_factory() as session:
+        user = session.query(User).one()
+        user.password_hash, user.google_sub = None, "google-123"
+        session.commit()
+    client.post("/auth/forgot", json={"email": "amina@example.com"})
+    done = client.post("/auth/reset", json={"token": mail.token(), "password": "new password 2"}).json()
+    assert done["user"]["has_password"] and done["user"]["has_google"]
+
+
+def test_short_password_and_made_up_token(client, mail):
+    sign_up(client)
+    client.post("/auth/forgot", json={"email": "amina@example.com"})
+    assert client.post("/auth/reset", json={"token": mail.token(), "password": "short"}).status_code == 422
+    assert client.post("/auth/reset", json={"token": "x" * 40, "password": "new password 2"}).status_code == 400
