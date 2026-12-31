@@ -106,13 +106,17 @@ class EstimateRequest(BaseModel):
     items: list[EstimateItem]
     incoterm: str | None = None
     freight: Decimal = Field(default=Decimal(0), ge=0)
+    internal_freight: Decimal = Field(default=Decimal(0), ge=0)
+    other_costs: Decimal = Field(default=Decimal(0), ge=0)
     insurance: Decimal = Field(default=Decimal(0), ge=0, description="Birr")
 
 
 class DocumentEstimateRequest(BaseModel):
     """Values to use instead of what was extracted or classified (all optional)."""
 
-    freight: Decimal | None = Field(default=None, ge=0)
+    freight: Decimal | None = Field(default=None, ge=0, description="External freight")
+    internal_freight: Decimal | None = Field(default=None, ge=0, description="In the invoice currency")
+    other_costs: Decimal | None = Field(default=None, ge=0, description="In the invoice currency")
     insurance: Decimal | None = Field(default=None, ge=0, description="Birr; empty: the invoice's, converted")
     incoterm: str | None = None
     hs_codes: dict[int, str] = Field(default_factory=dict, description="Line index -> HS code")

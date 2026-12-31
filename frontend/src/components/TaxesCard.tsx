@@ -7,7 +7,9 @@ import { Button, Card, cx, ErrorNote, formatCode, Icon, money, amount, StepHeade
 import { cleanAmount, type Estimate } from "@/lib/api";
 
 export interface CostInputs {
-  freight: string;
+  freight: string; // external freight
+  internalFreight: string;
+  otherCosts: string;
   insurance: string;
   incoterm: string;
 }
@@ -34,15 +36,15 @@ interface Props {
   onRecalculate: () => void;
 }
 
-/** The eCMS valuation note: freight in the invoice currency, local costs in birr, all with two decimals. */
+/** The eCMS valuation note: freight and other costs in the invoice currency, insurance in birr, two decimals. */
 function ValuationNoteTable({ estimate }: { estimate: Estimate }) {
   const note = estimate.valuation;
   const rows: [string, string, string][] = [
     ["Invoice value", note.invoice_value, estimate.currency],
     ["External freight", note.external_freight, estimate.currency],
-    ["Internal freight", note.internal_freight, "ETB"],
+    ["Internal freight", note.internal_freight, estimate.currency],
     ["Insurance", note.insurance, "ETB"],
-    ["Other costs", note.other_costs, "ETB"],
+    ["Other costs", note.other_costs, estimate.currency],
   ];
   return (
     <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
@@ -72,6 +74,8 @@ export default function TaxesCard({ state, currency, inputs, onInputs, estimate,
   const stale =
     estimate !== null &&
     (Number(estimate.freight) !== Number(cleanAmount(inputs.freight) ?? 0) ||
+      Number(estimate.internal_freight ?? 0) !== Number(cleanAmount(inputs.internalFreight) ?? 0) ||
+      Number(estimate.other_costs ?? 0) !== Number(cleanAmount(inputs.otherCosts) ?? 0) ||
       (cleanAmount(inputs.insurance) !== undefined && Number(estimate.insurance) !== Number(cleanAmount(inputs.insurance))) ||
       (estimate.incoterm ?? "") !== inputs.incoterm.toUpperCase());
 
@@ -90,16 +94,26 @@ export default function TaxesCard({ state, currency, inputs, onInputs, estimate,
 
       {!blocked && (
         <div className="px-5 py-4 sm:px-6">
-          <div className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_8rem_auto]">
+          <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_7rem_auto]">
             <label className="grid gap-1">
-              <span className="text-xs font-medium text-slate-500">Freight ({currency})</span>
+              <span className="text-xs font-medium text-slate-500">External freight ({currency})</span>
               <input className={input} inputMode="decimal" value={inputs.freight} placeholder="0"
                 onChange={(e) => onInputs({ ...inputs, freight: e.target.value })} />
+            </label>
+            <label className="grid gap-1">
+              <span className="text-xs font-medium text-slate-500">Internal freight ({currency})</span>
+              <input className={input} inputMode="decimal" value={inputs.internalFreight} placeholder="0"
+                onChange={(e) => onInputs({ ...inputs, internalFreight: e.target.value })} />
             </label>
             <label className="grid gap-1">
               <span className="text-xs font-medium text-slate-500">Insurance (ETB)</span>
               <input className={input} inputMode="decimal" value={inputs.insurance} placeholder="0"
                 onChange={(e) => onInputs({ ...inputs, insurance: e.target.value })} />
+            </label>
+            <label className="grid gap-1">
+              <span className="text-xs font-medium text-slate-500">Other costs ({currency})</span>
+              <input className={input} inputMode="decimal" value={inputs.otherCosts} placeholder="0"
+                onChange={(e) => onInputs({ ...inputs, otherCosts: e.target.value })} />
             </label>
             <label className="grid gap-1">
               <span className="text-xs font-medium text-slate-500">Incoterm</span>
@@ -112,6 +126,11 @@ export default function TaxesCard({ state, currency, inputs, onInputs, estimate,
           </div>
           {stale && <p className="mt-2 text-xs text-amber-700">Values changed: recalculate to update the estimate.</p>}
           <CostHelp incoterm={inputs.incoterm} className="mt-3" />
+          <p className="mt-2 text-xs text-slate-500">
+            Internal freight: transport from the port of entry (e.g. Djibouti) to the customs station in Ethiopia.
+            Other costs: anything else the buyer pays for the goods to arrive, such as loading, handling or buying
+            commission. Leave them empty if there are none.
+          </p>
           {error && (
             <div className="mt-3">
               <ErrorNote>{error}</ErrorNote>
@@ -192,7 +211,9 @@ export default function TaxesCard({ state, currency, inputs, onInputs, estimate,
                           <td colSpan={TAX_ORDER.length + 3} className="px-5 pb-4 sm:px-6">
                             <div className="rounded-xl bg-slate-50 p-4 text-xs ring-1 ring-inset ring-slate-200">
                               <p className="text-slate-600">
-                                CIF = ({amount(line.value)} + freight {amount(line.freight_share)}) {estimate.currency} ×{" "}
+                                CIF = ({amount(line.value)} + freight {amount(line.freight_share)}
+                                {Number(line.internal_freight_share) > 0 ? ` + internal freight ${amount(line.internal_freight_share)}` : ""}
+                                {Number(line.other_costs_share) > 0 ? ` + other costs ${amount(line.other_costs_share)}` : ""}) {estimate.currency} ×{" "}
                                 {Number(estimate.exchange_rate).toFixed(4)} + insurance {money(line.insurance_share)} ETB ={" "}
                                 <span className="font-medium text-slate-900">{money(line.cif_etb)} ETB</span>
                               </p>
