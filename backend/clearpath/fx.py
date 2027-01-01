@@ -1,8 +1,8 @@
 """Exchange rates, checked when an estimate is made.
 
-* Ethiopia: the customs rate the Ethiopian Single Window publishes for the day (the one customs uses). The
-  first estimate of the day downloads it; when the site cannot be reached, the latest stored day is used and
-  its date is shown on the estimate.
+* Ethiopia: the customs rate the Ethiopian Single Window publishes (the one customs uses). Every estimate
+  checks it again, at most every RECHECK_SECONDS, so a rate changed during the day is picked up; when the
+  site cannot be reached, the latest stored rate is used and the estimate says so.
 * Other countries: the day's market rate from ExchangeRate-API's open feed (no key, updated daily), to show
   the duty and VAT in the local currency. Customs offices use their own official rate, so this is a guide.
 """
@@ -30,7 +30,8 @@ log = logging.getLogger(__name__)
 EAT = ZoneInfo("Africa/Addis_Ababa")
 MARKET_URL = "https://open.er-api.com/v6/latest/USD"
 MARKET_SOURCE = "ExchangeRate-API (exchangerate-api.com), market rate"
-RETRY_AFTER_SECONDS = 600  # a failed download is not retried for every estimate
+RETRY_AFTER_SECONDS = 120  # a failed download is not retried for every estimate
+RECHECK_SECONDS = 600  # a good download is trusted for this long, then checked again
 MARKET_MAX_AGE_SECONDS = 3 * 3600
 
 
@@ -57,16 +58,19 @@ class RateSources:
     market: Callable[[], MarketRates | None] | None
 
 
-_tried: dict[date, float] = {}
+_tried: dict[date, float] = {}  # day -> when the last download was tried
+_checked: dict[date, float] = {}  # day -> when the last download succeeded
 
 
 def refresh_customs_rates(session: Session, fetch: Callable[[date], list[EswRate]] | None,
                           today: date | None = None) -> None:
-    """Store the day's Ethiopian customs rates if they are not stored yet."""
+    """Download the current Ethiopian customs rates and store them for the day, replacing an earlier copy.
+    Skipped when they were downloaded less than RECHECK_SECONDS ago, or a failed try was very recent."""
     today = today or ethiopian_today()
     if fetch is None:
         return
-    if session.scalars(select(ExchangeRate).where(ExchangeRate.rate_date == today).limit(1)).first():
+    checked = _checked.get(today)
+    if checked is not None and time.monotonic() - checked < RECHECK_SECONDS:
         return
     last = _tried.get(today)
     if last is not None and time.monotonic() - last < RETRY_AFTER_SECONDS:
@@ -85,6 +89,15 @@ def refresh_customs_rates(session: Session, fetch: Callable[[date], list[EswRate
         session.merge(ExchangeRate(rate_date=today, currency=row.currency, name=row.name,
                                    rate_etb=row.rate_etb, per_units=row.per_units or 1))
     session.commit()
+    if seen:
+        _checked[today] = time.monotonic()
+
+
+def rate_is_current(rate_date: date, today: date | None = None) -> bool:
+    """The rate was downloaded from the Single Window today, within the last hour."""
+    today = today or ethiopian_today()
+    checked = _checked.get(today)
+    return rate_date == today and checked is not None and time.monotonic() - checked < 3600
 
 
 def esw_fetch(on: date) -> list[EswRate]:

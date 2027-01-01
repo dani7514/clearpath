@@ -34,7 +34,7 @@ from clearpath.extraction import (
     LineItem,
     ProviderError,
 )
-from clearpath.fx import MARKET_SOURCE, RateSources, ethiopian_today, live_sources, refresh_customs_rates
+from clearpath.fx import MARKET_SOURCE, RateSources, ethiopian_today, live_sources, rate_is_current, refresh_customs_rates
 from clearpath.knowledge import get_knowledge
 from clearpath.printed_codes import NOTE as PRINTED_NOTE, OTHER_NOTE, match_printed_code, other_line
 from clearpath.process import Process, TrackedNumber, build_process
@@ -836,9 +836,13 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
     def _estimate(session: Session, currency: str, items: list[EstimateItem], **kwargs) -> Estimate:
         rate, rate_date = _exchange_rate(session, currency)
         try:
-            return estimate(items, _rates_lookup(session), currency, rate, rate_date=rate_date, **kwargs)
+            result = estimate(items, _rates_lookup(session), currency, rate, rate_date=rate_date, **kwargs)
         except EstimateError as error:
             raise HTTPException(422, str(error)) from error
+        if rate_date and rate_sources() and not rate_is_current(date.fromisoformat(rate_date)):
+            result.warnings.insert(0, f"The Single Window could not be reached just now, so the customs exchange "
+                                      f"rate of {rate_date} was used. Recalculate in a few minutes for the current rate.")
+        return result
 
     @app.post("/estimate", response_model=Estimate)
     def estimate_items(body: EstimateRequest, session: SessionDep):
