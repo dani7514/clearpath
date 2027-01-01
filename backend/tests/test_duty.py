@@ -16,23 +16,23 @@ def amounts(taxes):
 
 
 def test_line_with_excise_and_surtax():
-    # CIF 1,000: duty 350; excise (1,350) x 100% = 1,350; VAT (2,700) x 15% = 405;
-    # surtax (3,105) x 10% = 310.50; withholding 30; no levy because surtax applies.
+    # Receipt order. CIF 1,000: duty 350; excise (1,350) x 100% = 1,350; surtax (2,700) x 10% = 270;
+    # VAT (2,970) x 15% = 445.50; withholding 30; no levy because surtax applies.
     assert amounts(line_taxes(D("1000"), LIPSTICK)) == {
-        "duty": D("350.00"), "excise": D("1350.00"), "vat": D("405.00"),
-        "surtax": D("310.50"), "withholding": D("30.00"),
+        "duty": D("350.00"), "excise": D("1350.00"), "vat": D("445.50"),
+        "surtax": D("270.00"), "withholding": D("30.00"),
     }
 
 
 def test_line_without_surtax_pays_social_welfare_levy():
-    # CIF 1,000: duty 150; excise 0; VAT (1,150) x 15% = 172.50; surtax 0; withholding 30; levy 30.
+    # CIF 1,000: duty 150; excise 0; surtax 0; levy 30; VAT (1,180) x 15% = 177; withholding 30.
     taxes = line_taxes(D("1000"), PHONE)
     assert amounts(taxes) == {
-        "duty": D("150.00"), "excise": D("0.00"), "vat": D("172.50"),
+        "duty": D("150.00"), "excise": D("0.00"), "vat": D("177.00"),
         "surtax": D("0.00"), "withholding": D("30.00"), "social_welfare_levy": D("30.00"),
     }
     vat = next(t for t in taxes if t.code == "vat")
-    assert vat.base == D("1150.00") and vat.formula == "CIF + duty + excise"
+    assert vat.base == D("1180.00") and vat.formula == "CIF + duty + excise + social welfare levy"
 
 
 def test_taxes_round_half_up_to_the_cent():
@@ -61,15 +61,15 @@ def test_full_estimate_converts_allocates_and_totals():
     assert (lipstick.cif_etb, phone.cif_etb) == (D("1100.00"), D("2200.00"))
     assert lipstick.hs_code == "33041000"
 
-    # Lipstick: 385 + 1,485 + 445.50 + 341.55 = 2,657.05 final; withholding 33.
+    # Lipstick: 385 + 1,485 + surtax 297 + VAT (3,267) 490.05 = 2,657.05 final; withholding 33.
     assert lipstick.final_taxes == D("2657.05") and lipstick.withholding == D("33.00")
-    # Phone: 330 + 0 + 379.50 + 0 + levy 66 = 775.50 final; withholding 66.
-    assert phone.final_taxes == D("775.50") and phone.withholding == D("66.00")
+    # Phone: 330 + 0 + levy 66 + VAT (2,596) 389.40 = 785.40 final; withholding 66.
+    assert phone.final_taxes == D("785.40") and phone.withholding == D("66.00")
 
     assert result.cif_foreign == D("33") and result.cif_etb == D("3300.00")
-    assert result.final_taxes == D("3432.55")
+    assert result.final_taxes == D("3442.45")
     assert result.withholding == D("99.00")
-    assert result.total_payable == D("3531.55")
+    assert result.total_payable == D("3541.45")
     totals = {t.code: t.amount for t in result.totals}
     assert totals["duty"] == D("715.00") and totals["social_welfare_levy"] == D("66.00")
     assert result.currency == "USD"
@@ -150,9 +150,9 @@ def test_estimate_endpoint(client):
     )
     assert response.status_code == 200
     body = response.json()
-    # CIF 16,307: duty 2,446.05; VAT (18,753.05) x 15% = 2,812.96 (2,812.9575 rounded); levy 489.21; WHT 489.21
+    # CIF 16,307: duty 2,446.05; levy 489.21; VAT (19,242.26) x 15% = 2,886.34 (2,886.339 rounded); WHT 489.21
     assert D(body["cif_etb"]) == D("16307.00")
-    assert D(body["final_taxes"]) == D("2446.05") + D("2812.96") + D("489.21")
+    assert D(body["final_taxes"]) == D("2446.05") + D("2886.34") + D("489.21")
     assert D(body["withholding"]) == D("489.21")
     assert body["rate_date"] == "2026-12-03"
 
@@ -169,7 +169,7 @@ def test_estimate_in_birr_needs_no_exchange_rate(client):
     response = client.post(
         "/estimate", json={"currency": "ETB", "items": [{"description": "Phone", "hs_code": "85171390", "value": "1000"}]}
     )
-    assert D(response.json()["final_taxes"]) == D("150") + D("172.50") + D("30")
+    assert D(response.json()["final_taxes"]) == D("150") + D("177") + D("30")
 
 
 def test_estimate_document_uses_classifications_and_overrides(client, knowledge_for_api):
@@ -196,3 +196,11 @@ def test_estimate_document_uses_classifications_and_overrides(client, knowledge_
     # Values 1,500 and 600 USD; freight 21 shared 15 : 6.
     assert [D(line["freight_share"]) for line in body["lines"]] == [D("15.00"), D("6.00")]
     assert D(body["cif_foreign"]) == D("2121")
+
+
+def test_order_matches_the_customs_receipt():
+    """A real eCMS receipt: VAT / 15% = CIF + duty + excise + surtax + social welfare levy."""
+    codes = [t.code for t in line_taxes(D("1000"), PHONE)]
+    assert codes == ["duty", "excise", "surtax", "social_welfare_levy", "vat", "withholding"]
+    duty, cif_total, surtax, levy, vat = D("837739.65"), D("4636475"), D("96031.20"), D("117753.99"), D("853199.95")
+    assert abs((cif_total + duty + surtax + levy) * D("0.15") - vat) < D("0.10")

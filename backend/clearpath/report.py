@@ -477,18 +477,18 @@ def _ethiopian_estimate(pdf: Report, estimate: Estimate | None, estimate_error: 
 
     pdf.ln(2)
     pdf.subheading("By line (ETB)")
-    line_rows = [["#", "HS code", "CIF", "Duty", "Excise", "VAT", "Surtax", "Levy", "WHT", "Total"]]
+    line_rows = [["#", "HS code", "CIF", "Duty", "Excise", "Surtax", "Levy", "VAT", "WHT", "Total"]]
     for line in estimate.lines:
         by_code = {t.code: t.amount for t in line.taxes}
         line_rows.append([
             str(line.index + 1), code(line.hs_code), birr(line.cif_etb),
             *(birr(by_code.get(c, Decimal(0))) for c in
-              ("duty", "excise", "vat", "surtax", "social_welfare_levy", "withholding")),
+              ("duty", "excise", "surtax", "social_welfare_levy", "vat", "withholding")),
             birr(line.total_payable),
         ])
     sums = {t.code: t.amount for t in estimate.totals}
     line_rows.append(["", "Total", birr(estimate.cif_etb), *(birr(sums.get(c, Decimal(0))) for c in
-                     ("duty", "excise", "vat", "surtax", "social_welfare_levy", "withholding")),
+                     ("duty", "excise", "surtax", "social_welfare_levy", "vat", "withholding")),
                       birr(estimate.total_payable)])
     pdf.grid(line_rows, widths=(7, 18, 21, 19, 19, 19, 19, 17, 17, 24), right_columns=tuple(range(2, 10)),
              total_rows=1, size=7.5)

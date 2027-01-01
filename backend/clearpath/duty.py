@@ -29,10 +29,10 @@ TaxCode = Literal["duty", "excise", "vat", "surtax", "withholding", "social_welf
 TAX_NAMES: dict[TaxCode, str] = {
     "duty": "Customs duty",
     "excise": "Excise tax",
-    "vat": "VAT",
     "surtax": "Surtax",
-    "withholding": "Withholding tax (advance income tax)",
     "social_welfare_levy": "Social welfare levy",
+    "vat": "VAT",
+    "withholding": "Withholding tax (advance income tax)",
 }
 
 # What the invoice price already includes, by Incoterm 2020.
@@ -138,7 +138,8 @@ ASSUMPTIONS = [
     "Customs value (CIF) = (invoice value + external freight + internal freight + other costs) converted at the "
     "customs exchange rate, plus insurance in birr.",
     "Freight, other costs and insurance are shared between lines in proportion to their value.",
-    "Excise base = CIF + duty; VAT base = CIF + duty + excise; surtax base = CIF + duty + excise + VAT.",
+    "Excise base = CIF + duty; surtax base = CIF + duty + excise; VAT base = CIF + duty + excise + surtax + social "
+    "welfare levy, in the order of the customs receipt.",
     "Withholding tax is 3% of CIF and can be credited against the importer's income tax.",
     "The 3% social welfare levy applies only to lines without surtax; its exemption lists are not modelled.",
     "Each tax is rounded to the cent. Scanning or service fees and specific (per-unit) excise are not included.",
@@ -186,15 +187,18 @@ def line_taxes(cif: Decimal, rates: Rates) -> list[Tax]:
         return Tax(code=code, name=TAX_NAMES[code], rate=rate, base=money(base),
                    amount=money(base * rate / 100), formula=formula)
 
+    # The order of the customs receipt: duty, excise, surtax, social welfare levy, then VAT on all of them.
     duty = tax("duty", pct(rates.duty), cif, "CIF")
     excise = tax("excise", pct(rates.excise), cif + duty.amount, "CIF + duty")
-    vat = tax("vat", pct(rates.vat), cif + duty.amount + excise.amount, "CIF + duty + excise")
-    surtax = tax("surtax", pct(rates.surtax), cif + duty.amount + excise.amount + vat.amount,
-                 "CIF + duty + excise + VAT")
-    withholding = tax("withholding", pct(rates.withholding), cif, "CIF")
-    taxes = [duty, excise, vat, surtax, withholding]
+    surtax = tax("surtax", pct(rates.surtax), cif + duty.amount + excise.amount, "CIF + duty + excise")
+    levy = None
     if pct(rates.surtax) == 0:
-        taxes.append(tax("social_welfare_levy", SOCIAL_WELFARE_LEVY_RATE, cif, "CIF (no surtax on this line)"))
+        levy = tax("social_welfare_levy", SOCIAL_WELFARE_LEVY_RATE, cif, "CIF (no surtax on this line)")
+    vat_base = cif + duty.amount + excise.amount + surtax.amount + (levy.amount if levy else 0)
+    vat = tax("vat", pct(rates.vat), vat_base,
+              "CIF + duty + excise + " + ("social welfare levy" if levy else "surtax"))
+    withholding = tax("withholding", pct(rates.withholding), cif, "CIF")
+    taxes = [duty, excise, surtax] + ([levy] if levy else []) + [vat, withholding]
     return taxes
 
 

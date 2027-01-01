@@ -14,7 +14,7 @@ export interface CostInputs {
   incoterm: string;
 }
 
-const TAX_ORDER = ["duty", "excise", "vat", "surtax", "social_welfare_levy", "withholding"] as const;
+const TAX_ORDER = ["duty", "excise", "surtax", "social_welfare_levy", "vat", "withholding"] as const;
 const SHORT: Record<string, string> = {
   duty: "Duty",
   excise: "Excise",
