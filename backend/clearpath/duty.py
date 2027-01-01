@@ -80,6 +80,7 @@ class LineEstimate(BaseModel):
     freight_share: Decimal
     internal_freight_share: Decimal = Decimal(0)
     other_costs_share: Decimal = Decimal(0)
+    deductions_share: Decimal = Decimal(0)
     insurance_share: Decimal = Field(description="Birr")
     cif_foreign: Decimal = Field(description="Value + external and internal freight + other costs, in the invoice "
                                  "currency (insurance is in birr)")
@@ -105,6 +106,9 @@ class ValuationNote(BaseModel):
     internal_freight: Decimal = Field(description="In the invoice currency")
     insurance: Decimal = Field(description="Birr")
     other_costs: Decimal = Field(description="In the invoice currency")
+    deductions: Decimal = Field(default=Decimal(0), description="In the invoice currency, taken off the value")
+    total_costs: Decimal = Field(default=Decimal(0), description="Birr: freight, insurance and other costs "
+                                 "less deductions, as the eCMS 'Total Costs'")
     customs_value: Decimal = Field(description="Birr")
 
 
@@ -117,6 +121,7 @@ class Estimate(BaseModel):
     freight: Decimal = Field(description="External freight, in the invoice currency")
     internal_freight: Decimal = Decimal(0)
     other_costs: Decimal = Decimal(0)
+    deductions: Decimal = Decimal(0)
     insurance: Decimal
     cif_foreign: Decimal
     cif_etb: Decimal
@@ -213,6 +218,7 @@ def estimate(
     insurance_foreign: Decimal = Decimal(0),
     internal_freight: Decimal = Decimal(0),
     other_costs: Decimal = Decimal(0),
+    deductions: Decimal = Decimal(0),
     incoterm: str | None = None,
     rate_date: str | None = None,
 ) -> Estimate:
@@ -224,8 +230,8 @@ def estimate(
         raise EstimateError("There are no line items to estimate.")
     if exchange_rate <= 0:
         raise EstimateError("The exchange rate must be positive.")
-    if min(freight, insurance, insurance_foreign, internal_freight, other_costs) < 0:
-        raise EstimateError("Freight, insurance and other costs cannot be negative.")
+    if min(freight, insurance, insurance_foreign, internal_freight, other_costs, deductions) < 0:
+        raise EstimateError("Freight, insurance, other costs and deductions cannot be negative.")
     insurance = money(insurance + insurance_foreign * exchange_rate)
 
     resolved: list[tuple[EstimateItem, Rates]] = []
@@ -247,12 +253,14 @@ def estimate(
     insurance_shares = allocate(insurance, values)
     internal_shares = allocate(internal_freight, values)
     other_shares = allocate(other_costs, values)
+    deduction_shares = allocate(deductions, values)
+    if deductions > sum(values, Decimal(0)) + freight + internal_freight + other_costs:
+        raise EstimateError("Deductions cannot be more than the invoice value and costs.")
 
     lines: list[LineEstimate] = []
-    for index, ((item, rates), freight_share, insurance_share, internal_share, other_share) in enumerate(
-        zip(resolved, freight_shares, insurance_shares, internal_shares, other_shares)
-    ):
-        cif_foreign = item.value + freight_share + internal_share + other_share
+    for index, ((item, rates), freight_share, insurance_share, internal_share, other_share, deduction_share) in \
+            enumerate(zip(resolved, freight_shares, insurance_shares, internal_shares, other_shares, deduction_shares)):
+        cif_foreign = item.value + freight_share + internal_share + other_share - deduction_share
         cif_etb = money(cif_foreign * exchange_rate) + insurance_share
         taxes = line_taxes(cif_etb, rates)
         withholding = sum((t.amount for t in taxes if t.code == "withholding"), Decimal(0))
@@ -261,6 +269,7 @@ def estimate(
             LineEstimate(
                 index=index, description=item.description, hs_code=item.hs_code, value=item.value,
                 freight_share=freight_share, internal_freight_share=internal_share, other_costs_share=other_share,
+                deductions_share=deduction_share,
                 insurance_share=insurance_share, cif_foreign=cif_foreign,
                 cif_etb=cif_etb, taxes=taxes, final_taxes=final, withholding=withholding,
                 total_payable=final + withholding,
@@ -286,12 +295,15 @@ def estimate(
         freight=freight,
         internal_freight=internal_freight,
         other_costs=other_costs,
+        deductions=deductions,
         insurance=insurance,
-        cif_foreign=goods_value + freight + internal_freight + other_costs,
+        cif_foreign=goods_value + freight + internal_freight + other_costs - deductions,
         cif_etb=cif_etb,
         valuation=ValuationNote(
             invoice_value=money(goods_value), external_freight=money(freight), internal_freight=money(internal_freight),
-            insurance=insurance, other_costs=money(other_costs), customs_value=cif_etb,
+            insurance=insurance, other_costs=money(other_costs), deductions=money(deductions),
+            total_costs=money((freight + internal_freight + other_costs - deductions) * exchange_rate) + insurance,
+            customs_value=cif_etb,
         ),
         lines=lines,
         totals=totals,

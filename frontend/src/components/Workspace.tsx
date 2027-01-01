@@ -67,6 +67,7 @@ function toInputs(data: InvoiceData, insuranceEtb = ""): CostInputs {
     freight: data.freight_cost?.toString() ?? "",
     internalFreight: "",
     otherCosts: "",
+    deductions: "",
     // Insurance is typed in birr. Left empty, the estimate uses any amount printed on the invoice, converted.
     insurance: insuranceEtb,
     incoterm: data.incoterm ?? "",
@@ -78,6 +79,7 @@ function toOptions(inputs: CostInputs) {
     freight: cleanAmount(inputs.freight) ?? "0",
     internal_freight: cleanAmount(inputs.internalFreight),
     other_costs: cleanAmount(inputs.otherCosts),
+    deductions: cleanAmount(inputs.deductions),
     insurance: cleanAmount(inputs.insurance),
     incoterm: inputs.incoterm.trim() || undefined,
   };
@@ -142,7 +144,7 @@ export default function Workspace() {
   const [elapsed, setElapsed] = useState(0);
   const [classifyError, setClassifyError] = useState<string | null>(null);
 
-  const [inputs, setInputs] = useState<CostInputs>({ freight: "", internalFreight: "", otherCosts: "", insurance: "", incoterm: "" });
+  const [inputs, setInputs] = useState<CostInputs>({ freight: "", internalFreight: "", otherCosts: "", deductions: "", insurance: "", incoterm: "" });
   const [estimate, setEstimate] = useState<Estimate | null>(null);
   const [world, setWorld] = useState<WorldEstimate | null>(null);
   const [estimating, setEstimating] = useState(false);

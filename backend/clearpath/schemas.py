@@ -108,6 +108,7 @@ class EstimateRequest(BaseModel):
     freight: Decimal = Field(default=Decimal(0), ge=0)
     internal_freight: Decimal = Field(default=Decimal(0), ge=0)
     other_costs: Decimal = Field(default=Decimal(0), ge=0)
+    deductions: Decimal = Field(default=Decimal(0), ge=0)
     insurance: Decimal = Field(default=Decimal(0), ge=0, description="Birr")
 
 
@@ -117,6 +118,7 @@ class DocumentEstimateRequest(BaseModel):
     freight: Decimal | None = Field(default=None, ge=0, description="External freight")
     internal_freight: Decimal | None = Field(default=None, ge=0, description="In the invoice currency")
     other_costs: Decimal | None = Field(default=None, ge=0, description="In the invoice currency")
+    deductions: Decimal | None = Field(default=None, ge=0, description="In the invoice currency")
     insurance: Decimal | None = Field(default=None, ge=0, description="Birr; empty: the invoice's, converted")
     incoterm: str | None = None
     hs_codes: dict[int, str] = Field(default_factory=dict, description="Line index -> HS code")

@@ -207,6 +207,7 @@ export interface LineEstimate {
   freight_share: string;
   internal_freight_share: string;
   other_costs_share: string;
+  deductions_share: string;
   insurance_share: string;
   cif_foreign: string;
   cif_etb: string;
@@ -222,6 +223,8 @@ export interface ValuationNote {
   internal_freight: string; // invoice currency
   insurance: string; // birr
   other_costs: string; // invoice currency
+  deductions: string; // invoice currency
+  total_costs: string; // birr
   customs_value: string; // birr
 }
 
@@ -234,6 +237,7 @@ export interface Estimate {
   freight: string;
   internal_freight: string;
   other_costs: string;
+  deductions: string;
   insurance: string;
   cif_foreign: string;
   cif_etb: string;
@@ -252,6 +256,7 @@ export interface EstimateOptions {
   freight?: string;
   internal_freight?: string;
   other_costs?: string;
+  deductions?: string;
   insurance?: string;
   incoterm?: string;
   hs_codes?: Record<number, string>;
@@ -497,7 +502,7 @@ function processPath(shipmentId: string, documentId: string, suffix = ""): strin
 /** Freight, insurance and Incoterm as typed for the estimate, so the process quotes the same total. */
 function costQuery(options: EstimateOptions): string {
   const params = new URLSearchParams();
-  for (const key of ["freight", "internal_freight", "other_costs", "insurance", "incoterm"] as const) {
+  for (const key of ["freight", "internal_freight", "other_costs", "deductions", "insurance", "incoterm"] as const) {
     const value = options[key]?.trim();
     if (value) params.set(key, value);
   }

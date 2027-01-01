@@ -10,6 +10,7 @@ export interface CostInputs {
   freight: string; // external freight
   internalFreight: string;
   otherCosts: string;
+  deductions: string;
   insurance: string;
   incoterm: string;
 }
@@ -45,6 +46,8 @@ function ValuationNoteTable({ estimate }: { estimate: Estimate }) {
     ["Internal freight", note.internal_freight, estimate.currency],
     ["Insurance", note.insurance, "ETB"],
     ["Other costs", note.other_costs, estimate.currency],
+    ["Deductions", note.deductions, estimate.currency],
+    ["Total costs", note.total_costs, "ETB"],
   ];
   return (
     <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
@@ -76,6 +79,7 @@ export default function TaxesCard({ state, currency, inputs, onInputs, estimate,
     (Number(estimate.freight) !== Number(cleanAmount(inputs.freight) ?? 0) ||
       Number(estimate.internal_freight ?? 0) !== Number(cleanAmount(inputs.internalFreight) ?? 0) ||
       Number(estimate.other_costs ?? 0) !== Number(cleanAmount(inputs.otherCosts) ?? 0) ||
+      Number(estimate.deductions ?? 0) !== Number(cleanAmount(inputs.deductions) ?? 0) ||
       (cleanAmount(inputs.insurance) !== undefined && Number(estimate.insurance) !== Number(cleanAmount(inputs.insurance))) ||
       (estimate.incoterm ?? "") !== inputs.incoterm.toUpperCase());
 
@@ -94,7 +98,7 @@ export default function TaxesCard({ state, currency, inputs, onInputs, estimate,
 
       {!blocked && (
         <div className="px-5 py-4 sm:px-6">
-          <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_7rem_auto]">
+          <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_1fr_6rem_auto]">
             <label className="grid gap-1">
               <span className="text-xs font-medium text-slate-500">External freight ({currency})</span>
               <input className={input} inputMode="decimal" value={inputs.freight} placeholder="0"
@@ -116,6 +120,11 @@ export default function TaxesCard({ state, currency, inputs, onInputs, estimate,
                 onChange={(e) => onInputs({ ...inputs, otherCosts: e.target.value })} />
             </label>
             <label className="grid gap-1">
+              <span className="text-xs font-medium text-slate-500">Deductions ({currency})</span>
+              <input className={input} inputMode="decimal" value={inputs.deductions} placeholder="0"
+                onChange={(e) => onInputs({ ...inputs, deductions: e.target.value })} />
+            </label>
+            <label className="grid gap-1">
               <span className="text-xs font-medium text-slate-500">Incoterm</span>
               <input className={cx(input, "uppercase")} value={inputs.incoterm} placeholder="CIF"
                 onChange={(e) => onInputs({ ...inputs, incoterm: e.target.value })} />
@@ -129,7 +138,8 @@ export default function TaxesCard({ state, currency, inputs, onInputs, estimate,
           <p className="mt-2 text-xs text-slate-500">
             Internal freight: transport from the port of entry (e.g. Djibouti) to the customs station in Ethiopia.
             Other costs: anything else the buyer pays for the goods to arrive, such as loading, handling or buying
-            commission. Leave them empty if there are none.
+            commission. Deductions: amounts in the price that are not part of the customs value, such as a discount
+            or transport after import. Leave them empty if there are none.
           </p>
           {error && (
             <div className="mt-3">
@@ -213,7 +223,8 @@ export default function TaxesCard({ state, currency, inputs, onInputs, estimate,
                               <p className="text-slate-600">
                                 CIF = ({amount(line.value)} + freight {amount(line.freight_share)}
                                 {Number(line.internal_freight_share) > 0 ? ` + internal freight ${amount(line.internal_freight_share)}` : ""}
-                                {Number(line.other_costs_share) > 0 ? ` + other costs ${amount(line.other_costs_share)}` : ""}) {estimate.currency} ×{" "}
+                                {Number(line.other_costs_share) > 0 ? ` + other costs ${amount(line.other_costs_share)}` : ""}
+                                {Number(line.deductions_share) > 0 ? ` − deductions ${amount(line.deductions_share)}` : ""}) {estimate.currency} ×{" "}
                                 {Number(estimate.exchange_rate).toFixed(4)} + insurance {money(line.insurance_share)} ETB ={" "}
                                 <span className="font-medium text-slate-900">{money(line.cif_etb)} ETB</span>
                               </p>

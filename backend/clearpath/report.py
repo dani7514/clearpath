@@ -435,7 +435,8 @@ def _ethiopian_estimate(pdf: Report, estimate: Estimate | None, estimate_error: 
     pdf.paragraph(
         f"Customs value = ({amount(estimate.goods_value)} goods + {amount(estimate.freight)} external freight"
         + (f" + {amount(estimate.internal_freight)} internal freight" if estimate.internal_freight else "")
-        + (f" + {amount(estimate.other_costs)} other costs" if estimate.other_costs else "") + ") "
+        + (f" + {amount(estimate.other_costs)} other costs" if estimate.other_costs else "")
+        + (f" - {amount(estimate.deductions)} deductions" if estimate.deductions else "") + ") "
         f"{estimate.currency} x {estimate.exchange_rate:.4f}"
         + (f" (customs rate of {_day(estimate.rate_date)})" if estimate.rate_date else "")
         + f" + {birr(estimate.insurance)} ETB insurance = {birr(estimate.cif_etb)} ETB.", size=8.5,
@@ -456,6 +457,8 @@ def _ethiopian_estimate(pdf: Report, estimate: Estimate | None, estimate_error: 
             ["Internal freight", f"{birr(note.internal_freight)} {estimate.currency}"],
             ["Insurance", f"{birr(note.insurance)} ETB"],
             ["Other costs", f"{birr(note.other_costs)} {estimate.currency}"],
+            ["Deductions", f"{birr(note.deductions)} {estimate.currency}"],
+            ["Total costs", f"{birr(note.total_costs)} ETB"],
             ["Customs value (CIF)", f"{birr(note.customs_value)} ETB"],
         ],
         widths=(50, 37), right_columns=(1,), total_rows=1, width=half, align="LEFT",

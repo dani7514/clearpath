@@ -846,7 +846,7 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         return _estimate(
             session, body.currency, body.items,
             freight=body.freight, insurance=body.insurance, incoterm=body.incoterm,
-            internal_freight=body.internal_freight, other_costs=body.other_costs,
+            internal_freight=body.internal_freight, other_costs=body.other_costs, deductions=body.deductions,
         )
 
     @app.post("/shipments/{shipment_id}/documents/{document_id}/estimate", response_model=Estimate)
@@ -881,6 +881,7 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
             **({"insurance": body.insurance} if body.insurance is not None
                else {"insurance_foreign": decimal_or_zero(data.insurance_cost)}),
             internal_freight=body.internal_freight or Decimal(0), other_costs=body.other_costs or Decimal(0),
+            deductions=body.deductions or Decimal(0),
             incoterm=body.incoterm or data.incoterm,
         )
 
@@ -972,10 +973,12 @@ def create_app(*, run_startup: bool = True) -> FastAPI:
         incoterm: Annotated[str | None, Query(max_length=10)] = None,
         internal_freight: Annotated[Decimal | None, Query(ge=0)] = None,
         other_costs: Annotated[Decimal | None, Query(ge=0)] = None,
+        deductions: Annotated[Decimal | None, Query(ge=0)] = None,
     ) -> DocumentEstimateRequest:
         """Freight, insurance, other costs and Incoterm typed by the user, as for the estimate."""
         return DocumentEstimateRequest(freight=freight, insurance=insurance, incoterm=incoterm or None,
-                                       internal_freight=internal_freight, other_costs=other_costs)
+                                       internal_freight=internal_freight, other_costs=other_costs,
+                                       deductions=deductions)
 
     CostsDep = Annotated[DocumentEstimateRequest, Depends(cost_overrides)]
 
